@@ -197,6 +197,7 @@ model AustralianTradeCodes {
   unit        String?
   description String?
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   companyTradeCodes CompanyTradeCodes[]
 
@@ -221,6 +222,7 @@ model CompanyTradeCodes {
   isCustom              Boolean  @default(false)
   notes                 String?
   createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   company             Companies             @relation(fields: [companyId], references: [id], onDelete: Cascade)
   australianTradeCode AustralianTradeCodes? @relation(fields: [australianTradeCodeId], references: [id])
@@ -264,10 +266,12 @@ model Categories {
 // ------------------------------------------------------------
 
 model SiteClasses {
-  id          String @id @default(uuid())
+  id          String   @id @default(uuid())
   userId      String
   name        String
   description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   materials         Materials[]
   labour            Labour[]
@@ -288,10 +292,12 @@ model SiteClasses {
 // ------------------------------------------------------------
 
 model BuildingClasses {
-  id          String @id @default(uuid())
+  id          String   @id @default(uuid())
   userId      String
   name        String
   description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   recipeBuildingClasses RecipeBuildingClasses[]
   user                  Users                   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -423,12 +429,14 @@ model Recipes {
 // ------------------------------------------------------------
 
 model RecipeMaterials {
-  id         String  @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
   recipeId   String
   materialId String
   quantity   Float?
   unit       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   recipe   Recipes   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   material Materials @relation(fields: [materialId], references: [id])
@@ -444,12 +452,14 @@ model RecipeMaterials {
 // ------------------------------------------------------------
 
 model RecipeLabour {
-  id       String  @id @default(uuid())
-  userId   String
-  recipeId String
-  labourId String
-  quantity Float
-  unit     String
+  id        String   @id @default(uuid())
+  userId    String
+  recipeId  String
+  labourId  String
+  quantity  Float
+  unit      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   recipe Recipes @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   labour Labour  @relation(fields: [labourId], references: [id])
@@ -465,12 +475,14 @@ model RecipeLabour {
 // ------------------------------------------------------------
 
 model RecipeOverheads {
-  id         String  @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
   recipeId   String
   overheadId String
   quantity   Float
   unit       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   recipe   Recipes   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   overhead Overheads @relation(fields: [overheadId], references: [id])
@@ -568,6 +580,8 @@ model Documents {
   isArchived     Boolean   @default(false)
   archivedAt     DateTime?
   archivedReason String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   company    Companies            @relation(fields: [companyId], references: [id], onDelete: Cascade)
   project    Projects?            @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -596,6 +610,7 @@ model DocumentEmbeddings {
   isArchived Boolean   @default(false)
   archivedAt DateTime?
   createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
   document Documents @relation(fields: [documentId], references: [id], onDelete: Cascade)
   user     Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -619,6 +634,7 @@ model Conversations {
   role      String
   content   String
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   company Companies @relation(fields: [companyId], references: [id], onDelete: Cascade)
   project Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -642,6 +658,8 @@ model RecipeSiteClasses {
   userId      String
   recipeId    String
   siteClassId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   recipe    Recipes     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   siteClass SiteClasses @relation(fields: [siteClassId], references: [id])
@@ -663,6 +681,8 @@ model RecipeBuildingClasses {
   userId          String
   recipeId        String
   buildingClassId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   recipe        Recipes         @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   buildingClass BuildingClasses @relation(fields: [buildingClassId], references: [id])

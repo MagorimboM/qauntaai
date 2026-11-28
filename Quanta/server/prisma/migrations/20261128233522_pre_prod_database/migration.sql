@@ -77,6 +77,7 @@ CREATE TABLE "australian_trade_codes" (
     "unit" TEXT,
     "description" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "australian_trade_codes_pkey" PRIMARY KEY ("id")
 );
@@ -93,6 +94,7 @@ CREATE TABLE "company_trade_codes" (
     "isCustom" BOOLEAN NOT NULL DEFAULT false,
     "notes" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "company_trade_codes_pkey" PRIMARY KEY ("id")
 );
@@ -117,6 +119,8 @@ CREATE TABLE "site_classes" (
     "userId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "site_classes_pkey" PRIMARY KEY ("id")
 );
@@ -127,6 +131,8 @@ CREATE TABLE "building_classes" (
     "userId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "building_classes_pkey" PRIMARY KEY ("id")
 );
@@ -205,6 +211,8 @@ CREATE TABLE "recipe_materials" (
     "materialId" TEXT NOT NULL,
     "quantity" DOUBLE PRECISION,
     "unit" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "recipe_materials_pkey" PRIMARY KEY ("id")
 );
@@ -217,6 +225,8 @@ CREATE TABLE "recipe_labour" (
     "labourId" TEXT NOT NULL,
     "quantity" DOUBLE PRECISION NOT NULL,
     "unit" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "recipe_labour_pkey" PRIMARY KEY ("id")
 );
@@ -229,6 +239,8 @@ CREATE TABLE "recipe_overheads" (
     "overheadId" TEXT NOT NULL,
     "quantity" DOUBLE PRECISION NOT NULL,
     "unit" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "recipe_overheads_pkey" PRIMARY KEY ("id")
 );
@@ -293,6 +305,8 @@ CREATE TABLE "documents" (
     "isArchived" BOOLEAN NOT NULL DEFAULT false,
     "archivedAt" TIMESTAMP(3),
     "archivedReason" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "documents_pkey" PRIMARY KEY ("id")
 );
@@ -309,6 +323,7 @@ CREATE TABLE "document_embeddings" (
     "isArchived" BOOLEAN NOT NULL DEFAULT false,
     "archivedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "document_embeddings_pkey" PRIMARY KEY ("id")
 );
@@ -322,6 +337,7 @@ CREATE TABLE "conversations" (
     "role" TEXT NOT NULL,
     "content" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "conversations_pkey" PRIMARY KEY ("id")
 );
@@ -331,6 +347,8 @@ CREATE TABLE "recipe_site_classes" (
     "userId" TEXT NOT NULL,
     "recipeId" TEXT NOT NULL,
     "siteClassId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "recipe_site_classes_pkey" PRIMARY KEY ("recipeId","siteClassId")
 );
@@ -340,6 +358,8 @@ CREATE TABLE "recipe_building_classes" (
     "userId" TEXT NOT NULL,
     "recipeId" TEXT NOT NULL,
     "buildingClassId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "recipe_building_classes_pkey" PRIMARY KEY ("recipeId","buildingClassId")
 );
