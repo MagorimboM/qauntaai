@@ -33,7 +33,7 @@ export class AssistantRepository {
     userMessage: string;
   }) {
     // Look up the user by Clerk ID and ensure they exist.
-    const user = await prisma.user.findUnique({ where: { clerkId: clerkId } });
+    const user = await prisma.users.findUnique({ where: { clerkId: clerkId } });
     if (user == undefined) {
       throw new NotFoundException(
         'User does not exist, login in again or signup',
@@ -41,7 +41,7 @@ export class AssistantRepository {
     }
 
     // Fetch a document belonging to the user and specified project.
-    const document = await prisma.document.findFirst({
+    const document = await prisma.documents.findFirst({
       where: { projectId: projectId, userId: user.id },
     });
     if (document == undefined || document == null) {
@@ -103,7 +103,7 @@ export class AssistantRepository {
     }
 
     // Persist the user's message in the chat history table.
-    const chatMessage = await prisma.chatMessage.create({
+    const chatMessage = await prisma.conversations.create({
       data: {
         userId: user.id,
         role: 'user',
@@ -133,7 +133,7 @@ export class AssistantRepository {
     console.log(systemPrompt);
 
     // Retrieve recent conversation messages and format them for the chat completion API.
-    const chatHistory = await prisma.chatMessage.findMany({
+    const chatHistory = await prisma.conversations.findMany({
       where: { projectId, companyId, userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 10,
@@ -161,7 +161,7 @@ export class AssistantRepository {
     });
 
     // Persist and return the assistant's response message.
-    const AiChatMessage = await prisma.chatMessage.create({
+    const AiChatMessage = await prisma.conversations.create({
       data: {
         userId: user.id,
         content: llmResponse.choices[0].message.content ?? '',
@@ -193,13 +193,13 @@ export class AssistantRepository {
     // Run user lookup and chat history query inside a transaction.
     const response = await prisma.$transaction(async (tx) => {
       // Look up the user by Clerk ID and throw if not found.
-      const user = await tx.user.findFirst({ where: { clerkId: clerkId } });
+      const user = await tx.users.findFirst({ where: { clerkId: clerkId } });
       if (!user || user == null) {
         throw new NotFoundException('user does not exist');
       }
 
       // Query up to 10 chat messages matching user, company, and project.
-      const chatHistory = await tx.chatMessage.findMany({
+      const chatHistory = await tx.conversations.findMany({
         where: { userId: user.id, companyId: companyId, projectId: projectId },
         take: 10,
       });

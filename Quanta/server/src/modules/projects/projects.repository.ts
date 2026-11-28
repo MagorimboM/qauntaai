@@ -38,7 +38,7 @@ export class ProjectsRepository {
     };
 
     const [rows, totalCount] = await Promise.all([
-      prisma.project.findMany({
+      prisma.projects.findMany({
         where,
         select: {
           id: true,
@@ -54,7 +54,7 @@ export class ProjectsRepository {
         take: request.limit,
         orderBy: { updatedAt: 'desc' },
       }),
-      prisma.project.count({ where }),
+      prisma.projects.count({ where }),
     ]);
 
     return {
@@ -76,7 +76,7 @@ export class ProjectsRepository {
     // get the userId
 
     const response = await prisma.$transaction(async (tx) => {
-      const getUserIdResponse = await tx.user.findFirst({
+      const getUserIdResponse = await tx.users.findFirst({
         where: {
           clerkId: clerkId,
         },
@@ -88,7 +88,7 @@ export class ProjectsRepository {
         );
       }
 
-      const response = await tx.project.create({
+      const response = await tx.projects.create({
         data: {
           name: request.projectName,
           description: request.projectDescription,

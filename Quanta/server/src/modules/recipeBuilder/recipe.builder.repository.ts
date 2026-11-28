@@ -54,7 +54,7 @@ export class RecipeBuilderRepository {
   async getListOfBuildingClasses(
     userId: string,
   ): Promise<BuildingClassOption[]> {
-    return await prisma.buildingClass.findMany({
+    return await prisma.buildingClasses.findMany({
       where: { userId },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       select: { id: true, name: true, description: true },
@@ -64,7 +64,7 @@ export class RecipeBuilderRepository {
   // The user's site classes, in AS 2870 order (A, S, M, H1, H2, E, P), then
   // any they added themselves, alphabetically
   async getListOfSiteClasses(userId: string): Promise<SiteClassOption[]> {
-    const rows = await prisma.siteClass.findMany({
+    const rows = await prisma.siteClasses.findMany({
       where: { userId },
       select: { id: true, name: true, description: true },
     });
@@ -77,7 +77,7 @@ export class RecipeBuilderRepository {
 
   // True if the user already has a site class with this name (ignoring case)
   async siteClassNameExists(userId: string, name: string): Promise<boolean> {
-    const count = await prisma.siteClass.count({
+    const count = await prisma.siteClasses.count({
       where: { userId, name: { equals: name, mode: 'insensitive' } },
     });
     return count > 0;
@@ -86,7 +86,7 @@ export class RecipeBuilderRepository {
   // Adds a site class the user was missing. The service has already checked
   // the name is new for them.
   async createSiteClass(record: NewSiteClassRecord): Promise<SiteClassOption> {
-    return await prisma.siteClass.create({
+    return await prisma.siteClasses.create({
       data: {
         userId: record.userId,
         name: record.name,
@@ -101,7 +101,7 @@ export class RecipeBuilderRepository {
     userId: string,
     buildingClassIds: string[],
   ): Promise<number> {
-    return await prisma.buildingClass.count({
+    return await prisma.buildingClasses.count({
       where: { id: { in: buildingClassIds }, userId },
     });
   }
@@ -111,7 +111,7 @@ export class RecipeBuilderRepository {
     userId: string,
     siteClassIds: string[],
   ): Promise<number> {
-    return await prisma.siteClass.count({
+    return await prisma.siteClasses.count({
       where: { id: { in: siteClassIds }, userId },
     });
   }
@@ -149,7 +149,7 @@ export class RecipeBuilderRepository {
     userId: string,
     materialIds: string[],
   ): Promise<{ id: string; unit: string }[]> {
-    return await prisma.material.findMany({
+    return await prisma.materials.findMany({
       where: { id: { in: materialIds }, companyId, userId },
       select: { id: true, unit: true },
     });
@@ -160,7 +160,7 @@ export class RecipeBuilderRepository {
     userId: string,
     categoryId: string,
   ): Promise<boolean> {
-    const count = await prisma.category.count({
+    const count = await prisma.categories.count({
       where: { id: categoryId, companyId, userId },
     });
     return count > 0;
@@ -194,17 +194,13 @@ export class RecipeBuilderRepository {
     record: NewRecipeRecord,
   ): Promise<CreateRecipeResponse> {
     return await prisma.$transaction(async (tx) => {
-      const rateBasedForm = await tx.form.findFirstOrThrow({
-        where: { formType: { code: 'RATE_BASED' } },
-        select: { id: true },
-      });
 
-      const recipe = await tx.recipe.create({
+
+      const recipe = await tx.recipes.create({
         data: {
           userId: record.userId,
           companyId: record.companyId,
           categoryId: record.categoryId,
-          formId: rateBasedForm.id,
           name: record.name,
           description: record.description,
           unit: record.unit,
@@ -238,13 +234,13 @@ export class RecipeBuilderRepository {
 
   // TODO :: to include pagination/offset
   async searchRecipeCategory(term: string, clerkId: string) {
-    const user = await prisma.user.findFirst({
+    const user = await prisma.users.findFirst({
       where: { clerkId },
       select: { id: true },
     });
     if (!user) throw new NotFoundException('user does not exist');
 
-    return await prisma.category.findMany({
+    return await prisma.categories.findMany({
       where: {
         userId: user.id,
         name: { contains: term, mode: 'insensitive' },
@@ -257,13 +253,13 @@ export class RecipeBuilderRepository {
 
   // TODO :: to include pagination/offset
   async searchRecipeMaterial(term: string, clerkId: string) {
-    const user = await prisma.user.findFirst({
+    const user = await prisma.users.findFirst({
       where: { clerkId },
       select: { id: true },
     });
     if (!user) throw new NotFoundException('user does not exist');
 
-    return await prisma.material.findMany({
+    return await prisma.materials.findMany({
       where: {
         userId: user.id,
         name: { contains: term, mode: 'insensitive' },

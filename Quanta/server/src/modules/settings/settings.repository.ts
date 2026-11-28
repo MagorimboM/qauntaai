@@ -80,7 +80,7 @@ export class SettingsRepository {
     companyId: string,
     userId: string,
   ): Promise<CompanyProfileDetails | null> {
-    const company = await prisma.company.findFirst({
+    const company = await prisma.companies.findFirst({
       where: { id: companyId, userId, isArchived: false },
       select: PROFILE_SELECT,
     });
@@ -94,7 +94,7 @@ export class SettingsRepository {
     name: string,
     excludeCompanyId: string,
   ): Promise<boolean> {
-    const count = await prisma.company.count({
+    const count = await prisma.companies.count({
       where: {
         userId,
         name: { equals: name, mode: 'insensitive' },
@@ -109,7 +109,7 @@ export class SettingsRepository {
     userId: string,
     record: CompanyProfileRecord,
   ): Promise<CompanyProfileDetails> {
-    const company = await prisma.company.update({
+    const company = await prisma.companies.update({
       where: { id: companyId, userId },
       data: record,
       select: PROFILE_SELECT,
@@ -118,7 +118,10 @@ export class SettingsRepository {
   }
 
   // The company's team, alphabetical by last name
-  async getCompanyTeam(companyId: string, userId: string): Promise<TeamMember[]> {
+  async getCompanyTeam(
+    companyId: string,
+    userId: string,
+  ): Promise<TeamMember[]> {
     return await prisma.companyTeamMembers.findMany({
       where: { companyId, userId },
       orderBy: [{ lastName: 'asc' }, { name: 'asc' }],
@@ -173,16 +176,18 @@ export class SettingsRepository {
     companyId: string,
     userId: string,
   ): Promise<StandardDocument[]> {
-    return await prisma.document.findMany({
+    const response = await prisma.documents.findMany({
       where: {
         companyId,
         userId,
+
         projectId: null,
-        documentType: 'companyDocument',
         isArchived: false,
       },
-      orderBy: { uploadedAt: 'desc' },
-      select: { id: true, name: true, documentType: true, uploadedAt: true },
+      orderBy: { name: 'desc' },
+      select: { id: true, name: true },
     });
+
+    return response;
   }
 }

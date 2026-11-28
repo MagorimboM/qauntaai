@@ -11,7 +11,7 @@ export class AuthRepository {
     clerkId: string,
     data: { email: string; firstName: string; lastName: string },
   ) {
-    return prisma.user.upsert({
+    return prisma.users.upsert({
       where: { clerkId },
       update: {
         email: data.email,
@@ -28,7 +28,7 @@ export class AuthRepository {
   }
 
   async findByClerkId(clerkId: string) {
-    return prisma.user.findUnique({ where: { clerkId } });
+    return prisma.users.findUnique({ where: { clerkId } });
   }
 
   // True only if the company was created by this user
@@ -36,7 +36,7 @@ export class AuthRepository {
     userId: string,
     companyId: string,
   ): Promise<boolean> {
-    const company = await prisma.company.findFirst({
+    const company = await prisma.companies.findFirst({
       where: { id: companyId, userId },
       select: { id: true },
     });
@@ -49,7 +49,7 @@ export class AuthRepository {
     companyId: string,
     projectId: string,
   ): Promise<boolean> {
-    const project = await prisma.project.findFirst({
+    const project = await prisma.projects.findFirst({
       where: { id: projectId, companyId, userId },
       select: { id: true },
     });
@@ -59,10 +59,10 @@ export class AuthRepository {
   // Points an existing user at a new Clerk id, found by email. Returns null when
   // nobody has that email. Only called with an email Clerk has verified.
   async relinkUserByEmail(clerkId: string, email: string) {
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.users.findUnique({ where: { email } });
     if (!existing) return null;
 
-    return prisma.user.update({
+    return prisma.users.update({
       where: { id: existing.id },
       data: { clerkId },
     });

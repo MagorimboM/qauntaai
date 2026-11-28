@@ -112,7 +112,7 @@ export class WorkspaceRepository {
   // True if the person already has a company with this name (ignoring case)
   async companyNameTaken(userId: string, name: string): Promise<boolean> {
     // Count matching company rows case-insensitively for this user
-    const count = await prisma.company.count({
+    const count = await prisma.companies.count({
       where: { userId, name: { equals: name, mode: 'insensitive' } },
     });
     return count > 0;
@@ -129,7 +129,7 @@ export class WorkspaceRepository {
     if (!record.companyPolicy) {
       const response = await prisma.$transaction(async (tx) => {
         // Create company record and seed default trade categories
-        const newCompany = await tx.company.create({
+        const newCompany = await tx.companies.create({
           data: {
             name: record.name,
             userId: record.userId,
@@ -156,7 +156,7 @@ export class WorkspaceRepository {
         });
 
         // Create workspace linked to the new company
-        const newWorkspace = await tx.workspace.create({
+        const newWorkspace = await tx.workspaces.create({
           data: {
             userId: record.userId,
             companyId: newCompany.id,
@@ -166,13 +166,13 @@ export class WorkspaceRepository {
         });
 
         // Query initial project and recipe counts for the new company
-        const numberOfProjects = await tx.project.count({
+        const numberOfProjects = await tx.projects.count({
           where: {
             companyId: newCompany.id,
           },
         });
 
-        const numberOfRecipes = await tx.recipe.count({
+        const numberOfRecipes = await tx.recipes.count({
           where: {
             companyId: newCompany.id,
           },
@@ -267,7 +267,7 @@ export class WorkspaceRepository {
       const response = await prisma.$transaction(
         async (tx) => {
           // Create company record and seed default trade categories
-          const newCompany = await tx.company.create({
+          const newCompany = await tx.companies.create({
             data: {
               name: record.name,
               userId: record.userId,
@@ -294,7 +294,7 @@ export class WorkspaceRepository {
           });
 
           // Create workspace linked to the new company
-          const newWorkspace = await tx.workspace.create({
+          const newWorkspace = await tx.workspaces.create({
             data: {
               userId: record.userId,
               companyId: newCompany.id,
@@ -304,20 +304,20 @@ export class WorkspaceRepository {
           });
 
           // Query initial project and recipe counts for the new company
-          const numberOfProjects = await tx.project.count({
+          const numberOfProjects = await tx.projects.count({
             where: {
               companyId: newCompany.id,
             },
           });
 
-          const numberOfRecipes = await tx.recipe.count({
+          const numberOfRecipes = await tx.recipes.count({
             where: {
               companyId: newCompany.id,
             },
           });
 
           // Create the parent document row referencing the uploaded policy PDF
-          const newDocument = await tx.document.create({
+          const newDocument = await tx.documents.create({
             data: {
               companyId: newCompany.id,
               userId: record.userId,

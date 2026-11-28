@@ -52,14 +52,13 @@ export class FilesRepository {
       // save the mebedding in the database
 
       // Insert the document metadata record and get its generated ID
-      const newDocument = await tx.document.create({
+      const newDocument = await tx.documents.create({
         data: {
           fileType: request.fileType,
           fileUrl: request.s3Url,
           name: request.fileName,
           companyId: request.companyId,
           projectId: request.projectId,
-          documentType: 'projectDocument',
           userId: request.userId,
         },
       });
@@ -89,7 +88,7 @@ export class FilesRepository {
   async getFiles(request: GetFilesRequest): Promise<GetFilesResponse[]> {
     const projectFiles: any[] = [];
     // Query non-archived documents scoped to the company and project
-    const files = await prisma.document.findMany({
+    const files = await prisma.documents.findMany({
       where: {
         projectId: request.projectId,
         companyId: request.companyId,
@@ -115,7 +114,7 @@ export class FilesRepository {
   // Deletes a document from S3, removes its embedding chunks, and deletes the document row
   async deleteFiles(request: DeleteFilesRequest): Promise<DeleteFileResponse> {
     // Verify the target document exists for the given company and project
-    const document = await prisma.document.findUnique({
+    const document = await prisma.documents.findUnique({
       where: {
         id: request.documentId,
         companyId: request.companyId,
@@ -135,14 +134,14 @@ export class FilesRepository {
     });
 
     // Delete all embedding rows associated with this document
-    const deletedChunks = await prisma.documentEmbedding.deleteMany({
+    const deletedChunks = await prisma.documentEmbeddings.deleteMany({
       where: {
         documentId: document.id,
       },
     });
 
     // Delete the document record itself
-    const deletedDocuments = await prisma.document.deleteMany({
+    const deletedDocuments = await prisma.documents.deleteMany({
       where: {
         id: request.documentId,
         projectId: request.projectId,

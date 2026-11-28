@@ -142,7 +142,7 @@ export class RecipeLibraryRepository {
     const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
 
     const [siteClasses, buildingClasses] = await Promise.all([
-      prisma.siteClass.findMany({
+      prisma.siteClasses.findMany({
         where: { userId: request.userId },
         orderBy,
         select: {
@@ -154,7 +154,7 @@ export class RecipeLibraryRepository {
           },
         },
       }),
-      prisma.buildingClass.findMany({
+      prisma.buildingClasses.findMany({
         where: { userId: request.userId },
         orderBy,
         select: {
@@ -188,7 +188,7 @@ export class RecipeLibraryRepository {
 
   // True if the user already has a site class with this name (ignoring case)
   async siteClassNameExists(userId: string, name: string): Promise<boolean> {
-    const count = await prisma.siteClass.count({
+    const count = await prisma.siteClasses.count({
       where: { userId, name: { equals: name, mode: 'insensitive' } },
     });
     return count > 0;
@@ -199,7 +199,7 @@ export class RecipeLibraryRepository {
   async createSiteClass(
     record: CreateSiteClassRecord,
   ): Promise<CreateSiteClassResponse> {
-    const created = await prisma.siteClass.create({
+    const created = await prisma.siteClasses.create({
       data: {
         userId: record.userId,
         name: record.name,
@@ -217,7 +217,7 @@ export class RecipeLibraryRepository {
 
   // True if the user already has a building class with this name (ignoring case)
   async buildingClassNameExists(userId: string, name: string): Promise<boolean> {
-    const count = await prisma.buildingClass.count({
+    const count = await prisma.buildingClasses.count({
       where: { userId, name: { equals: name, mode: 'insensitive' } },
     });
     return count > 0;
@@ -228,7 +228,7 @@ export class RecipeLibraryRepository {
   async createBuildingClass(
     record: CreateBuildingClassRecord,
   ): Promise<CreateBuildingClassResponse> {
-    const created = await prisma.buildingClass.create({
+    const created = await prisma.buildingClasses.create({
       data: {
         userId: record.userId,
         name: record.name,
@@ -257,11 +257,11 @@ export class RecipeLibraryRepository {
     };
 
     const [company, categories] = await Promise.all([
-      prisma.company.findFirst({
+      prisma.companies.findFirst({
         where: { id: request.companyId, userId: request.userId },
         select: { name: true },
       }),
-      prisma.category.findMany({
+      prisma.categories.findMany({
         where: { companyId: request.companyId, userId: request.userId },
         orderBy: { name: 'asc' },
         select: {
@@ -334,15 +334,15 @@ export class RecipeLibraryRepository {
     const where = { ...filters, isArchived: request.archived };
 
     const [rows, totalCount, archivedCount] = await Promise.all([
-      prisma.recipe.findMany({
+      prisma.recipes.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: (request.page - 1) * request.limit,
         take: request.limit,
         select: RECIPE_SELECT,
       }),
-      prisma.recipe.count({ where }),
-      prisma.recipe.count({ where: { ...filters, isArchived: true } }),
+      prisma.recipes.count({ where }),
+      prisma.recipes.count({ where: { ...filters, isArchived: true } }),
     ]);
 
     return {
@@ -361,7 +361,7 @@ export class RecipeLibraryRepository {
     userId: string,
     recipeId: string,
   ): Promise<{ id: string; ingredientIds: string[] } | null> {
-    const recipe = await prisma.recipe.findFirst({
+    const recipe = await prisma.recipes.findFirst({
       where: { id: recipeId, companyId, userId },
       select: { id: true, recipeMaterials: { select: { id: true } } },
     });
@@ -378,7 +378,7 @@ export class RecipeLibraryRepository {
     userId: string,
     categoryId: string,
   ): Promise<boolean> {
-    const count = await prisma.category.count({
+    const count = await prisma.categories.count({
       where: { id: categoryId, companyId, userId },
     });
     return count > 0;
@@ -392,7 +392,7 @@ export class RecipeLibraryRepository {
     name: string,
     excludeRecipeId?: string,
   ): Promise<boolean> {
-    const count = await prisma.recipe.count({
+    const count = await prisma.recipes.count({
       where: {
         companyId,
         userId,
@@ -417,12 +417,12 @@ export class RecipeLibraryRepository {
     const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
 
     const [categories, materials, labour, overheads] = await Promise.all([
-      prisma.category.findMany({
+      prisma.categories.findMany({
         where: { companyId: request.companyId, userId: request.userId },
         orderBy,
         select: { id: true, name: true },
       }),
-      prisma.material.findMany({
+      prisma.materials.findMany({
         where: scope,
         orderBy,
         select: CATALOGUE_ITEM_SELECT,
@@ -432,7 +432,7 @@ export class RecipeLibraryRepository {
         orderBy,
         select: CATALOGUE_ITEM_SELECT,
       }),
-      prisma.overhead.findMany({
+      prisma.overheads.findMany({
         where: scope,
         orderBy,
         select: CATALOGUE_ITEM_SELECT,
@@ -456,7 +456,7 @@ export class RecipeLibraryRepository {
     };
 
     if (record.kind === 'material') {
-      return await prisma.material.create({
+      return await prisma.materials.create({
         data,
         select: CATALOGUE_ITEM_SELECT,
       });
@@ -467,7 +467,7 @@ export class RecipeLibraryRepository {
         select: CATALOGUE_ITEM_SELECT,
       });
     }
-    return await prisma.overhead.create({
+    return await prisma.overheads.create({
       data,
       select: CATALOGUE_ITEM_SELECT,
     });
@@ -476,7 +476,7 @@ export class RecipeLibraryRepository {
   async createCategory(
     record: CreateCategoryRecord,
   ): Promise<CreateCategoryResponse> {
-    return await prisma.category.create({
+    return await prisma.categories.create({
       data: {
         userId: record.userId,
         companyId: record.companyId,
@@ -492,7 +492,7 @@ export class RecipeLibraryRepository {
     userId: string,
     name: string,
   ): Promise<boolean> {
-    const count = await prisma.category.count({
+    const count = await prisma.categories.count({
       where: {
         companyId,
         userId,
@@ -518,7 +518,7 @@ export class RecipeLibraryRepository {
       const buildingClassIds = unique(record.buildingClassIds);
       const siteClassIds = unique(record.siteClassIds);
 
-      const materialUnits = await tx.material.findMany({
+      const materialUnits = await tx.materials.findMany({
         where: { id: { in: record.materials.map((c) => c.itemId) }, ...scope },
         select: { id: true, unit: true },
       });
@@ -526,12 +526,12 @@ export class RecipeLibraryRepository {
         where: { id: { in: record.labour.map((c) => c.itemId) }, ...scope },
         select: { id: true, unit: true },
       });
-      const overheadUnits = await tx.overhead.findMany({
+      const overheadUnits = await tx.overheads.findMany({
         where: { id: { in: record.overheads.map((c) => c.itemId) }, ...scope },
         select: { id: true, unit: true },
       });
 
-      const ownBuildingClasses = await tx.buildingClass.count({
+      const ownBuildingClasses = await tx.buildingClasses.count({
         where: { id: { in: buildingClassIds }, userId: record.userId },
       });
       if (ownBuildingClasses !== buildingClassIds.length) {
@@ -539,7 +539,7 @@ export class RecipeLibraryRepository {
           'A building class in this recipe was not found',
         );
       }
-      const ownSiteClasses = await tx.siteClass.count({
+      const ownSiteClasses = await tx.siteClasses.count({
         where: { id: { in: siteClassIds }, userId: record.userId },
       });
       if (ownSiteClasses !== siteClassIds.length) {
@@ -564,17 +564,13 @@ export class RecipeLibraryRepository {
 
       // Every recipe uses the Rate-based form until the form chooser exists.
       // Needs the Rate-based form type and a form of that type to be seeded.
-      const rateBasedForm = await tx.form.findFirstOrThrow({
-        where: { formType: { code: 'RATE_BASED' } },
-        select: { id: true },
-      });
 
-      const row = await tx.recipe.create({
+
+      const row = await tx.recipes.create({
         data: {
           userId: record.userId,
           companyId: record.companyId,
           categoryId: record.categoryId,
-          formId: rateBasedForm.id,
           name: record.name,
           description: record.description,
           unit: record.unit,
@@ -626,7 +622,7 @@ export class RecipeLibraryRepository {
   // the kept lines get their new quantities, and the recipe's own fields change.
   async updateRecipe(record: UpdateRecipeRecord): Promise<Recipe> {
     return await prisma.$transaction(async (tx) => {
-      await tx.recipeMaterial.deleteMany({
+      await tx.recipeMaterials.deleteMany({
         where: {
           recipeId: record.recipeId,
           id: { notIn: record.ingredients.map((line) => line.id) },
@@ -634,13 +630,13 @@ export class RecipeLibraryRepository {
       });
 
       for (const line of record.ingredients) {
-        await tx.recipeMaterial.update({
+        await tx.recipeMaterials.update({
           where: { id: line.id },
           data: { quantity: line.quantity },
         });
       }
 
-      const row = await tx.recipe.update({
+      const row = await tx.recipes.update({
         where: { id: record.recipeId, companyId: record.companyId },
         data: {
           name: record.name,
@@ -661,7 +657,7 @@ export class RecipeLibraryRepository {
     recipeId: string,
     archived: boolean,
   ): Promise<ArchiveRecipeResponse | null> {
-    const result = await prisma.recipe.updateMany({
+    const result = await prisma.recipes.updateMany({
       where: { id: recipeId, companyId, userId },
       data: { isArchived: archived },
     });
@@ -672,7 +668,7 @@ export class RecipeLibraryRepository {
 
   // How many takeoff lines point at this recipe
   async countTakeoffLinesUsingRecipe(recipeId: string): Promise<number> {
-    return await prisma.takeoffItem.count({ where: { recipeId } });
+    return await prisma.takeoffItems.count({ where: { recipeId } });
   }
 
   // Deletes the recipe. Its ingredient lines and class links go with it. Only
@@ -682,7 +678,7 @@ export class RecipeLibraryRepository {
     userId: string,
     recipeId: string,
   ): Promise<void> {
-    await prisma.recipe.deleteMany({
+    await prisma.recipes.deleteMany({
       where: { id: recipeId, companyId, userId },
     });
   }

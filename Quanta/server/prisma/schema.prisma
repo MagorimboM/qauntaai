@@ -13,22 +13,24 @@
 // a company. Shared defaults are copied into each company when it
 // is created, not stored once with companyId = null.
 //
-// Workspace sits ABOVE Company only -- a company can have many
+// Workspaces sit ABOVE Companies only -- a company can have many
 // workspaces, but recipes/materials/labour/overheads/categories/
-// projects/documents/chat messages are tied directly to a company,
+// projects/documents/conversations are tied directly to a company,
 // not separately scoped to a workspace.
 //
 // Still optional on purpose (null has a real meaning):
-//   projectId on documents / chat messages (null = company level),
-//   siteConditionId (null = general purpose),
+//   projectId on documents / conversations (null = company level),
+//   siteClassId (null = general purpose),
 //   australianTradeCodeId (null = a custom trade code),
 //   takeoff_items.recipeId (see the note on that model).
 //
-// Recipe forms (form_types, forms, input_types, inputs, form_inputs,
-// input_options, operators) are SYSTEM data, like site_conditions:
-// the same for everyone, loaded by the seed, no userId / companyId.
-// Users never create or edit them. formulas is user data (it belongs
-// to a recipe), so it carries userId like recipe_materials does.
+// NAMING & STRUCTURE:
+// - All Prisma model names are PascalCase and plural (e.g. Companies,
+//   Recipes, Categories, SiteClasses).
+// - All database table names in @@map() are snake_case and plural.
+// - Entity tables appear first, followed by junction tables at the
+//   bottom. Every model includes a comment block describing its
+//   purpose, ownership, and key columns.
 // ============================================================
 
 generator client {
@@ -41,11 +43,16 @@ datasource db {
 }
 
 // ============================================================
-// USERS
-// Auth handled by Clerk
+// ENTITY TABLES
 // ============================================================
 
-model User {
+// ------------------------------------------------------------
+// USERS
+// Represents authenticated platform users managed via Clerk.
+// Root owner entity for user-owned records across the schema.
+// ------------------------------------------------------------
+
+model Users {
   id        String   @id @default(uuid())
   clerkId   String   @unique
   email     String   @unique
@@ -56,64 +63,40 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  companyTeamMembers CompanyTeamMembers[]
-  companies          Company[]
-  workspaces         Workspace[]
-  companyTradeCodes  CompanyTradeCode[]
-  categories         Category[]
-  materials          Material[]
-  labour             Labour[]
-  overheads          Overhead[]
-  recipes            Recipe[]
-  recipeMaterials    RecipeMaterial[]
-  recipeLabour       RecipeLabour[]
-  recipeOverheads    RecipeOverhead[]
-  formulas              Formula[]
-  siteClasses           SiteClass[]
-  buildingClasses       BuildingClass[]
-  recipeSiteClasses     RecipeSiteClass[]
-  recipeBuildingClasses RecipeBuildingClass[]
-  projects          Project[]
-  takeoffItems       TakeoffItem[]
-  documents          Document[]
-  documentEmbeddings DocumentEmbedding[]
-  chatMessages       ChatMessage[]
+  companyTeamMembers    CompanyTeamMembers[]
+  companies             Companies[]
+  workspaces            Workspaces[]
+  companyTradeCodes     CompanyTradeCodes[]
+  categories            Categories[]
+  materials             Materials[]
+  labour                Labour[]
+  overheads             Overheads[]
+  recipes               Recipes[]
+  recipeMaterials       RecipeMaterials[]
+  recipeLabour          RecipeLabour[]
+  recipeOverheads       RecipeOverheads[]
+  siteClasses           SiteClasses[]
+  buildingClasses       BuildingClasses[]
+  recipeSiteClasses     RecipeSiteClasses[]
+  recipeBuildingClasses RecipeBuildingClasses[]
+  projects              Projects[]
+  takeoffItems          TakeoffItems[]
+  documents             Documents[]
+  documentEmbeddings    DocumentEmbeddings[]
+  conversations         Conversations[]
 
   @@map("users")
 }
 
-// ============================================================
-// COMPANY TEAM MEMBERS
-// userId    = owner (who added this team member)
-// companyId = company this team member belongs to
-// ============================================================
-
-model CompanyTeamMembers {
-  id          String   @id @default(uuid())
-  userId      String
-  companyId   String
-  name        String
-  lastName    String
-  email       String
-  phoneNumber String
-  position    String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("company_team_members")
-}
-
-// ============================================================
+// ------------------------------------------------------------
 // COMPANIES
-// John's company labels — data belongs to John not the company
-// userId    = owner of this company label
-// completed / completedAt = lifecycle tracking, distinct from isArchived
-// ============================================================
+// Represents company profiles/labels owned by a user.
+// All operational records (categories, items, recipes, projects,
+// documents, conversations) belong directly to a company.
+// completed / completedAt = lifecycle tracking, distinct from isArchived.
+// ------------------------------------------------------------
 
-model Company {
+model Companies {
   id           String     @id @default(uuid())
   userId       String
   name         String
@@ -134,34 +117,57 @@ model Company {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
-  workspaces         Workspace[]
-  companyTradeCodes  CompanyTradeCode[]
-  categories         Category[]
-  materials          Material[]
+  workspaces         Workspaces[]
+  companyTradeCodes  CompanyTradeCodes[]
+  categories         Categories[]
+  materials          Materials[]
   labour             Labour[]
-  overheads          Overhead[]
-  recipes            Recipe[]
-  projects           Project[]
-  documents          Document[]
-  takeoffItems       TakeoffItem[]
-  chatMessages       ChatMessage[]
+  overheads          Overheads[]
+  recipes            Recipes[]
+  projects           Projects[]
+  documents          Documents[]
+  takeoffItems       TakeoffItems[]
+  conversations      Conversations[]
   companyTeamMembers CompanyTeamMembers[]
-  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user               Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("companies")
 }
 
-// ============================================================
-// WORKSPACES
-// userId    = owner
-// companyId = the company this workspace belongs to
-//
-// Workspace sits ABOVE Company only. It does not scope recipes,
-// materials, labour, overheads, categories, projects, documents,
-// or chat messages -- those all belong directly to a Company.
-// ============================================================
+// ------------------------------------------------------------
+// COMPANY TEAM MEMBERS
+// Stores contact and role details for team members associated
+// with a company.
+// userId    = owner who added this team member record
+// companyId = company this team member belongs to
+// ------------------------------------------------------------
 
-model Workspace {
+model CompanyTeamMembers {
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  name        String
+  lastName    String
+  email       String
+  phoneNumber String
+  position    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Companies @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("company_team_members")
+}
+
+// ------------------------------------------------------------
+// WORKSPACES
+// Top-level organizational grouping sitting above Companies.
+// Does not scope operational tables (recipes, items, projects,
+// documents, conversations), which belong directly to Companies.
+// ------------------------------------------------------------
+
+model Workspaces {
   id          String   @id @default(uuid())
   userId      String
   companyId   String
@@ -171,39 +177,40 @@ model Workspace {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Companies @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("workspaces")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // AUSTRALIAN TRADE CODES
-// Global master list — AIQS standard, read only
-// ============================================================
+// Global master reference list following AIQS standards.
+// Read-only reference data used to seed or link company trade codes.
+// ------------------------------------------------------------
 
-model AustralianTradeCode {
+model AustralianTradeCodes {
   id          String   @id @default(uuid())
   code        String   @unique
   name        String
-  division    String
   level       String
   unit        String?
   description String?
   createdAt   DateTime @default(now())
 
-  companyTradeCodes CompanyTradeCode[]
+  companyTradeCodes CompanyTradeCodes[]
 
   @@map("australian_trade_codes")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // COMPANY TRADE CODES
-// userId = owner
-// companyId = the company these trade codes belong to
-// ============================================================
+// Company-scoped trade codes, either linked to an AIQS master
+// code or created as custom codes (isCustom = true).
+// australianTradeCodeId = null for custom trade codes.
+// ------------------------------------------------------------
 
-model CompanyTradeCode {
+model CompanyTradeCodes {
   id                    String   @id @default(uuid())
   userId                String
   companyId             String
@@ -215,48 +222,21 @@ model CompanyTradeCode {
   notes                 String?
   createdAt             DateTime @default(now())
 
-  company             Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  australianTradeCode AustralianTradeCode? @relation(fields: [australianTradeCodeId], references: [id])
-  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company             Companies             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  australianTradeCode AustralianTradeCodes? @relation(fields: [australianTradeCodeId], references: [id])
+  user                Users                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("company_trade_codes")
 }
 
-// ============================================================
-// SITE CONDITIONS
-// Lookup table — a material, labour item, overhead, or recipe
-// can optionally be tied to a specific ground/site condition
-// (e.g. muddy, sandy, coastal), since these change what's
-// needed to do the same work. Null = general purpose, not
-// site-specific.
-// ============================================================
-
-model SiteCondition {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  createdAt   DateTime @default(now())
-
-  materials Material[]
-  labour    Labour[]
-  overheads Overhead[]
-  recipes   Recipe[]
-
-  @@map("site_conditions")
-}
-
-// ============================================================
+// ------------------------------------------------------------
 // CATEGORIES
-// userId = owner
-// companyId = the company this category belongs to
-// isDefault = true  → copied in from the pre-loaded defaults
-//
-// Category now covers what RecipeType used to -- every recipe
-// belongs to exactly one category, and that same category also
-// classifies materials, labour and overheads.
-// ============================================================
+// Company-scoped classification used across recipes, materials,
+// labour, and overheads.
+// isDefault = true -> copied from pre-loaded company defaults.
+// ------------------------------------------------------------
 
-model Category {
+model Categories {
   id          String   @id @default(uuid())
   userId      String
   companyId   String
@@ -266,160 +246,183 @@ model Category {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  materials Material[]
+  company   Companies   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  materials Materials[]
   labour    Labour[]
-  overheads Overhead[]
-  recipes   Recipe[]
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overheads Overheads[]
+  recipes   Recipes[]
+  user      Users       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("categories")
 }
 
-// ============================================================
+// ------------------------------------------------------------
+// SITE CLASSES
+// Soil reactivity classes (e.g. AS 2870: A, S, M, H1, H2, E, P).
+// Unique per owner (userId + name) and optionally linked to
+// materials, labour, overheads, and recipes.
+// ------------------------------------------------------------
+
+model SiteClasses {
+  id          String @id @default(uuid())
+  userId      String
+  name        String
+  description String
+
+  materials         Materials[]
+  labour            Labour[]
+  overheads         Overheads[]
+  recipes           Recipes[]
+  recipeSiteClasses RecipeSiteClasses[]
+  user              Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("site_classes")
+}
+
+// ------------------------------------------------------------
+// BUILDING CLASSES
+// NCC building classifications (e.g. 1a, 1b, 2 ... 10c).
+// Unique per owner (userId + name) and linked to recipes via
+// RecipeBuildingClasses.
+// ------------------------------------------------------------
+
+model BuildingClasses {
+  id          String @id @default(uuid())
+  userId      String
+  name        String
+  description String
+
+  recipeBuildingClasses RecipeBuildingClasses[]
+  user                  Users                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("building_classes")
+}
+
+// ------------------------------------------------------------
 // MATERIALS
-// userId = owner
-// companyId = the company this material belongs to
-// ============================================================
+// Company-scoped material catalog items with measurement units,
+// category classification, and optional site class applicability.
+// ------------------------------------------------------------
 
-model Material {
-  id              String   @id @default(uuid())
-  userId          String
-  companyId       String
-  categoryId      String
-  siteConditionId String?
-  name            String
-  description     String?
-  unit            String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+model Materials {
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  categoryId  String
+  siteClassId String?
+  name        String
+  description String?
+  unit        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category        Category         @relation(fields: [categoryId], references: [id])
-  siteCondition   SiteCondition?   @relation(fields: [siteConditionId], references: [id])
-  recipeMaterials RecipeMaterial[]
-  formulas        Formula[]
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Companies         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category        Categories        @relation(fields: [categoryId], references: [id])
+  siteClass       SiteClasses?      @relation(fields: [siteClassId], references: [id])
+  recipeMaterials RecipeMaterials[]
+  user            Users             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("materials")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // LABOUR
-// userId = owner
-// companyId = the company this labour item belongs to
-// ============================================================
+// Company-scoped labour items including labourType, unit,
+// category classification, and optional site class applicability.
+// ------------------------------------------------------------
 
 model Labour {
-  id              String   @id @default(uuid())
-  userId          String
-  companyId       String
-  categoryId      String
-  siteConditionId String?
-  name            String
-  description     String?
-  labourType      String
-  unit            String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  categoryId  String
+  siteClassId String?
+  name        String
+  description String?
+  labourType  String
+  unit        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category      Category       @relation(fields: [categoryId], references: [id])
-  siteCondition SiteCondition? @relation(fields: [siteConditionId], references: [id])
-  recipeLabour  RecipeLabour[]
-  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company      Companies      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category     Categories     @relation(fields: [categoryId], references: [id])
+  siteClass    SiteClasses?   @relation(fields: [siteClassId], references: [id])
+  recipeLabour RecipeLabour[]
+  user         Users          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("labour")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // OVERHEADS
-// userId = owner
-// companyId = the company this overhead belongs to
-// ============================================================
+// Company-scoped overhead/plant/equipment items with unit,
+// category classification, and optional site class applicability.
+// ------------------------------------------------------------
 
-model Overhead {
-  id              String   @id @default(uuid())
-  userId          String
-  companyId       String
-  categoryId      String
-  siteConditionId String?
-  name            String
-  description     String?
-  unit            String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+model Overheads {
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  categoryId  String
+  siteClassId String?
+  name        String
+  description String?
+  unit        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category        Category         @relation(fields: [categoryId], references: [id])
-  siteCondition   SiteCondition?   @relation(fields: [siteConditionId], references: [id])
-  recipeOverheads RecipeOverhead[]
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Companies         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category        Categories        @relation(fields: [categoryId], references: [id])
+  siteClass       SiteClasses?      @relation(fields: [siteClassId], references: [id])
+  recipeOverheads RecipeOverheads[]
+  user            Users             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("overheads")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // RECIPES
-// userId = owner
-// companyId       = the company this recipe belongs to
-// categoryId      = required — every recipe belongs to exactly one
-//                    category, but a category can have many recipes
-//                    (one-to-many). Category now also covers what
-//                    RecipeType used to.
-// siteConditionId = optional — null means this recipe isn't tied to
-//                    a specific ground/site condition; set means it's
-//                    the version of this recipe designed for that
-//                    condition (e.g. "110mm Brick Wall - Muddy Site"
-//                    vs "110mm Brick Wall" as a plain, general recipe)
-// formId          = required — every recipe has exactly one form (which
-//                    sets Rate-based or Advanced), but one form can be
-//                    used by many recipes
-// unit            = the one measurement unit of a Rate-based recipe
-//                    (m2, m, m3). Null for an Advanced recipe, which has
-//                    several inputs instead of one total.
-// ============================================================
+// Company-scoped estimating templates defining how materials,
+// labour, and overheads combine per measurement unit.
+// siteClassId = null -> general purpose; set -> tailored to class.
+// ------------------------------------------------------------
 
-model Recipe {
-  id              String   @id @default(uuid())
-  userId          String
-  companyId       String
-  categoryId      String
-  formId          String
-  siteConditionId String?
-  name            String
-  description     String?
-  unit            String?
-  isArchived      Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+model Recipes {
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  categoryId  String
+  siteClassId String?
+  name        String
+  description String?
+  unit        String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category        Category         @relation(fields: [categoryId], references: [id])
-  form            Form             @relation(fields: [formId], references: [id])
-  siteCondition   SiteCondition?   @relation(fields: [siteConditionId], references: [id])
-  recipeMaterials RecipeMaterial[]
-  recipeLabour    RecipeLabour[]
-  recipeOverheads RecipeOverhead[]
-  formulas              Formula[]
-  takeoffItems          TakeoffItem[]
-  recipeSiteClasses     RecipeSiteClass[]
-  recipeBuildingClasses RecipeBuildingClass[]
-  user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company               Companies               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category              Categories              @relation(fields: [categoryId], references: [id])
+  siteClass             SiteClasses?            @relation(fields: [siteClassId], references: [id])
+  recipeMaterials       RecipeMaterials[]
+  recipeLabour          RecipeLabour[]
+  recipeOverheads       RecipeOverheads[]
+  takeoffItems          TakeoffItems[]
+  recipeSiteClasses     RecipeSiteClasses[]
+  recipeBuildingClasses RecipeBuildingClasses[]
+  user                  Users                   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([formId])
   @@map("recipes")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // RECIPE MATERIALS
-// userId = owner — always follows recipe owner
-// quantity = the rate per 1 unit, used by Rate-based recipes. Null on an
-//   Advanced recipe, where the quantity comes from the material's formula
-//   (see FORMULAS).
-// ============================================================
+// Line items linking Recipes to Materials with quantity rate
+// and unit. Follows the recipe's owner (userId).
+// ------------------------------------------------------------
 
-model RecipeMaterial {
+model RecipeMaterials {
   id         String  @id @default(uuid())
   userId     String
   recipeId   String
@@ -427,17 +430,18 @@ model RecipeMaterial {
   quantity   Float?
   unit       String
 
-  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  material Material @relation(fields: [materialId], references: [id])
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe   Recipes   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  material Materials @relation(fields: [materialId], references: [id])
+  user     Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("recipe_materials")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // RECIPE LABOUR
-// userId = owner — always follows recipe owner
-// ============================================================
+// Line items linking Recipes to Labour items with quantity
+// and unit. Follows the recipe's owner (userId).
+// ------------------------------------------------------------
 
 model RecipeLabour {
   id       String  @id @default(uuid())
@@ -447,19 +451,20 @@ model RecipeLabour {
   quantity Float
   unit     String
 
-  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  labour Labour @relation(fields: [labourId], references: [id])
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipes @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  labour Labour  @relation(fields: [labourId], references: [id])
+  user   Users   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("recipe_labour")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // RECIPE OVERHEADS
-// userId = owner — always follows recipe owner
-// ============================================================
+// Line items linking Recipes to Overhead items with quantity
+// and unit. Follows the recipe's owner (userId).
+// ------------------------------------------------------------
 
-model RecipeOverhead {
+model RecipeOverheads {
   id         String  @id @default(uuid())
   userId     String
   recipeId   String
@@ -467,20 +472,20 @@ model RecipeOverhead {
   quantity   Float
   unit       String
 
-  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  overhead Overhead @relation(fields: [overheadId], references: [id])
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe   Recipes   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  overhead Overheads @relation(fields: [overheadId], references: [id])
+  user     Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("recipe_overheads")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // PROJECTS
-// userId = owner
-// companyId = the company this project belongs to
-// ============================================================
+// Company-scoped construction/estimating projects tracking
+// client/site details, schedule, and completion status.
+// ------------------------------------------------------------
 
-model Project {
+model Projects {
   id               String    @id @default(uuid())
   userId           String
   companyId        String
@@ -499,8 +504,6 @@ model Project {
   city             String?
   state            String?
   postcode         String?
-  drawingNumber    String?
-  revision         String?
   startDate        DateTime?
   endDate          DateTime?
   completed        Boolean   @default(false)
@@ -508,27 +511,24 @@ model Project {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  takeoffItems TakeoffItem[]
-  documents    Document[]
-  chatMessages ChatMessage[]
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       Companies       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  takeoffItems  TakeoffItems[]
+  documents     Documents[]
+  conversations Conversations[]
+  user          Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("projects")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // TAKEOFF ITEMS
-// userId = owner
-// companyId = the company (always the same as the project's)
-// John inputs ONE measurement — app calculates everything
-// ============================================================
+// Individual quantity takeoff measurements within Projects,
+// optionally linked to Recipes.
+// recipeId stays optional so company cascade deletes do not fail
+// on referenced takeoff rows.
+// ------------------------------------------------------------
 
-// recipeId stays optional on purpose: making it required would make
-// deleting a company (which cascades to its recipes and projects) fail
-// whenever a takeoff line points at one of its recipes. The app already
-// refuses to delete a recipe a takeoff uses.
-model TakeoffItem {
+model TakeoffItems {
   id          String   @id @default(uuid())
   userId      String
   companyId   String
@@ -541,96 +541,77 @@ model TakeoffItem {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  recipe  Recipe? @relation(fields: [recipeId], references: [id])
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Companies @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  project Projects  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  recipe  Recipes?  @relation(fields: [recipeId], references: [id])
+  user    Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("takeoff_items")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // DOCUMENTS
-// userId = owner
-// companyId = the company the document belongs to
-// projectId = null  → company level document (policies, standards)
-// projectId = set   → document for that project
-// isArchived = true → excluded from AI search / active use
-// archivedAt        → timestamp when archived
-// archivedReason    → optional note explaining why archived
-// ============================================================
+// Stored files and metadata scoped to Companies and optionally
+// Projects (projectId = null -> company-level document).
+// Supports archival flags for excluding items from active AI use.
+// ------------------------------------------------------------
 
-model Document {
-  id              String    @id @default(uuid())
-  userId          String
-  companyId       String
-  projectId       String?
-  name            String
-  fileUrl         String
-  fileType        String
-  documentType    String?
-  documentTitle   String?
-  documentDate    DateTime?
-  documentAuthor  String?
-  documentVersion String?
-  issuedBy        String?
-  extractedText   String?
-  status          String    @default("processing")
-  isArchived      Boolean   @default(false)
-  archivedAt      DateTime?
-  archivedReason  String?
-  uploadedAt      DateTime  @default(now())
+model Documents {
+  id             String    @id @default(uuid())
+  userId         String
+  companyId      String
+  projectId      String?
+  name           String
+  fileUrl        String
+  fileType       String
+  documentTitle  String?
+  isArchived     Boolean   @default(false)
+  archivedAt     DateTime?
+  archivedReason String?
 
-  company    Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  project    Project?            @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  embeddings DocumentEmbedding[]
-  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company    Companies            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  project    Projects?            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  embeddings DocumentEmbeddings[]
+  user       Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("documents")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // DOCUMENT EMBEDDINGS
-// userId = owner — follows document owner
-// chunkTitle = document name for AI reference
-// isArchived = true → excluded from vector search
-// archivedAt        → timestamp when archived (mirrors parent doc)
-//
-// NOTE: embedding column added manually after migration:
-//   CREATE EXTENSION IF NOT EXISTS vector;
-//   ALTER TABLE document_embeddings ADD COLUMN embedding vector(1536);
-//   CREATE INDEX ON document_embeddings USING hnsw (embedding vector_cosine_ops);
-// ============================================================
+// Text chunks belonging to Documents for pgvector semantic
+// search. Mirrors parent archive state and tracks optional PDF
+// page numbers.
+// Note: vector(1536) column and HNSW index are managed in SQL.
+// ------------------------------------------------------------
 
-model DocumentEmbedding {
+model DocumentEmbeddings {
   id         String    @id @default(uuid())
   userId     String
   documentId String
   chunkText  String
   chunkTitle String?
   chunkIndex Int
-  // The PDF page this chunk was taken from, starting at 1 (pdf-parse's `num`).
-  // Empty for chunks saved before page numbers were kept.
   pageNumber Int?
   isArchived Boolean   @default(false)
   archivedAt DateTime?
   createdAt  DateTime  @default(now())
 
-  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Documents @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([documentId, pageNumber])
   @@map("document_embeddings")
 }
-// ============================================================
-// CHAT MESSAGES
-// userId = owner
-// companyId = the company the chat is about
-// projectId = null  → company level AI chat
-// projectId = set   → project scoped AI chat
-// ============================================================
 
-model ChatMessage {
+// ------------------------------------------------------------
+// CONVERSATIONS
+// Stores multi-turn conversation exchanges between the user and
+// the AI assistant, scoped to a Company and optionally a Project
+// (projectId = null -> company-level conversation).
+// ------------------------------------------------------------
+
+model Conversations {
   id        String   @id @default(uuid())
   userId    String
   companyId String
@@ -639,242 +620,53 @@ model ChatMessage {
   content   String
   createdAt DateTime @default(now())
 
-  company Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Companies @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  project Projects? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("chat_messages")
+  @@map("conversations")
 }
 
 // ============================================================
-// RECIPE FORMS
-// System data: loaded by the seed, the same for everyone, read only.
-// No userId or companyId on these tables.
-//
-// A recipe has one form. The form's type decides how the recipe works:
-//   RATE_BASED -- one number typed at takeoff; every material has a rate
-//                 per 1 unit (recipe_materials.quantity). No inputs.
-//   ADVANCED   -- several inputs typed at takeoff (form_inputs); every
-//                 material has a formula (formulas) built from those inputs.
-// The front end sorts inputs and options, so none of these tables
-// stores a position.
-//
-// Seed rows (suggested codes):
-//   form_types   RATE_BASED, ADVANCED
-//   input_types  Number, Text, Option
-//   operators    ADD +, SUBTRACT -, MULTIPLY *, DIVIDE /,
-//                OPEN_BRACKET (, CLOSE_BRACKET )
+// JUNCTION TABLES
 // ============================================================
 
-enum InputTypeKind {
-  OPTION
-  STRING
-  NUMBER
-}
-
-model FormType {
-  id   String @id @default(uuid())
-  name String
-  code String @unique
-
-  forms Form[]
-
-  @@map("form_types")
-}
-
-model Form {
-  id         String @id @default(uuid())
-  formTypeId String
-  name       String
-  code       String @unique
-
-  formType   FormType    @relation(fields: [formTypeId], references: [id])
-  formInputs FormInput[]
-  recipes    Recipe[]
-
-  @@index([formTypeId])
-  @@map("forms")
-}
-
-model InputType {
-  id          String        @id @default(uuid())
-  name        String
-  typeOfInput InputTypeKind
-
-  inputs Input[]
-
-  @@map("input_types")
-}
-
-// Inputs already used by a formula are never renamed or removed,
-// only added -- changing one would break the recipes that use it.
-model Input {
-  id          String @id @default(uuid())
-  inputTypeId String
-  name        String
-
-  inputType  InputType     @relation(fields: [inputTypeId], references: [id])
-  formInputs FormInput[]
-  options    InputOption[]
-  formulas   Formula[]
-
-  @@index([inputTypeId])
-  @@map("inputs")
-}
-
-// Which inputs a form has. No position: the front end sorts them.
-model FormInput {
-  id      String @id @default(uuid())
-  formId  String
-  inputId String
-
-  form  Form  @relation(fields: [formId], references: [id], onDelete: Cascade)
-  input Input @relation(fields: [inputId], references: [id], onDelete: Cascade)
-
-  @@unique([formId, inputId])
-  @@index([inputId])
-  @@map("form_inputs")
-}
-
-// The choices of an input whose type is OPTION.
-model InputOption {
-  id      String @id @default(uuid())
-  inputId String
-  label   String
-  value   String
-
-  input Input @relation(fields: [inputId], references: [id], onDelete: Cascade)
-
-  @@index([inputId])
-  @@map("input_options")
-}
-
-model Operator {
-  id     String @id @default(uuid())
-  name   String @unique
-  symbol String
-
-  formulas Formula[]
-
-  @@map("operators")
-}
-
-// ============================================================
-// FORMULAS
-// userId = owner — always follows recipe owner
-// Used by Advanced recipes only. One row is one part of one
-// material's quantity formula. Every row sets exactly one of
-// operatorId / inputId / value:
-//   (Length + Width) * 2  =  (  Length  +  Width  )  *  2
-// position is the order of the parts within that formula.
-//
-// Prisma cannot express "exactly one is set", so add this to the
-// migration SQL and check it in the service too:
-//   ALTER TABLE formulas ADD CONSTRAINT formulas_one_part CHECK (
-//     (operator_id IS NOT NULL)::int + (input_id IS NOT NULL)::int
-//     + (value IS NOT NULL)::int = 1);
-// ============================================================
-
-model Formula {
-  id         String  @id @default(uuid())
-  userId     String
-  recipeId   String
-  materialId String
-  position   Int
-  operatorId String?
-  inputId    String?
-  value      Float?
-
-  recipe   Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  material Material  @relation(fields: [materialId], references: [id])
-  operator Operator? @relation(fields: [operatorId], references: [id])
-  input    Input?    @relation(fields: [inputId], references: [id])
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([recipeId, materialId, position])
-  @@index([materialId])
-  @@map("formulas")
-}
-
-// ============================================================
-// SITE CLASSES
-// userId = owner
-// Soil reactivity classes (AS 2870): A, S, M, H1, H2, E, P.
-// name is unique per owner, so every user can have their own "Class A".
-// ============================================================
-
-model SiteClass {
-  id          String @id @default(uuid())
-  userId      String
-  name        String
-  description String
-
-  recipeSiteClasses RecipeSiteClass[]
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, name])
-  @@map("site_classes")
-}
-
-// ============================================================
-// BUILDING CLASSES
-// userId = owner
-// NCC building classes: 1a, 1b, 2 ... 10c.
-// name is unique per owner, so every user can have their own "Class 1a".
-// ============================================================
-
-model BuildingClass {
-  id          String @id @default(uuid())
-  userId      String
-  name        String
-  description String
-
-  recipeBuildingClasses RecipeBuildingClass[]
-  user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, name])
-  @@map("building_classes")
-}
-
-// ============================================================
+// ------------------------------------------------------------
 // RECIPE SITE CLASSES (junction)
-// userId = owner — always follows recipe owner
-// Many-to-many: a recipe can suit many site classes, and a site
-// class can have many recipes. The pair is the primary key, so the
-// same link can't be added twice.
-// Deleting a recipe removes its links; a site class in use can't
-// be deleted.
-// ============================================================
+// Many-to-many join between Recipes and SiteClasses.
+// Composite primary key (recipeId, siteClassId) prevents duplicate
+// links; deleting a Recipe cascades link removal.
+// ------------------------------------------------------------
 
-model RecipeSiteClass {
+model RecipeSiteClasses {
   userId      String
   recipeId    String
   siteClassId String
 
-  recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  siteClass SiteClass @relation(fields: [siteClassId], references: [id])
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipes     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  siteClass SiteClasses @relation(fields: [siteClassId], references: [id])
+  user      Users       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([recipeId, siteClassId])
   @@index([siteClassId])
   @@map("recipe_site_classes")
 }
 
-// ============================================================
+// ------------------------------------------------------------
 // RECIPE BUILDING CLASSES (junction)
-// userId = owner — always follows recipe owner
-// Many-to-many: a recipe can suit many building classes, and a
-// building class can have many recipes. The pair is the primary key.
-// ============================================================
+// Many-to-many join between Recipes and BuildingClasses.
+// Composite primary key (recipeId, buildingClassId) prevents
+// duplicate links; deleting a Recipe cascades link removal.
+// ------------------------------------------------------------
 
-model RecipeBuildingClass {
+model RecipeBuildingClasses {
   userId          String
   recipeId        String
   buildingClassId String
 
-  recipe        Recipe        @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  buildingClass BuildingClass @relation(fields: [buildingClassId], references: [id])
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe        Recipes         @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  buildingClass BuildingClasses @relation(fields: [buildingClassId], references: [id])
+  user          Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([recipeId, buildingClassId])
   @@index([buildingClassId])

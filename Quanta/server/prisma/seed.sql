@@ -1,11 +1,5 @@
 TRUNCATE TABLE
-  formulas,
-  form_inputs,
-  input_options,
-  inputs,
-  input_types,
-  operators,
-  chat_messages,
+  conversations,
   document_embeddings,
   documents,
   takeoff_items,
@@ -20,8 +14,6 @@ TRUNCATE TABLE
   overheads,
   labour,
   materials,
-  forms,
-  form_types,
   categories,
   company_trade_codes,
   australian_trade_codes,
@@ -40,7 +32,7 @@ RESTART IDENTITY CASCADE;
 
 INSERT INTO users (id, "clerkId", email, "firstName", "lastName", phone, "createdAt", "updatedAt")
 VALUES
-  ('seed-user-001', 'user_3K3xuh2kmIlFegNzSlv5y6Qyyvs', 'john.smith@abcconstruction.com.au', 'John',  'Smith',  '0412 345 678', NOW(), NOW());
+  ('seed-user-001', 'user_3K3xuh2kmIlFegNzSlv5y6Qyyvs', 'john.smith@abcconstruction.com.au', 'John', 'Smith', '0412 345 678', NOW(), NOW());
 
 -- ============================================================
 -- COMPANIES
@@ -51,28 +43,19 @@ VALUES
 INSERT INTO companies (
   id, "userId", name, address, city, state, postcode, country,
   phone, email, "contactName", "contactPhone", "contactEmail",
-  "companyType", "companyPolicyDocument", "isArchived", "createdAt", "updatedAt"
+  "companyType", "isArchived", "createdAt", "updatedAt"
 )
 VALUES
-  ('seed-company-001', 'seed-user-001', 'ABC Construction',   '123 Builder Street', 'Perth',    'WA', '6000', 'Australia', '+61890000000', 'info@abcconstruction.com.au', 'Jane Smith',  '+61412000000', 'jane@abcconstruction.com.au', 'residential',
-   -- The text of the company's quants takeoff policy, as the service stores it
-   -- after reading the uploaded PDF (all pages joined together)
-   E'ABC Construction - Quants Takeoff Policy\n\n'
-   || E'1. Brickwork is measured in square metres on the centre line of the wall.\n'
-   || E'2. Deduct openings larger than 0.5 m2; leave smaller openings in.\n'
-   || E'3. Concrete slabs are measured in square metres to the outside face of the edge beam.\n'
-   || E'4. Add 5% waste to bricks and 10% to concrete unless the drawings say otherwise.\n'
-   || E'5. Round every measurement to one decimal place.',
-   false, NOW(), NOW());
+  ('seed-company-001', 'seed-user-001', 'ABC Construction', '123 Builder Street', 'Perth', 'WA', '6000', 'Australia', '+61890000000', 'info@abcconstruction.com.au', 'Jane Smith', '+61412000000', 'jane@abcconstruction.com.au', 'residential', false, NOW(), NOW());
 
 -- ============================================================
 -- WORKSPACES  (one workspace for this company -- Workspace
--- sits under Company only; nothing else references workspaceId)
+-- sits above Company only; nothing else references workspaceId)
 -- ============================================================
 
 INSERT INTO workspaces (id, "userId", "companyId", name, description, "isArchived", "createdAt", "updatedAt")
 VALUES
-  ('seed-ws-001', 'seed-user-001', 'seed-company-001', 'ABC Construction — Main Workspace',    'Default workspace for ABC Construction jobs',   false, NOW(), NOW());
+  ('seed-ws-001', 'seed-user-001', 'seed-company-001', 'ABC Construction — Main Workspace', 'Default workspace for ABC Construction jobs', false, NOW(), NOW());
 
 -- ============================================================
 -- COMPANY TEAM MEMBERS
@@ -83,21 +66,21 @@ INSERT INTO company_team_members (
   position, "createdAt", "updatedAt"
 )
 VALUES
-  ('seed-team-001', 'seed-user-001', 'seed-company-001', 'Jane',  'Smith',  'jane@abcconstruction.com.au',  '0412 000 000', 'Office Manager',  NOW(), NOW()),
-  ('seed-team-002', 'seed-user-001', 'seed-company-001', 'Mark',  'Taylor', 'mark@abcconstruction.com.au',  '0412 111 333', 'Site Supervisor', NOW(), NOW());
+  ('seed-team-001', 'seed-user-001', 'seed-company-001', 'Jane', 'Smith',  'jane@abcconstruction.com.au', '0412 000 000', 'Office Manager',  NOW(), NOW()),
+  ('seed-team-002', 'seed-user-001', 'seed-company-001', 'Mark', 'Taylor', 'mark@abcconstruction.com.au', '0412 111 333', 'Site Supervisor', NOW(), NOW());
 
 -- ============================================================
 -- AUSTRALIAN TRADE CODES  (global, shared master list)
 -- ============================================================
 
-INSERT INTO australian_trade_codes (id, code, name, division, level, unit, description, "createdAt")
+INSERT INTO australian_trade_codes (id, code, name, level, unit, description, "createdAt")
 VALUES
-  (gen_random_uuid(), '03000', 'Concrete',         'Concrete',   'division', NULL, 'Concrete works',                      NOW()),
-  (gen_random_uuid(), '03100', 'Concrete Slab',    'Concrete',   'section',  'm²', 'Reinforced concrete slabs on ground', NOW()),
-  (gen_random_uuid(), '04000', 'Masonry',          'Masonry',    'division', NULL, 'Masonry works',                       NOW()),
-  (gen_random_uuid(), '04110', '110mm Brick Wall', 'Masonry',    'item',     'm²', 'Single skin clay brick wall 110mm',   NOW()),
-  (gen_random_uuid(), '06000', 'Roofing',          'Roofing',    'division', NULL, 'Roofing works',                       NOW()),
-  (gen_random_uuid(), '06100', 'Metal Roof Sheet', 'Roofing',    'item',     'm²', 'Corrugated metal roof sheeting',      NOW());
+  (gen_random_uuid(), '03000', 'Concrete',         'division', NULL, 'Concrete works',                      NOW()),
+  (gen_random_uuid(), '03100', 'Concrete Slab',    'section',  'm²', 'Reinforced concrete slabs on ground', NOW()),
+  (gen_random_uuid(), '04000', 'Masonry',          'division', NULL, 'Masonry works',                       NOW()),
+  (gen_random_uuid(), '04110', '110mm Brick Wall', 'item',     'm²', 'Single skin clay brick wall 110mm',   NOW()),
+  (gen_random_uuid(), '06000', 'Roofing',          'division', NULL, 'Roofing works',                       NOW()),
+  (gen_random_uuid(), '06100', 'Metal Roof Sheet', 'item',     'm²', 'Corrugated metal roof sheeting',      NOW());
 
 -- ============================================================
 -- SITE CLASSES
@@ -125,9 +108,9 @@ VALUES
 
 INSERT INTO building_classes (id, "userId", name, description)
 VALUES
-  ('seed-bc-res', 'seed-user-001', 'Residential', 'Houses, townhouses and apartments (NCC Class 1-4)'),
-  ('seed-bc-com', 'seed-user-001', 'Commercial',  'Offices, shops and public buildings (NCC Class 5, 6, 9)'),
-  ('seed-bc-ind', 'seed-user-001', 'Industrial',  'Warehouses, factories and car parks (NCC Class 7-8)'),
+  ('seed-bc-res', 'seed-user-001', 'Residential',  'Houses, townhouses and apartments (NCC Class 1-4)'),
+  ('seed-bc-com', 'seed-user-001', 'Commercial',   'Offices, shops and public buildings (NCC Class 5, 6, 9)'),
+  ('seed-bc-ind', 'seed-user-001', 'Industrial',   'Warehouses, factories and car parks (NCC Class 7-8)'),
   ('seed-bc-out', 'seed-user-001', 'Outbuildings', 'Garages, sheds and carports (NCC Class 10)');
 
 -- ============================================================
@@ -144,68 +127,39 @@ VALUES
 -- MATERIALS
 -- ============================================================
 
-INSERT INTO materials (id, "userId", "companyId", "categoryId", name, description, unit, "createdAt", "updatedAt")
+INSERT INTO materials (id, "userId", "companyId", "categoryId", "siteClassId", name, description, unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-mat-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', 'Clay Brick',     'Standard clay brick 230x110x76mm', 'Nr', NOW(), NOW()),
-  ('seed-mat-002', 'seed-user-001', 'seed-company-001', 'seed-cat-001', 'Cement Mix',     'General purpose mortar mix',       'm³', NOW(), NOW()),
-  ('seed-mat-003', 'seed-user-001', 'seed-company-001', 'seed-cat-002', 'Concrete 25MPa', 'Ready mix concrete 25MPa',         'm³', NOW(), NOW());
+  ('seed-mat-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Clay Brick',     'Standard clay brick 230x110x76mm', 'Nr', NOW(), NOW()),
+  ('seed-mat-002', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Cement Mix',     'General purpose mortar mix',       'm³', NOW(), NOW()),
+  ('seed-mat-003', 'seed-user-001', 'seed-company-001', 'seed-cat-002', NULL, 'Concrete 25MPa', 'Ready mix concrete 25MPa',         'm³', NOW(), NOW());
 
 -- ============================================================
 -- LABOUR
 -- ============================================================
 
-INSERT INTO labour (id, "userId", "companyId", "categoryId", name, description, "labourType", unit, "createdAt", "updatedAt")
+INSERT INTO labour (id, "userId", "companyId", "categoryId", "siteClassId", name, description, "labourType", unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-lab-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', 'Bricklayer', 'Qualified bricklayer', 'trade',    'hr', NOW(), NOW()),
-  ('seed-lab-002', 'seed-user-001', 'seed-company-001', 'seed-cat-003', 'Labourer',   'General labourer',     'labourer', 'hr', NOW(), NOW());
+  ('seed-lab-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Bricklayer', 'Qualified bricklayer', 'trade',    'hr', NOW(), NOW()),
+  ('seed-lab-002', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'Labourer',   'General labourer',     'labourer', 'hr', NOW(), NOW());
 
 -- ============================================================
 -- OVERHEADS
 -- ============================================================
 
-INSERT INTO overheads (id, "userId", "companyId", "categoryId", name, description, unit, "createdAt", "updatedAt")
+INSERT INTO overheads (id, "userId", "companyId", "categoryId", "siteClassId", name, description, unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-ovh-001', 'seed-user-001', 'seed-company-001', 'seed-cat-003', 'Scaffolding',   'External scaffolding hire', 'week', NOW(), NOW());
-
--- ============================================================
--- RECIPE FORMS  (system data: same for everyone, no userId/companyId)
--- Every recipe needs a form, so these come before recipes.
--- ============================================================
-
-INSERT INTO form_types (id, name, code)
-VALUES
-  ('seed-ft-rate', 'Rate-based recipe', 'RATE_BASED'),
-  ('seed-ft-adv',  'Advanced recipe',   'ADVANCED');
-
-INSERT INTO forms (id, "formTypeId", name, code)
-VALUES
-  ('seed-form-rate', 'seed-ft-rate', 'Rate-based form', 'RATE_BASED_DEFAULT');
-
-INSERT INTO input_types (id, name, "typeOfInput")
-VALUES
-  (gen_random_uuid(), 'Number', 'NUMBER'),
-  (gen_random_uuid(), 'Text',   'STRING'),
-  (gen_random_uuid(), 'Option', 'OPTION');
-
-INSERT INTO operators (id, name, symbol)
-VALUES
-  (gen_random_uuid(), 'ADD',           '+'),
-  (gen_random_uuid(), 'SUBTRACT',      '-'),
-  (gen_random_uuid(), 'MULTIPLY',      '*'),
-  (gen_random_uuid(), 'DIVIDE',        '/'),
-  (gen_random_uuid(), 'OPEN_BRACKET',  '('),
-  (gen_random_uuid(), 'CLOSE_BRACKET', ')');
+  ('seed-ovh-001', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'Scaffolding', 'External scaffolding hire', 'week', NOW(), NOW());
 
 -- ============================================================
 -- RECIPES
 -- ============================================================
 
-INSERT INTO recipes (id, "userId", "companyId", "categoryId", "formId", name, description, unit, "isArchived", "createdAt", "updatedAt")
+INSERT INTO recipes (id, "userId", "companyId", "categoryId", "siteClassId", name, description, unit, "isArchived", "createdAt", "updatedAt")
 VALUES
-  ('seed-rec-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', 'seed-form-rate', '110mm Brick Wall',    'Single skin clay brick wall 110mm thick',        'm²', false, NOW(), NOW()),
-  ('seed-rec-002', 'seed-user-001', 'seed-company-001', 'seed-cat-002', 'seed-form-rate', 'Concrete Slab 150mm', 'Reinforced concrete slab 150mm thick on ground', 'm²', false, NOW(), NOW()),
+  ('seed-rec-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, '110mm Brick Wall',        'Single skin clay brick wall 110mm thick',        'm²', false, NOW(), NOW()),
+  ('seed-rec-002', 'seed-user-001', 'seed-company-001', 'seed-cat-002', NULL, 'Concrete Slab 150mm',     'Reinforced concrete slab 150mm thick on ground', 'm²', false, NOW(), NOW()),
   -- archived, so the "Show Archived" view and its count have something to show
-  ('seed-rec-003', 'seed-user-001', 'seed-company-001', 'seed-cat-001', 'seed-form-rate', '230mm Double Brick Wall', 'Double skin clay brick wall 230mm thick',     'm²', true,  NOW(), NOW());
+  ('seed-rec-003', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, '230mm Double Brick Wall', 'Double skin clay brick wall 230mm thick',        'm²', true,  NOW(), NOW());
 
 -- ── RECIPE MATERIALS ─────────────────────────────────────────
 
@@ -229,7 +183,7 @@ VALUES
 
 INSERT INTO recipe_overheads (id, "userId", "recipeId", "overheadId", quantity, unit)
 VALUES
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-ovh-001', 0.1,  'week');
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-ovh-001', 0.1, 'week');
 
 -- ── RECIPE BUILDING CLASSES ──────────────────────────────────
 -- Which building classes each recipe suits. A recipe with no row
@@ -303,20 +257,20 @@ INSERT INTO takeoff_items (
   description, measurement, unit, notes, "createdAt", "updatedAt"
 )
 VALUES
-  ('seed-takeoff-101', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'North elevation brick wall',    40.8, 'm²', 'Window openings deducted',      NOW(), NOW()),
-  ('seed-takeoff-102', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'South elevation brick wall',    35.2, 'm²', NULL,                            NOW(), NOW()),
-  ('seed-takeoff-103', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'East elevation brick wall',     41.5, 'm²', 'Door opening deducted',         NOW(), NOW()),
-  ('seed-takeoff-104', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'West elevation brick wall',     38.2, 'm²', NULL,                            NOW(), NOW()),
-  ('seed-takeoff-105', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'North elevation brick wall',    40.8, 'm²', 'Window openings deducted',      NOW(), NOW()),
-  ('seed-takeoff-106', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',         NOW(), NOW()),
-  ('seed-takeoff-107', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Garage slab',                   24.0, 'm²', NULL,                            NOW(), NOW()),
-  ('seed-takeoff-108', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Front porch slab',               9.8, 'm²', 'Includes step-down to path',    NOW(), NOW()),
-  ('seed-takeoff-109', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',         NOW(), NOW()),
-  ('seed-takeoff-110', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'Rear boundary wall',            52.0, 'm²', NULL,                            NOW(), NOW()),
-  ('seed-takeoff-111', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Rear patio slab',               33.5, 'm²', 'Slight fall to garden for drainage', NOW(), NOW()),
-  ('seed-takeoff-112', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'Side boundary wall',            29.0, 'm²', NULL,                            NOW(), NOW()),
+  ('seed-takeoff-101', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'North elevation brick wall',    40.8, 'm²', 'Window openings deducted',                         NOW(), NOW()),
+  ('seed-takeoff-102', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'South elevation brick wall',    35.2, 'm²', NULL,                                               NOW(), NOW()),
+  ('seed-takeoff-103', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'East elevation brick wall',     41.5, 'm²', 'Door opening deducted',                            NOW(), NOW()),
+  ('seed-takeoff-104', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'West elevation brick wall',     38.2, 'm²', NULL,                                               NOW(), NOW()),
+  ('seed-takeoff-105', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'North elevation brick wall',    40.8, 'm²', 'Window openings deducted',                         NOW(), NOW()),
+  ('seed-takeoff-106', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',                            NOW(), NOW()),
+  ('seed-takeoff-107', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Garage slab',                   24.0, 'm²', NULL,                                               NOW(), NOW()),
+  ('seed-takeoff-108', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Front porch slab',               9.8, 'm²', 'Includes step-down to path',                       NOW(), NOW()),
+  ('seed-takeoff-109', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',                            NOW(), NOW()),
+  ('seed-takeoff-110', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'Rear boundary wall',            52.0, 'm²', NULL,                                               NOW(), NOW()),
+  ('seed-takeoff-111', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Rear patio slab',               33.5, 'm²', 'Slight fall to garden for drainage',               NOW(), NOW()),
+  ('seed-takeoff-112', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-001', 'Side boundary wall',            29.0, 'm²', NULL,                                               NOW(), NOW()),
   ('seed-takeoff-113', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Site clearance and levelling', 120.0, 'm²', 'No recipe assigned yet — pending scope confirmation', NOW(), NOW()),
-  ('seed-takeoff-114', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Fence removal and disposal',    18.0, 'm',  'No recipe assigned yet',        NOW(), NOW()),
-  ('seed-takeoff-115', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',         NOW(), NOW());
+  ('seed-takeoff-114', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Fence removal and disposal',    18.0, 'm',  'No recipe assigned yet',                           NOW(), NOW()),
+  ('seed-takeoff-115', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',                            NOW(), NOW());
 
 SELECT 'Quanta seed complete!' AS status;

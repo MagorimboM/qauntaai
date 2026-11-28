@@ -149,7 +149,7 @@ export class QuantityTakeOffsRepository {
     projectId: string;
     id?: string;
   }): Promise<GetBillOfQuantsResponse[]> {
-    const rows = await prisma.takeoffItem.findMany({
+    const rows = await prisma.takeoffItems.findMany({
       where,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
@@ -209,7 +209,7 @@ export class QuantityTakeOffsRepository {
   async getRecipeOptions(
     request: GetRecipeOptionsRequest,
   ): Promise<GetRecipeOptionsResponse> {
-    const rows = await prisma.recipe.findMany({
+    const rows = await prisma.recipes.findMany({
       where: { companyId: request.companyId, isArchived: false },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       select: recipeOptionSelect,
@@ -228,14 +228,14 @@ export class QuantityTakeOffsRepository {
     const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
 
     const [categories, materials, labour, overheads] = await Promise.all([
-      prisma.category.findMany({
+      prisma.categories.findMany({
         where: {
           companyId: request.companyId,
         },
         orderBy,
         select: { id: true, name: true },
       }),
-      prisma.material.findMany({
+      prisma.materials.findMany({
         where: {
           companyId: request.companyId,
         },
@@ -249,7 +249,7 @@ export class QuantityTakeOffsRepository {
         orderBy,
         select: catalogueItemSelect,
       }),
-      prisma.overhead.findMany({
+      prisma.overheads.findMany({
         where: {
           companyId: request.companyId,
         },
@@ -267,7 +267,7 @@ export class QuantityTakeOffsRepository {
   async createCatalogueItem(
     request: CreateCatalogueItemRequest,
   ): Promise<CreateCatalogueItemResponse> {
-    const category = await prisma.category.findFirst({
+    const category = await prisma.categories.findFirst({
       where: { id: request.categoryId, companyId: request.companyId },
       select: { id: true },
     });
@@ -284,7 +284,7 @@ export class QuantityTakeOffsRepository {
     };
 
     if (request.kind === 'material') {
-      return await prisma.material.create({
+      return await prisma.materials.create({
         data,
         select: catalogueItemSelect,
       });
@@ -295,7 +295,7 @@ export class QuantityTakeOffsRepository {
         select: catalogueItemSelect,
       });
     }
-    return await prisma.overhead.create({
+    return await prisma.overheads.create({
       data,
       select: catalogueItemSelect,
     });
@@ -304,7 +304,7 @@ export class QuantityTakeOffsRepository {
   async createCategory(
     request: CreateCategoryRequest,
   ): Promise<CreateCategoryResponse> {
-    return await prisma.category.create({
+    return await prisma.categories.create({
       data: {
         userId: request.userId,
         companyId: request.companyId,
@@ -326,7 +326,7 @@ export class QuantityTakeOffsRepository {
     return await prisma.$transaction(async (tx) => {
       const visible = visibleTo(request.companyId);
 
-      const category = await tx.category.findFirst({
+      const category = await tx.categories.findFirst({
         where: { id: request.categoryId, ...visible },
         select: { id: true },
       });
@@ -334,7 +334,7 @@ export class QuantityTakeOffsRepository {
         throw new NotFoundException('Category not found');
       }
 
-      const materialUnits = await tx.material.findMany({
+      const materialUnits = await tx.materials.findMany({
         where: {
           id: { in: request.materials.map((c) => c.itemId) },
           ...visible,
@@ -345,7 +345,7 @@ export class QuantityTakeOffsRepository {
         where: { id: { in: request.labour.map((c) => c.itemId) }, ...visible },
         select: { id: true, unit: true },
       });
-      const overheadUnits = await tx.overhead.findMany({
+      const overheadUnits = await tx.overheads.findMany({
         where: {
           id: { in: request.overheads.map((c) => c.itemId) },
           ...visible,
@@ -371,17 +371,13 @@ export class QuantityTakeOffsRepository {
 
       // Every recipe uses the Rate-based form until the form chooser exists.
       // Needs the Rate-based form type and a form of that type to be seeded.
-      const rateBasedForm = await tx.form.findFirstOrThrow({
-        where: { formType: { code: 'RATE_BASED' } },
-        select: { id: true },
-      });
 
-      const created = await tx.recipe.create({
+
+      const created = await tx.recipes.create({
         data: {
           userId: request.userId,
           companyId: request.companyId,
           categoryId: category.id,
-          formId: rateBasedForm.id,
           name: request.name,
           description: request.description,
           unit: request.unit,
@@ -425,7 +421,7 @@ export class QuantityTakeOffsRepository {
   async addLineItem(
     request: AddLineItemRequest,
   ): Promise<GetBillOfQuantsResponse> {
-    const recipe = await prisma.recipe.findFirst({
+    const recipe = await prisma.recipes.findFirst({
       where: {
         id: request.recipeId,
         companyId: request.companyId,
@@ -443,7 +439,7 @@ export class QuantityTakeOffsRepository {
       );
     }
 
-    const created = await prisma.takeoffItem.create({
+    const created = await prisma.takeoffItems.create({
       data: {
         userId: request.userId,
         companyId: request.companyId,
@@ -474,7 +470,7 @@ export class QuantityTakeOffsRepository {
 
     return await prisma.$transaction(async (tx) => {
       // One query finds which of the lines really belong to this project
-      const existing = await tx.takeoffItem.findMany({
+      const existing = await tx.takeoffItems.findMany({
         where: {
           id: { in: ids },
           companyId: request.companyId,
@@ -491,7 +487,7 @@ export class QuantityTakeOffsRepository {
       }
 
       for (const item of request.lineItems) {
-        await tx.takeoffItem.update({
+        await tx.takeoffItems.update({
           where: { id: item.id },
           data: {
             description: item.description,
@@ -511,7 +507,7 @@ export class QuantityTakeOffsRepository {
   async updateProjectStatus(
     request: UpdateProjectStatusRequest,
   ): Promise<UpdateProjectStatusResponse> {
-    return await prisma.project.update({
+    return await prisma.projects.update({
       where: { id: request.projectId, companyId: request.companyId },
       data: {
         completed: request.completed,
@@ -528,7 +524,7 @@ export class QuantityTakeOffsRepository {
     request: DeleteProjectLineItemsRequest,
   ): Promise<DeletedLineItemsResponse> {
     return await prisma.$transaction(async (tx) => {
-      const existing = await tx.takeoffItem.findMany({
+      const existing = await tx.takeoffItems.findMany({
         where: {
           id: { in: request.lineItemIds },
           companyId: request.companyId,
@@ -544,7 +540,7 @@ export class QuantityTakeOffsRepository {
         );
       }
 
-      await tx.takeoffItem.deleteMany({
+      await tx.takeoffItems.deleteMany({
         where: {
           id: { in: [...existingIds] },
           companyId: request.companyId,
@@ -561,7 +557,7 @@ export class QuantityTakeOffsRepository {
   async deleteProjectBillOfQuants(
     request: BillOfQuantsScope,
   ): Promise<DeleteProjectBillOfQuantsResponse> {
-    const deleted = await prisma.takeoffItem.deleteMany({
+    const deleted = await prisma.takeoffItems.deleteMany({
       where: { projectId: request.projectId, companyId: request.companyId },
     });
 

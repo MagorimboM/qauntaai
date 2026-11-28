@@ -11,7 +11,7 @@ import type {
 @Injectable()
 export class DashboardRepository {
   async getCompanyInformation(companyId: string) {
-    const companyInformation = await prisma.company.findFirst({
+    const companyInformation = await prisma.companies.findFirst({
       where: {
         id: companyId,
       },
@@ -36,10 +36,10 @@ export class DashboardRepository {
       numberOfUploadedDocuments,
       firstProject,
     ] = await Promise.all([
-      prisma.project.count({ where: { companyId, completed: false } }),
-      prisma.project.count({ where: { companyId, completed: true } }),
-      prisma.recipe.count({ where: { companyId, isArchived: false } }),
-      prisma.document.count({ where: { companyId } }),
+      prisma.projects.count({ where: { companyId, completed: false } }),
+      prisma.projects.count({ where: { companyId, completed: true } }),
+      prisma.recipes.count({ where: { companyId, isArchived: false } }),
+      prisma.documents.count({ where: { companyId } }),
       prisma.$queryRaw<{ earliestDate: Date | null }[]>`
         SELECT MIN(p."createdAt") AS "earliestDate"
         FROM projects p
@@ -70,7 +70,7 @@ export class DashboardRepository {
   async getRecentProjects(
     request: DashboardRequest,
   ): Promise<RecentProjectsResponse> {
-    return await prisma.project.findMany({
+    return await prisma.projects.findMany({
       where: { companyId: request.companyId, completed: false },
       orderBy: { updatedAt: 'desc' },
       take: 10,

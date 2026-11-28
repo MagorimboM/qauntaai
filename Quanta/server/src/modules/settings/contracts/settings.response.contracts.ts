@@ -34,6 +34,4 @@ export type DeleteTeamMemberResponse = {
 export type StandardDocument = {
   id: string;
   name: string;
-  documentType: string | null;
-  uploadedAt: Date;
 };
