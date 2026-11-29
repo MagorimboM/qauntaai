@@ -73,14 +73,14 @@ VALUES
 -- AUSTRALIAN TRADE CODES  (global, shared master list)
 -- ============================================================
 
-INSERT INTO australian_trade_codes (id, code, name, level, unit, description, "createdAt")
+INSERT INTO australian_trade_codes (id, code, name, level, unit, description, "createdAt", "updatedAt")
 VALUES
-  (gen_random_uuid(), '03000', 'Concrete',         'division', NULL, 'Concrete works',                      NOW()),
-  (gen_random_uuid(), '03100', 'Concrete Slab',    'section',  'm²', 'Reinforced concrete slabs on ground', NOW()),
-  (gen_random_uuid(), '04000', 'Masonry',          'division', NULL, 'Masonry works',                       NOW()),
-  (gen_random_uuid(), '04110', '110mm Brick Wall', 'item',     'm²', 'Single skin clay brick wall 110mm',   NOW()),
-  (gen_random_uuid(), '06000', 'Roofing',          'division', NULL, 'Roofing works',                       NOW()),
-  (gen_random_uuid(), '06100', 'Metal Roof Sheet', 'item',     'm²', 'Corrugated metal roof sheeting',      NOW());
+  (gen_random_uuid(), '03000', 'Concrete',         'division', NULL, 'Concrete works',                      NOW(), NOW()),
+  (gen_random_uuid(), '03100', 'Concrete Slab',    'section',  'm²', 'Reinforced concrete slabs on ground', NOW(), NOW()),
+  (gen_random_uuid(), '04000', 'Masonry',          'division', NULL, 'Masonry works',                       NOW(), NOW()),
+  (gen_random_uuid(), '04110', '110mm Brick Wall', 'item',     'm²', 'Single skin clay brick wall 110mm',   NOW(), NOW()),
+  (gen_random_uuid(), '06000', 'Roofing',          'division', NULL, 'Roofing works',                       NOW(), NOW()),
+  (gen_random_uuid(), '06100', 'Metal Roof Sheet', 'item',     'm²', 'Corrugated metal roof sheeting',      NOW(), NOW());
 
 -- ============================================================
 -- SITE CLASSES
@@ -89,15 +89,15 @@ VALUES
 -- because the library's site class pills show them after the name.
 -- ============================================================
 
-INSERT INTO site_classes (id, "userId", name, description)
+INSERT INTO site_classes (id, "userId", name, description, "createdAt", "updatedAt")
 VALUES
-  ('seed-sc-a',  'seed-user-001', 'Class A',  'Sand / rock'),
-  ('seed-sc-s',  'seed-user-001', 'Class S',  'Slightly reactive'),
-  ('seed-sc-m',  'seed-user-001', 'Class M',  'Moderately reactive'),
-  ('seed-sc-h1', 'seed-user-001', 'Class H1', 'Highly reactive'),
-  ('seed-sc-h2', 'seed-user-001', 'Class H2', 'Very highly reactive'),
-  ('seed-sc-e',  'seed-user-001', 'Class E',  'Extremely reactive'),
-  ('seed-sc-p',  'seed-user-001', 'Class P',  'Problem site');
+  ('seed-sc-a',  'seed-user-001', 'Class A',  'Sand / rock',          NOW(), NOW()),
+  ('seed-sc-s',  'seed-user-001', 'Class S',  'Slightly reactive',    NOW(), NOW()),
+  ('seed-sc-m',  'seed-user-001', 'Class M',  'Moderately reactive',  NOW(), NOW()),
+  ('seed-sc-h1', 'seed-user-001', 'Class H1', 'Highly reactive',      NOW(), NOW()),
+  ('seed-sc-h2', 'seed-user-001', 'Class H2', 'Very highly reactive', NOW(), NOW()),
+  ('seed-sc-e',  'seed-user-001', 'Class E',  'Extremely reactive',   NOW(), NOW()),
+  ('seed-sc-p',  'seed-user-001', 'Class P',  'Problem site',         NOW(), NOW());
 
 -- ============================================================
 -- BUILDING CLASSES
@@ -106,12 +106,12 @@ VALUES
 -- keep their glyphs. The library opens on 'Residential'.
 -- ============================================================
 
-INSERT INTO building_classes (id, "userId", name, description)
+INSERT INTO building_classes (id, "userId", name, description, "createdAt", "updatedAt")
 VALUES
-  ('seed-bc-res', 'seed-user-001', 'Residential',  'Houses, townhouses and apartments (NCC Class 1-4)'),
-  ('seed-bc-com', 'seed-user-001', 'Commercial',   'Offices, shops and public buildings (NCC Class 5, 6, 9)'),
-  ('seed-bc-ind', 'seed-user-001', 'Industrial',   'Warehouses, factories and car parks (NCC Class 7-8)'),
-  ('seed-bc-out', 'seed-user-001', 'Outbuildings', 'Garages, sheds and carports (NCC Class 10)');
+  ('seed-bc-res', 'seed-user-001', 'Residential',  'Houses, townhouses and apartments (NCC Class 1-4)',  NOW(), NOW()),
+  ('seed-bc-com', 'seed-user-001', 'Commercial',   'Offices, shops and public buildings (NCC Class 5, 6, 9)', NOW(), NOW()),
+  ('seed-bc-ind', 'seed-user-001', 'Industrial',   'Warehouses, factories and car parks (NCC Class 7-8)', NOW(), NOW()),
+  ('seed-bc-out', 'seed-user-001', 'Outbuildings', 'Garages, sheds and carports (NCC Class 10)',         NOW(), NOW());
 
 -- ============================================================
 -- CATEGORIES
@@ -163,27 +163,27 @@ VALUES
 
 -- ── RECIPE MATERIALS ─────────────────────────────────────────
 
-INSERT INTO recipe_materials (id, "userId", "recipeId", "materialId", quantity, unit)
+INSERT INTO recipe_materials (id, "userId", "recipeId", "materialId", quantity, unit, "createdAt", "updatedAt")
 VALUES
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-mat-001', 60,   'Nr'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-mat-002', 0.02, 'm³'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-002', 'seed-mat-003', 0.15, 'm³'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-003', 'seed-mat-001', 120,  'Nr'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-003', 'seed-mat-002', 0.04, 'm³');
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-mat-001', 60,   'Nr', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-mat-002', 0.02, 'm³', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-002', 'seed-mat-003', 0.15, 'm³', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-003', 'seed-mat-001', 120,  'Nr', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-003', 'seed-mat-002', 0.04, 'm³', NOW(), NOW());
 
 -- ── RECIPE LABOUR ────────────────────────────────────────────
 
-INSERT INTO recipe_labour (id, "userId", "recipeId", "labourId", quantity, unit)
+INSERT INTO recipe_labour (id, "userId", "recipeId", "labourId", quantity, unit, "createdAt", "updatedAt")
 VALUES
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-lab-001', 1,   'hr'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-lab-002', 0.5, 'hr'),
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-002', 'seed-lab-002', 0.4, 'hr');
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-lab-001', 1,   'hr', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-lab-002', 0.5, 'hr', NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-002', 'seed-lab-002', 0.4, 'hr', NOW(), NOW());
 
 -- ── RECIPE OVERHEADS ─────────────────────────────────────────
 
-INSERT INTO recipe_overheads (id, "userId", "recipeId", "overheadId", quantity, unit)
+INSERT INTO recipe_overheads (id, "userId", "recipeId", "overheadId", quantity, unit, "createdAt", "updatedAt")
 VALUES
-  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-ovh-001', 0.1, 'week');
+  (gen_random_uuid(), 'seed-user-001', 'seed-rec-001', 'seed-ovh-001', 0.1, 'week', NOW(), NOW());
 
 -- ── RECIPE BUILDING CLASSES ──────────────────────────────────
 -- Which building classes each recipe suits. A recipe with no row
@@ -192,14 +192,14 @@ VALUES
 --   Slab:          Residential, Commercial, Industrial
 --   Double brick:  Residential (archived)
 
-INSERT INTO recipe_building_classes ("userId", "recipeId", "buildingClassId")
+INSERT INTO recipe_building_classes ("userId", "recipeId", "buildingClassId", "createdAt", "updatedAt")
 VALUES
-  ('seed-user-001', 'seed-rec-001', 'seed-bc-res'),
-  ('seed-user-001', 'seed-rec-001', 'seed-bc-com'),
-  ('seed-user-001', 'seed-rec-002', 'seed-bc-res'),
-  ('seed-user-001', 'seed-rec-002', 'seed-bc-com'),
-  ('seed-user-001', 'seed-rec-002', 'seed-bc-ind'),
-  ('seed-user-001', 'seed-rec-003', 'seed-bc-res');
+  ('seed-user-001', 'seed-rec-001', 'seed-bc-res', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-001', 'seed-bc-com', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-002', 'seed-bc-res', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-002', 'seed-bc-com', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-002', 'seed-bc-ind', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-003', 'seed-bc-res', NOW(), NOW());
 
 -- ── RECIPE SITE CLASSES ──────────────────────────────────────
 -- Which site classes each recipe suits.
@@ -207,14 +207,14 @@ VALUES
 --   Slab:          A, S
 --   Double brick:  A (archived)
 
-INSERT INTO recipe_site_classes ("userId", "recipeId", "siteClassId")
+INSERT INTO recipe_site_classes ("userId", "recipeId", "siteClassId", "createdAt", "updatedAt")
 VALUES
-  ('seed-user-001', 'seed-rec-001', 'seed-sc-a'),
-  ('seed-user-001', 'seed-rec-001', 'seed-sc-s'),
-  ('seed-user-001', 'seed-rec-001', 'seed-sc-m'),
-  ('seed-user-001', 'seed-rec-002', 'seed-sc-a'),
-  ('seed-user-001', 'seed-rec-002', 'seed-sc-s'),
-  ('seed-user-001', 'seed-rec-003', 'seed-sc-a');
+  ('seed-user-001', 'seed-rec-001', 'seed-sc-a', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-001', 'seed-sc-s', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-001', 'seed-sc-m', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-002', 'seed-sc-a', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-002', 'seed-sc-s', NOW(), NOW()),
+  ('seed-user-001', 'seed-rec-003', 'seed-sc-a', NOW(), NOW());
 
 -- ============================================================
 -- PROJECTS

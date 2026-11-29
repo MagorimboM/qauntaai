@@ -323,6 +323,7 @@ export class WorkspaceRepository {
               userId: record.userId,
               documentTitle: record.chunkedCompanyPolicy[0].documentTitle,
               fileUrl,
+              updatedAt:new Date(), 
               fileType: 'pdf',
               name: record.chunkedCompanyPolicy[0].documentTitle,
             },

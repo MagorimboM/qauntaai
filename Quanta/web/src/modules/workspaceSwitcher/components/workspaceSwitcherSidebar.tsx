@@ -1,5 +1,4 @@
 import { MdOutlineSettings, MdOutlineHelpOutline, MdLogout } from "react-icons/md";
-import { HiOutlineCube } from "react-icons/hi2";
 import { useNavigate } from "react-router";
 import { useUser, useClerk } from "@clerk/react";
 
@@ -26,12 +25,23 @@ export function WorkspaceSwitcherSidebar() {
       className="flex w-full items-center justify-between px-10 py-3"
       style={{ background: "#FFFFFF", borderBottom: "1px solid #F0EDE8" }}
     >
-      <div className="flex flex-row items-center gap-2">
-        <HiOutlineCube size={22} style={{ color: "#FF6B35" }} />
-        <h1 className="font-display font-800 text-base tracking-widest" style={{ color: "#1C1917" }}>
-          QUANTA
-        </h1>
-      </div>
+  <div className="flex shrink-0 items-center">
+  <button
+    type="button"
+    onClick={() => navigate("/")}
+    className="flex items-center cursor-pointer focus:outline-none"
+  >
+    <h1
+      className="font-display text-lg font-extrabold tracking-[0.2em] uppercase"
+      style={{ color: "#1C1917" }}
+    >
+      QUANTA
+      <span style={{ color: "#FF6B35" }}>
+        A<span className="lowercase">i</span>
+      </span>
+    </h1>
+  </button>
+</div>
 
       <div className="flex flex-row items-center gap-1">
         <button
