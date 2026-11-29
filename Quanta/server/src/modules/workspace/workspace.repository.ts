@@ -342,9 +342,9 @@ export class WorkspaceRepository {
               // Insert chunk text, metadata, and pgvector embedding into Postgres
               await tx.$executeRaw`
             INSERT INTO document_embeddings
-              ("id", "userId", "documentId", "chunkText", "chunkTitle", "chunkIndex", "embedding")
+              ("id", "userId", "documentId", "chunkText", "chunkTitle", "chunkIndex", "embedding", "updatedAt", "createdAt")
             VALUES
-              (${randomUUID()}, ${record.userId}, ${newDocument.id}, ${eachChunk.content}, ${title}, ${chunkIndex++}, ${vector}::vector)
+              (${randomUUID()}, ${record.userId}, ${newDocument.id}, ${eachChunk.content}, ${title}, ${chunkIndex++}, ${vector}::vector, NOW(), NOW())
           `;
             }
           }

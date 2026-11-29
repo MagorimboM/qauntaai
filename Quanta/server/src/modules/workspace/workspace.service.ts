@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
 } from '@nestjs/common';
@@ -94,7 +93,7 @@ export class WorkspaceService {
 
         arrayOfChunkedText.push(chunkText);
         currentIndex += CHUNK_SIZE;
-      }
+      }; 
 
       chunkedDocuments.push({
         documentTitle: eachPage.documentTitle,
