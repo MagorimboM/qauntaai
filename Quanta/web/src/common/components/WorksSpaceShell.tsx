@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { UserButton } from "@clerk/react";
+//import { UserButton } from "@clerk/react";
 import { SideBarComp } from "@/common/components/sideBar";
 import { useEffect, useState } from "react";
 import { fetchCompanyInformation } from "@/common/api/api";
@@ -26,6 +26,7 @@ export function WorksSpaceShell({ children }: { children: ReactNode }) {
       if (!companyId || companyId == null || companyId == undefined) {
         // navigate back to workspace:
         navigate("/");
+
         return null;
       }
 
@@ -34,7 +35,7 @@ export function WorksSpaceShell({ children }: { children: ReactNode }) {
     }
     getCompanyInformation();
   }, []);
-
+  console.log(companyInformation.name);
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
       <SideBarComp />
