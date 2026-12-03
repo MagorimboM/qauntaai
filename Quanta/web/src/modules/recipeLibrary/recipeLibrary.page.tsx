@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { MdOutlineArrowRightAlt } from "react-icons/md";
+import { MdOutlineArrowRightAlt, MdAdd } from "react-icons/md";
 import {
   getUserRecipeCategories,
   getRecipes,
@@ -28,6 +28,13 @@ import { CreateRecipeModal } from "@/modules/recipeLibrary/components/createReci
 import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";
 import { BuildingClassSelector } from "@/modules/recipeLibrary/components/buildingClassSelector";
 import { SiteClassBar } from "@/modules/recipeLibrary/components/siteClassBar";
+import {
+  fontClass,
+  panelClass,
+  panelTitleClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { getActiveScope } from "@/common/storage/activeScope";
 
 // TODO :: [backend] Recipes belong to a company here, so a personal workspace (no
@@ -356,145 +363,147 @@ export function RecipeLibraryPage() {
 
   if (!companyId) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#FAF8F5] p-4">
-        <p className="text-sm text-[#78716C]">
+      <div
+        className={`${fontClass} flex flex-1 items-center justify-center bg-[#f5f5f6] p-4`}
+      >
+        <p className="text-xs text-[#71717a]">
           Select a company workspace to see its recipes.
         </p>
       </div>
     );
   }
 
-  const pageButton =
-    "cursor-pointer rounded-lg border border-[#EFECE6] bg-white px-3 py-1.5 text-[11px] font-bold text-[#57534E] transition-colors hover:border-[#FFB6A5] hover:text-[#E95333] disabled:cursor-not-allowed disabled:opacity-40";
-
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#FAF8F5] px-8 pb-6 pt-6 text-[#1C1917]">
-      {/* Header: brand, search, actions */}
-      <header className="grid shrink-0 grid-cols-[1fr_1.18fr_1fr] items-center gap-8">
-        <div className="flex items-center gap-3">
-          <div className="logo-mark">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div>
-            <h1 className="mt-0.5 text-[18px] font-bold tracking-[-0.025em]">
-              {showArchived ? "Archived Recipes" : "Recipe Library"}
-            </h1>
-          </div>
+    <div
+      className={`${fontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#f5f5f6] text-[#27272a]`}
+    >
+      {/* 48px top bar: title, search, actions */}
+      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
+        <h1 className="w-40 shrink-0 text-sm font-semibold text-[#18181b]">
+          {showArchived ? "Archived recipes" : "Recipe library"}
+        </h1>
+
+        <div className="mx-auto w-full max-w-md">
+          <SearchBar onSearch={handleSearch} />
         </div>
 
-        <SearchBar onSearch={handleSearch} />
-
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           <button
             type="button"
             onClick={toggleArchivedView}
-            className="h-11 cursor-pointer rounded-xl border border-[#E7E3DC] bg-white px-4 text-[11px] font-bold text-[#57534E] transition-colors hover:border-[#FFB6A5] hover:text-[#E95333]"
+            className={secondaryButton}
           >
-            {showArchived ? "Show Active" : `Show Archived (${archivedCount})`}
+            {showArchived ? "Show active" : `Show archived (${archivedCount})`}
           </button>
           <button
             type="button"
             onClick={() => setShowRecipeBuilder(true)}
-            className="primary-button h-11"
+            className={primaryButton}
           >
-            <span className="text-lg font-medium leading-none">+</span> Create
-            Recipe
+            <MdAdd size={14} /> Create recipe
           </button>
         </div>
       </header>
 
-      {/* Step 1 and 2: building class, then site class */}
-      <BuildingClassSelector
-        options={buildingClassList}
-        counts={buildingClassCounts}
-        selectedId={buildingClassId}
-        onSelect={handleSelectBuildingClass}
-      />
-      <SiteClassBar
-        options={siteClassList}
-        allId={ALL_CLASSES_ID}
-        selectedId={siteClassId}
-        onSelect={handleSelectSiteClass}
-      />
-
-      {/* Three columns (22% / 43% / 35%): categories, results, selected recipe.
-          The page scrolls if the screen is too short for all three rows. */}
-      <section className="mt-4 grid min-h-[480px] flex-1 grid-cols-[minmax(0,22fr)_minmax(0,43fr)_minmax(0,35fr)] gap-4">
-        <RecipeCategoryList
-          categoryList={categoryList}
-          selectedCategoryId={selectedCategoryId}
-          isArchivedView={showArchived}
-          buildingClassName={buildingClassName}
-          siteClassName={siteClassName}
-          onSelectCategory={handleSelectCategory}
-        />
-
-        <section className="panel flex min-h-0 min-w-0 flex-col overflow-hidden p-5">
-          <div className="flex shrink-0 items-end justify-between">
-            <div>
-              <p className="eyebrow">Recipe results</p>
-              <h2 className="mt-1 text-[16px] font-bold tracking-[-0.02em]">
-                {selectedCategoryName}
-              </h2>
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 px-[18px] py-3.5">
+        {/* Step 1 and 2: building class, then site class, in one panel */}
+        {buildingClassList.length > 0 || siteClassList.length > 0 ? (
+          <section className={`${panelClass} shrink-0`}>
+            <div className={panelTitleClass}>
+              <span>Scope</span>
+              <span className="font-normal text-[#71717a]">
+                Narrows the categories and recipes below
+              </span>
             </div>
-            <span className="text-[11px] font-medium text-[#A8A29E]">
-              {totalCount} recipe{totalCount === 1 ? "" : "s"}
-            </span>
-          </div>
-
-          <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
-            <RecipeList
-              recipeList={recipeList}
-              isLoading={isLoading}
-              isArchivedView={showArchived}
-              selectedRecipeId={selectedRecipe?.recipeId ?? null}
-              onSelectRecipe={setSelectedRecipeId}
-            />
-          </div>
-
-          {totalCount > 0 ? (
-            <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[#EDE8E1] pt-3">
-              <p className="text-[11px] text-[#A8A29E]">
-                Page {currentPage} of {totalPages}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => goToPage(currentPage - 1)}
-                  disabled={currentPage <= 1}
-                  className={pageButton}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToPage(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
-                  className={`${pageButton} inline-flex items-center gap-1`}
-                >
-                  Next <MdOutlineArrowRightAlt size={14} />
-                </button>
-              </div>
+            <div className="divide-y divide-[#f0f0f1]">
+              <BuildingClassSelector
+                options={buildingClassList}
+                counts={buildingClassCounts}
+                selectedId={buildingClassId}
+                onSelect={handleSelectBuildingClass}
+              />
+              <SiteClassBar
+                options={siteClassList}
+                allId={ALL_CLASSES_ID}
+                selectedId={siteClassId}
+                onSelect={handleSelectSiteClass}
+              />
             </div>
-          ) : null}
-        </section>
+          </section>
+        ) : null}
 
-        {selectedRecipe ? (
-          <RecipeDetailPanel
-            key={selectedRecipe.recipeId}
-            recipe={selectedRecipe}
-            companyId={companyId}
-            categories={categoryList}
+        {/* Three columns (22% / 43% / 35%): categories, results, selected recipe.
+            The page scrolls if the screen is too short for all three rows. */}
+        <section className="grid min-h-[480px] flex-1 grid-cols-[minmax(0,22fr)_minmax(0,43fr)_minmax(0,35fr)] gap-3.5">
+          <RecipeCategoryList
+            categoryList={categoryList}
+            selectedCategoryId={selectedCategoryId}
             isArchivedView={showArchived}
-            onUpdated={handleRecipeUpdated}
-            onRemoved={handleRecipeRemoved}
+            buildingClassName={buildingClassName}
+            siteClassName={siteClassName}
+            onSelectCategory={handleSelectCategory}
           />
-        ) : (
-          <EmptyRecipeDetail />
-        )}
-      </section>
+
+          <section className={`${panelClass} overflow-hidden`}>
+            <div className={panelTitleClass}>
+              <span className="truncate">{selectedCategoryName}</span>
+              <span className="shrink-0 font-normal tabular-nums text-[#71717a]">
+                {totalCount} recipe{totalCount === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <RecipeList
+                recipeList={recipeList}
+                isLoading={isLoading}
+                isArchivedView={showArchived}
+                selectedRecipeId={selectedRecipe?.recipeId ?? null}
+                onSelectRecipe={setSelectedRecipeId}
+              />
+            </div>
+
+            {totalCount > 0 ? (
+              <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#e4e4e7] bg-[#fafafa] px-3">
+                <p className="text-[11px] tabular-nums text-[#71717a]">
+                  Page {currentPage} of {totalPages}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                    className={`${secondaryButton} h-7`}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage >= totalPages}
+                    className={`${secondaryButton} h-7`}
+                  >
+                    Next <MdOutlineArrowRightAlt size={14} />
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {selectedRecipe ? (
+            <RecipeDetailPanel
+              key={selectedRecipe.recipeId}
+              recipe={selectedRecipe}
+              companyId={companyId}
+              categories={categoryList}
+              isArchivedView={showArchived}
+              onUpdated={handleRecipeUpdated}
+              onRemoved={handleRecipeRemoved}
+            />
+          ) : (
+            <EmptyRecipeDetail />
+          )}
+        </section>
+      </div>
 
       {showRecipeBuilder && createRecipeApi ? (
         <CreateRecipeModal

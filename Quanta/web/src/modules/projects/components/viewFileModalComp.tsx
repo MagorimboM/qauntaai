@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { AiOutlineFile } from "react-icons/ai";
 import { Eye, TrashIcon, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { deleteFile } from "@/modules/projects/api/api";
 import type { StoredDocument } from "@/modules/projects/contracts/projects.response.contracts";
+import { iconButton } from "@/modules/projects/components/projects.styles";
 import { DeletingComp } from "@/common/components/delete";
 
 /**
@@ -56,25 +56,25 @@ export function ViewFileModalComp({
   return (
     <>
       {showFile ? (
-        <div className="fixed inset-3 z-100 flex flex-col rounded-2xl border border-[#EFECE6] bg-white shadow-2xl">
-          <div className="flex items-center justify-between border-b border-[#EFECE6] px-4 py-2">
+        <div className="fixed inset-3 z-100 flex flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white font-['Inter',ui-sans-serif,system-ui,sans-serif] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
             <h1
               title="view-doc-modal-header"
-              className="truncate text-sm font-medium text-[#1C1917]"
+              className="truncate text-sm font-semibold text-[#18181b]"
             >
               {file.name}
             </h1>
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
+              type="button"
               onClick={() => setShowFile(false)}
-              className="cursor-pointer rounded-lg text-[#A8A29E] hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+              aria-label="Close viewer"
+              className={iconButton}
             >
               <X size={16} />
-            </Button>
+            </button>
           </div>
 
-          <div className="flex-1 overflow-hidden rounded-b-2xl">
+          <div className="flex-1 overflow-hidden bg-[#f5f5f6]">
             {pdfSrc ? (
               <iframe
                 src={pdfSrc}
@@ -82,35 +82,35 @@ export function ViewFileModalComp({
                 className="h-full w-full"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-sm text-[#78716C]">
+              <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
                 This document can't be displayed.
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between rounded-xl border border-[#EFECE6] bg-white px-3 py-2 transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE]/40">
-          <div className="flex items-center gap-2 text-sm text-[#1C1917]">
-            <AiOutlineFile className="text-[#FF6B4A]" />
-            {file.name}
+        <div className="flex h-9 items-center justify-between gap-3 rounded-lg border border-[#e4e4e7] bg-white pl-2.5 pr-1 transition-colors hover:bg-[#fafafa]">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[#27272a]">
+            <AiOutlineFile className="shrink-0 text-[#a1a1aa]" size={14} />
+            <span className="truncate">{file.name}</span>
           </div>
-          <div>
-            <Button
-              className="cursor-pointer rounded-lg text-[#A8A29E] hover:bg-[#FFF4EE] hover:text-[#FF6B4A]"
-              variant="ghost"
-              size="icon"
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              aria-label={`Open ${file.name}`}
+              className={`${iconButton} size-7`}
               onClick={() => setShowFile(true)}
             >
-              <Eye size={16} />
-            </Button>
-            <Button
-              className="cursor-pointer rounded-lg text-[#A8A29E] hover:bg-red-50 hover:text-red-600"
-              variant="ghost"
-              size="icon"
+              <Eye size={14} />
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete ${file.name}`}
+              className={`${iconButton} size-7 hover:bg-[#fef2f2] hover:text-[#b91c1c]`}
               onClick={deleteThisFile}
             >
-              <TrashIcon size={16} />
-            </Button>
+              <TrashIcon size={14} />
+            </button>
           </div>
         </div>
       )}

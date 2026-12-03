@@ -10,11 +10,10 @@ function humanise(value: string): string {
   return value.replace(/_/g, " ");
 }
 
-// Completed is mint, in progress is amber, anything else (drafts) is rose
+// In progress takes the accent tint; anything else (drafts, completed) is grey
 function statusClass(status: string): string {
-  if (status === "completed") return "bg-[#ECFDF5] text-[#059669]";
-  if (status === "in_progress") return "bg-[#FEF3C7] text-[#B45309]";
-  return "bg-[#FFF1F2] text-[#BE123C]";
+  if (status === "in_progress") return "bg-[#fff7ed] text-[#c2410c]";
+  return "bg-[#f4f4f5] text-[#52525b]";
 }
 
 // Records the project as active and opens its takeoff. The company is already
@@ -28,40 +27,38 @@ export function useOpenProjectTakeoff() {
   };
 }
 
-// One project on the dashboard. Clicking it opens that project's takeoff.
+// One project on the dashboard, as a row. Clicking it opens that project's takeoff.
 //
 // TODO :: [backend] The design also shows a project number ("PRJ-204"), the
 // client name and a "128 line items" pill. The recent projects contract
-// doesn't have them, so the type is shown in the chip and the rest is left out.
+// doesn't have them, so the type and update time are shown instead.
 export function ProjectCard({ project }: { project: RecentProject }) {
   const openProjectTakeoff = useOpenProjectTakeoff();
 
   return (
     <button
       onClick={() => openProjectTakeoff(project.id)}
-      className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#EFECE6] bg-white p-3.5 text-left transition-all hover:border-[#FFC2B1] hover:bg-[#FFF7ED]"
+      className="group flex w-full cursor-pointer items-center gap-3 border-b border-[#f0f0f1] px-3 py-2.5 text-left transition-colors hover:bg-[#fafafa] focus-visible:bg-[#fafafa] focus-visible:outline-none"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="shrink-0 rounded-md bg-[#F5F3EF] px-2 py-1 text-[10px] font-bold capitalize text-[#78716C]">
-            {humanise(project.type)}
-          </span>
-          <h3 className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#1C1917]">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-xs font-medium text-[#18181b]">
             {project.name}
           </h3>
           <span
-            className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold capitalize ${statusClass(project.status)}`}
+            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium capitalize ${statusClass(project.status)}`}
           >
             {humanise(project.status)}
           </span>
         </div>
-        <p className="text-[11px] text-[#A8A29E]">
-          Updated {timeAgo(project.updatedAt)}
+        <p className="mt-0.5 truncate text-[11px] text-[#71717a]">
+          <span className="capitalize">{humanise(project.type)}</span>
+          {" · "}Updated {timeAgo(project.updatedAt)}
         </p>
       </div>
       <MdChevronRight
-        size={20}
-        className="shrink-0 text-[#A8A29E] transition-colors group-hover:text-[#FF6B4A]"
+        size={16}
+        className="shrink-0 text-[#a1a1aa] transition-colors group-hover:text-[#c2410c]"
       />
     </button>
   );

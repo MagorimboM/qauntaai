@@ -7,8 +7,14 @@ import {
   deleteTeamMember,
 } from "@/modules/settings/api/api";
 import type { TeamMember } from "@/modules/settings/contracts/settings.response.contracts";
-import { ConfirmDeletionModal } from "@/modules/settings/components/confirmDeletion"
+import { ConfirmDeletionModal } from "@/modules/settings/components/confirmDeletion";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
+import {
+  SettingsPanel,
+  settingsInput,
+  settingsPrimaryButton,
+  settingsSecondaryButton,
+} from "@/modules/settings/components/settingsPanel";
 
 const EMPTY_MEMBER = {
   name: "",
@@ -19,9 +25,6 @@ const EMPTY_MEMBER = {
 };
 
 type NewMember = typeof EMPTY_MEMBER;
-
-const inputClass =
-  "w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] outline-none transition-colors hover:border-[#FFD9C9] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
 
 /**
  * The people on the company's team: a contact list (name, email, phone,
@@ -109,34 +112,36 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
     setMembers((prev) => prev.filter((item) => item.id !== member.id));
   }
 
-  return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-[#F0EDE8] bg-white p-6">
-      <div className="flex flex-row items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-[#FFF4EE] text-[#FF6B35]">
-          <AiOutlineTeam size={18} />
-        </span>
-        <h1 className="text-lg font-semibold tracking-tight text-[#1C1917]">Team Members</h1>
-      </div>
+  const emptyText = "px-3.5 py-6 text-[11px] text-[#71717a]";
 
+  return (
+    <SettingsPanel
+      icon={<AiOutlineTeam size={14} />}
+      title="Team members"
+      meta={isLoading ? "" : members.length}
+    >
       {isLoading ? (
-        <p className="text-sm text-[#78716C]">Loading team…</p>
+        <p className={emptyText}>Loading team…</p>
       ) : members.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-[#F0EDE8]">
+        <ul className="flex flex-col">
           {members.map((member) => (
             <li
               key={member.id}
-              className="flex flex-row items-center justify-between gap-3 py-3"
+              className="group flex items-center gap-2.5 border-b border-[#f0f0f1] px-3 py-2 transition-colors hover:bg-[#fafafa]"
             >
-              <div className="flex flex-col">
-                <p className="text-sm font-medium text-[#1C1917]">
+              <span className="grid size-8 shrink-0 select-none place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[10px] font-semibold uppercase text-[#52525b]">
+                {(member.name[0] ?? "") + (member.lastName[0] ?? "")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 truncate text-xs font-medium text-[#18181b]">
                   {member.name} {member.lastName}
                   {member.position ? (
-                    <span className="ml-2 rounded-full bg-[#FFF4EE] px-2 py-0.5 text-xs font-normal text-[#FF6B35]">
+                    <span className="rounded-md bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-medium text-[#52525b]">
                       {member.position}
                     </span>
                   ) : null}
                 </p>
-                <p className="text-xs text-[#78716C]">
+                <p className="mt-0.5 truncate text-[11px] tabular-nums text-[#71717a]">
                   {member.email}
                   {member.phoneNumber ? ` · ${member.phoneNumber}` : ""}
                 </p>
@@ -144,81 +149,94 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               <button
                 onClick={() => setMemberToDelete(member)}
                 aria-label={`Remove ${member.name} ${member.lastName}`}
-                className="rounded-lg p-2 text-[#A8A29E] transition-colors hover:bg-[#FFF4EE] hover:text-red-600 cursor-pointer"
+                title="Remove team member"
+                className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] opacity-0 transition hover:bg-[#fef2f2] hover:text-[#b91c1c] focus-visible:opacity-100 group-hover:opacity-100"
               >
-                <FiTrash2 size={16} />
+                <FiTrash2 size={14} />
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-[#78716C]">No team members yet.</p>
+        <p className={`${emptyText} border-b border-[#f0f0f1]`}>
+          No team members yet.
+        </p>
       )}
 
       {showForm ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-dashed border-[#FFD9C9] bg-[#FFF4EE]/40 p-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-3 rounded-b-xl bg-[#fafafa] p-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <input
               placeholder="First name"
+              aria-label="First name"
               value={newMember.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className={inputClass}
+              className={settingsInput}
             />
             <input
               placeholder="Last name"
+              aria-label="Last name"
               value={newMember.lastName}
               onChange={(e) => updateField("lastName", e.target.value)}
-              className={inputClass}
+              className={settingsInput}
             />
             <input
               type="email"
               placeholder="Email"
+              aria-label="Email"
               value={newMember.email}
               onChange={(e) => updateField("email", e.target.value)}
-              className={inputClass}
+              className={settingsInput}
             />
             <input
               type="tel"
               placeholder="Phone (optional)"
+              aria-label="Phone"
               value={newMember.phoneNumber}
               onChange={(e) => updateField("phoneNumber", e.target.value)}
-              className={inputClass}
+              className={settingsInput}
             />
             <input
               placeholder="Position (optional)"
+              aria-label="Position"
               value={newMember.position}
               onChange={(e) => updateField("position", e.target.value)}
-              className={`${inputClass} sm:col-span-2`}
+              className={`${settingsInput} lg:col-span-2`}
             />
           </div>
 
-          {errorMessage ? (
-            <p className="text-sm text-red-600">{errorMessage}</p>
-          ) : null}
-
-          <div className="flex flex-row justify-end gap-3">
-            <button
-              onClick={closeForm}
-              disabled={isAdding}
-              className="rounded-lg border border-[#F0EDE8] bg-white px-4 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          <div className="flex items-center justify-between gap-3">
+            <p
+              className="min-w-0 truncate text-[11px] text-[#b91c1c]"
+              role={errorMessage ? "alert" : undefined}
             >
-              Cancel
-            </button>
-            <button
-              onClick={addMember}
-              disabled={isAdding}
-              className="rounded-lg bg-[#FF6B35] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E85A26] focus:outline-none focus:ring-[3px] focus:ring-[#FFF4EE] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            >
-              {isAdding ? "Adding..." : "Add Team Member"}
-            </button>
+              {errorMessage}
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <button
+                onClick={closeForm}
+                disabled={isAdding}
+                className={settingsSecondaryButton}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={addMember}
+                disabled={isAdding}
+                className={settingsPrimaryButton}
+              >
+                {isAdding ? "Adding..." : "Add team member"}
+              </button>
+            </div>
           </div>
         </div>
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full rounded-lg border border-dashed border-[#F0EDE8] bg-white p-2.5 text-sm font-medium text-[#78716C] transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE] hover:text-[#FF6B35] cursor-pointer"
+          className="flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-b-xl bg-[#fafafa] px-3 text-left text-xs font-medium text-[#c2410c] transition-colors hover:bg-[#fff7ed]"
         >
-          + Add New Team Member
+          <span className="text-sm leading-none">+</span>
+          Add new team member
         </button>
       )}
 
@@ -231,6 +249,6 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
           onClose={() => setMemberToDelete(null)}
         />
       ) : null}
-    </div>
+    </SettingsPanel>
   );
 }

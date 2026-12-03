@@ -5,6 +5,8 @@ import { getInitials } from "@/modules/workspaceSwitcher/components/workspaceSwi
 // TODO :: [backend] badge (e.g. "5 due this week") needs per-company due-date
 // aggregation that doesn't exist yet -- left out until that data is real.
 
+// One company, as a row in the Companies panel. Clicking it opens the company's
+// workspace.
 export function CompanyWorkSpaceCard({
   id,
   companyId,
@@ -33,27 +35,25 @@ export function CompanyWorkSpaceCard({
   return (
     <button
       onClick={goToWorkSpace}
-      className="group w-full cursor-pointer rounded-xl border border-[#F0EDE8] bg-white p-4 text-left transition-colors duration-150 hover:border-[#FFD9C9] hover:bg-[#FFF4EE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFF4EE]"
+      className="group flex w-full cursor-pointer items-center gap-2.5 border-b border-[#f0f0f1] px-3 py-2.5 text-left transition-colors hover:bg-[#fafafa] focus-visible:bg-[#fafafa] focus-visible:outline-none"
     >
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 flex-shrink-0 select-none items-center justify-center rounded-[9px] bg-[#F5F5F4] text-xs font-semibold text-[#57534E] transition-colors duration-150 group-hover:bg-white group-hover:text-[#E85A26]">
-          {initials}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="mb-1.5 truncate text-sm font-medium leading-[18px] text-[#1C1917]">
-            {companyName}
-          </p>
-          <p className="truncate text-xs leading-4 text-[#78716C]">
-            {numberOfProjects} projects · {numberOfRecipes} recipes · Active{" "}
-            {lastActivity}
-          </p>
-        </div>
-
-        <span className="flex-shrink-0 -translate-x-1 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
-          <ChevronRight />
-        </span>
+      <div className="grid size-8 shrink-0 select-none place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[10px] font-semibold text-[#52525b] transition-colors group-hover:border-[#fed7aa] group-hover:bg-[#fff7ed] group-hover:text-[#c2410c]">
+        {initials}
       </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-medium text-[#18181b]">
+          {companyName}
+        </p>
+        <p className="mt-0.5 truncate text-[11px] tabular-nums text-[#71717a]">
+          {numberOfProjects} projects · {numberOfRecipes} recipes · Active{" "}
+          {lastActivity}
+        </p>
+      </div>
+
+      <span className="shrink-0 -translate-x-1 text-[#c2410c] opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
+        <ChevronRight />
+      </span>
     </button>
   );
 }

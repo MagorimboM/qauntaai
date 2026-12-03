@@ -30,8 +30,8 @@ export function DashBoardPage() {
 
   if (!companyId) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#FAF8F5] p-4">
-        <p className="text-sm text-[#78716C]">
+      <div className="flex flex-1 items-center justify-center bg-[#f5f5f6] p-4">
+        <p className="text-xs text-[#71717a]">
           Select a company workspace to see its dashboard.
         </p>
       </div>
@@ -47,33 +47,36 @@ function CompanyDashboard({ companyId }: { companyId: string }) {
   const { projects, isLoading } = useRecentProjects(companyId);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto bg-[#FAF8F5] p-6 text-[#1C1917]">
-      <header className="flex shrink-0 items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em]">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
+      <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <h1 className="text-sm font-semibold tracking-[-0.01em]">
             Dashboard
           </h1>
-          <p className="mt-2 text-[13px] text-[#78716C]">
+          <span className="h-3 w-px bg-[#e4e4e7]" />
+          <p className="text-[#71717a]">
             {greeting()}. Let&apos;s build on your progress.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate("/projects")}
-          className="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#FF6B4A] px-6 text-[13px] font-bold text-white shadow-[0_8px_20px_rgba(255,107,74,0.28)] transition hover:bg-[#F25C3C]"
+          className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c2410c] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
         >
           Open Projects
-          <MdOutlineArrowRightAlt size={20} />
+          <MdOutlineArrowRightAlt size={18} />
         </button>
       </header>
 
-      <Metrics companyId={companyId} />
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[18px] py-3.5 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
+        <Metrics companyId={companyId} />
 
-      {projects.length > 0 ? <ResumeBanner project={projects[0]} /> : null}
+        {projects.length > 0 ? <ResumeBanner project={projects[0]} /> : null}
 
-      <div className="grid min-h-[360px] flex-1 grid-cols-[minmax(0,58fr)_minmax(0,42fr)] gap-5">
-        <RecentActivity companyId={companyId} />
-        <RecentProjects projects={projects} isLoading={isLoading} />
+        <div className="grid min-h-[320px] flex-1 grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+          <RecentActivity companyId={companyId} />
+          <RecentProjects projects={projects} isLoading={isLoading} />
+        </div>
       </div>
     </div>
   );

@@ -7,6 +7,15 @@ import type {
   CreateRecipeApi,
 } from "@/modules/recipeLibrary/contracts/createRecipe.types";
 import type { CreateKind } from "@/modules/recipeLibrary/contracts/recipeComponents";
+import {
+  fontClass,
+  helpText,
+  iconButton,
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
@@ -17,9 +26,6 @@ const UNITS: Record<CatalogueKind, string[]> = {
   labour: ["hr", "day"],
   overhead: ["hr", "day", "week", "month", "item"],
 };
-
-const inputClass =
-  "h-9 w-full rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B4A] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
 
 type CreateFormState = {
   name: string;
@@ -107,19 +113,19 @@ export function CreateCatalogueItemDialog({
 
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center bg-[#1C1917]/30 p-4 backdrop-blur-sm"
+      className={`${fontClass} fixed inset-0 z-60 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
       onClick={isSaving ? undefined : onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-105 rounded-2xl border border-[#EFECE6] bg-white text-[#1C1917] shadow-[0_25px_70px_rgba(40,29,23,0.25)]"
+        className="w-full max-w-[420px] overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#EFECE6] px-5 py-4">
-          <div className="flex flex-col gap-0.5">
-            <h2 className="text-[15px] font-semibold text-[#1C1917]">
+        <div className="flex items-start justify-between gap-3 border-b border-[#e4e4e7] px-4 py-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="text-sm font-semibold text-[#18181b]">
               Create new {kind}
             </h2>
-            <p className="text-xs leading-relaxed text-[#78716C]">
+            <p className={helpText}>
               {isCategory
                 ? "Categories group your recipes, such as Walls or Roofing."
                 : `It is saved to your catalogue under ${categoryName} and added to this recipe straight away.`}
@@ -129,88 +135,91 @@ export function CreateCatalogueItemDialog({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#EFECE6] text-[#78716C] transition-colors hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+            className={iconButton}
           >
-            <MdClose size={14} />
+            <MdClose size={16} />
           </button>
         </div>
 
-        <div className="flex flex-col gap-3.5 px-5 py-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="create-name" className="text-xs font-medium text-[#1C1917]">
-              Name<span className="ml-0.5 text-red-600">*</span>
-            </label>
-            <input
-              id="create-name"
-              type="text"
-              value={form.name}
-              onChange={(e) => updateField("name", e.target.value)}
-              className={inputClass}
-              autoFocus
-            />
-          </div>
-
-          {isCategory ? null : (
+        <div className="flex flex-col gap-3 bg-[#f5f5f6] p-3.5">
+          <div className="flex flex-col gap-3 rounded-xl border border-[#d4d4d8] bg-white p-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="create-unit" className="text-xs font-medium text-[#1C1917]">
-                Unit<span className="ml-0.5 text-red-600">*</span>
-              </label>
-              <select
-                id="create-unit"
-                value={form.unit}
-                onChange={(e) => updateField("unit", e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select a unit</option>
-                {UNITS[kind].map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs leading-relaxed text-[#78716C]">
-                The unit this is counted in, such as bricks in Nr or hours in hr.
-              </p>
-            </div>
-          )}
-
-          {needsLabourType ? (
-            <div className="flex flex-col gap-1">
-              <label htmlFor="create-labour-type" className="text-xs font-medium text-[#1C1917]">
-                Labour type<span className="ml-0.5 text-red-600">*</span>
+              <label htmlFor="create-name" className={labelClass}>
+                Name<span className="ml-0.5 text-[#b91c1c]">*</span>
               </label>
               <input
-                id="create-labour-type"
+                id="create-name"
                 type="text"
-                placeholder="e.g. Trade"
-                value={form.labourType}
-                onChange={(e) => updateField("labourType", e.target.value)}
+                value={form.name}
+                onChange={(e) => updateField("name", e.target.value)}
                 className={inputClass}
+                autoFocus
               />
             </div>
-          ) : null}
 
-          {errorMessage ? (
-            <p className="text-xs text-red-600">{errorMessage}</p>
-          ) : null}
+            {isCategory ? null : (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="create-unit" className={labelClass}>
+                  Unit<span className="ml-0.5 text-[#b91c1c]">*</span>
+                </label>
+                <select
+                  id="create-unit"
+                  value={form.unit}
+                  onChange={(e) => updateField("unit", e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Select a unit</option>
+                  {UNITS[kind].map((unit) => (
+                    <option key={unit} value={unit}>
+                      {unit}
+                    </option>
+                  ))}
+                </select>
+                <p className={helpText}>
+                  The unit this is counted in, such as bricks in Nr or hours in hr.
+                </p>
+              </div>
+            )}
+
+            {needsLabourType ? (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="create-labour-type" className={labelClass}>
+                  Labour type<span className="ml-0.5 text-[#b91c1c]">*</span>
+                </label>
+                <input
+                  id="create-labour-type"
+                  type="text"
+                  placeholder="e.g. Trade"
+                  value={form.labourType}
+                  onChange={(e) => updateField("labourType", e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[#EFECE6] px-5 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-9 cursor-pointer rounded-lg border border-[#EFECE6] bg-white px-4 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FFF4EE]"
+        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+          <p
+            className={`min-w-0 truncate text-xs ${
+              errorMessage ? "text-[#b91c1c]" : "text-transparent"
+            }`}
           >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={save}
-            disabled={!canSave}
-            className="h-9 cursor-pointer rounded-lg bg-[#FF6B4A] px-4 text-sm font-medium text-white transition-colors hover:bg-[#F25C3C] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isCategory ? "Create category" : "Create and add"}
-          </button>
+            {errorMessage ?? "."}
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={onClose} className={secondaryButton}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={save}
+              disabled={!canSave}
+              className={primaryButton}
+            >
+              {isCategory ? "Create category" : "Create and add"}
+            </button>
+          </div>
         </div>
       </div>
 

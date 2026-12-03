@@ -6,6 +6,9 @@ import { useUser, useClerk } from "@clerk/react";
 // Support has no destination in the app yet, so it is a TODO rather than a
 // link to a placeholder page.
 
+const barButton =
+  "flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs text-[#52525b] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]";
+
 export function WorkspaceSwitcherSidebar() {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -21,85 +24,52 @@ export function WorkspaceSwitcherSidebar() {
   }
 
   return (
-    <div
-      className="flex w-full items-center justify-between px-10 py-3"
-      style={{ background: "#FFFFFF", borderBottom: "1px solid #F0EDE8" }}
-    >
-  <div className="flex shrink-0 items-center">
-  <button
-    type="button"
-    onClick={() => navigate("/")}
-    className="flex items-center cursor-pointer focus:outline-none"
-  >
-    <h1
-      className="font-display text-lg font-extrabold tracking-[0.2em] uppercase"
-      style={{ color: "#1C1917" }}
-    >
-      QUANTA
-      <span style={{ color: "#FF6B35" }}>
-        A<span className="lowercase">i</span>
-      </span>
-    </h1>
-  </button>
-</div>
+    <header className="relative z-20 flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
+      <button
+        type="button"
+        onClick={() => navigate("/")}
+        className="flex cursor-pointer items-center focus:outline-none"
+      >
+        <span className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#18181b]">
+          QUANTA
+          <span className="text-[#c2410c]">
+            A<span className="lowercase">i</span>
+          </span>
+        </span>
+      </button>
 
-      <div className="flex flex-row items-center gap-1">
-        <button
-          onClick={() => navigate("/settings")}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer"
-          style={{ color: "#57534E" }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "#FAFAF9")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-        >
-          <MdOutlineSettings size={18} style={{ color: "#78716C" }} />
+      <div className="flex items-center gap-0.5">
+        <button onClick={() => navigate("/settings")} className={barButton}>
+          <MdOutlineSettings size={16} className="text-[#71717a]" />
           Settings
         </button>
         {/* TODO :: no Help & Support destination exists in the app yet */}
-        <button
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer"
-          style={{ color: "#57534E" }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "#FAFAF9")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-        >
-          <MdOutlineHelpOutline size={18} style={{ color: "#78716C" }} />
+        <button className={barButton}>
+          <MdOutlineHelpOutline size={16} className="text-[#71717a]" />
           Help &amp; Support
         </button>
       </div>
 
-      <div className="flex flex-row items-center gap-3">
-        <div className="flex flex-row items-center gap-2">
-          <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-            style={{ background: "#FF6B35", color: "#FFFFFF" }}
-          >
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <div className="grid size-7 shrink-0 place-items-center rounded-full bg-[#27272a] text-[11px] font-semibold text-white">
             {initial}
           </div>
-          <div className="flex flex-col overflow-hidden">
-            <span className="truncate text-sm font-medium" style={{ color: "#1C1917" }}>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-xs font-medium text-[#18181b]">
               {displayName}
             </span>
-            <span className="truncate text-xs" style={{ color: "#A8A29E" }}>
-              {email}
-            </span>
+            <span className="truncate text-[11px] text-[#71717a]">{email}</span>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer"
-          style={{ color: "#78716C" }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#FFF4EE";
-            e.currentTarget.style.color = "#E85A26";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = "#78716C";
-          }}
+          className="flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs text-[#52525b] transition-colors hover:bg-[#fef2f2] hover:text-[#b91c1c]"
         >
-          <MdLogout size={18} />
+          <MdLogout size={16} />
           Log out
         </button>
       </div>
-    </div>
+    </header>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { HiOutlineClock } from "react-icons/hi2";
 import { getRecentActivity } from "@/modules/dashboard/api/api";
 import type { RecentActivityResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
+import { DashboardPanel } from "@/modules/dashboard/components/dashboardPanel";
 import { timeAgo } from "@/common/utils/timeAgo";
 
 // TODO :: [backend] Nothing writes to the audit_logs table yet, so this panel
@@ -32,46 +33,33 @@ export function RecentActivity({ companyId }: { companyId: string }) {
   }, [companyId]);
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-4 rounded-2xl border border-[#EFECE6] bg-white p-5 shadow-[0_10px_32px_rgba(67,50,38,0.055)]">
-      <div className="shrink-0">
-        <h2 className="text-[15px] font-bold tracking-[-0.01em] text-[#1C1917]">
-          Recent Activity
-        </h2>
-        <p className="mt-0.5 text-[12px] text-[#A8A29E]">
-          What your team changed lately.
-        </p>
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {activity.length > 0 ? (
-          <div className="divide-y divide-[#F0EDE8]">
-            {activity.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 py-3"
-              >
-                <p className="min-w-0 text-[13px] text-[#1C1917]">
-                  <span className="font-semibold">{item.userName}</span>{" "}
-                  <span className="text-[#78716C]">{item.action}</span>{" "}
-                  <span className="rounded-md bg-[#FFF1E7] px-1.5 py-0.5 text-[11px] font-semibold text-[#E95333]">
-                    {item.entityType}
-                  </span>
-                </p>
-                <span className="shrink-0 whitespace-nowrap text-[11px] text-[#A8A29E]">
-                  {timeAgo(item.changedAt)}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 py-12 text-[#A8A29E]">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-[#F5F3EF]">
-              <HiOutlineClock size={22} />
+    <DashboardPanel title="Recent activity">
+      {activity.length > 0 ? (
+        activity.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between gap-3 border-b border-[#f0f0f1] px-3 py-2.5 transition-colors hover:bg-[#fafafa]"
+          >
+            <p className="min-w-0 truncate text-xs text-[#18181b]">
+              <span className="font-medium">{item.userName}</span>{" "}
+              <span className="text-[#71717a]">{item.action}</span>{" "}
+              <span className="rounded-md bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-medium text-[#52525b]">
+                {item.entityType}
+              </span>
+            </p>
+            <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-[#71717a]">
+              {timeAgo(item.changedAt)}
             </span>
-            <p className="text-sm text-[#78716C]">No recent activity</p>
           </div>
-        )}
-      </div>
-    </section>
+        ))
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-10 text-center">
+          <span className="grid size-8 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#a1a1aa]">
+            <HiOutlineClock size={16} />
+          </span>
+          <p className="text-[11px] text-[#71717a]">No recent activity</p>
+        </div>
+      )}
+    </DashboardPanel>
   );
 }

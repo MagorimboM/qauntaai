@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { MdAdd, MdClose } from "react-icons/md";
 import type {
   CatalogueCategory,
@@ -23,11 +24,39 @@ import {
 } from "@/modules/recipeLibrary/components/recipeComponentList";
 import { CreateCatalogueItemDialog } from "@/modules/recipeLibrary/components/createCatalogueItem.modal";
 import { RecipeClassFields } from "@/modules/recipeLibrary/components/recipeClassFields";
+import {
+  fontClass,
+  iconButton,
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+  textareaClass,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
-const inputClass =
-  "h-9 w-full rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B4A] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
+// A white panel with a grey title strip, one per group of fields
+function Section({
+  title,
+  className = "",
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={`flex min-w-0 flex-col rounded-xl border border-[#d4d4d8] bg-white ${className}`}
+    >
+      <div className="flex h-8 shrink-0 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+        {title}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 type RecipeFormState = {
   name: string;
@@ -328,19 +357,19 @@ export function CreateRecipeModal<TCreated>({
   return (
     <>
       <div
-        className="fixed inset-0 z-55 flex items-center justify-center bg-[#1C1917]/30 p-2 backdrop-blur-sm"
+        className={`${fontClass} fixed inset-0 z-55 flex items-center justify-center bg-[#18181b]/30 p-2 backdrop-blur-sm`}
         onClick={isSaving ? undefined : onClose}
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col overflow-hidden rounded-2xl border border-[#EFECE6] bg-white text-[#1C1917] shadow-[0_25px_70px_rgba(40,29,23,0.25)]"
+          className="flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
         >
-          <div className="flex items-start justify-between border-b border-[#EFECE6] px-5 py-4">
-            <div>
-              <h1 className="text-base font-semibold text-[#1C1917]">
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e4e4e7] px-4">
+            <div className="flex min-w-0 items-baseline gap-3">
+              <h1 className="text-sm font-semibold text-[#18181b]">
                 Create recipe
               </h1>
-              <p className="text-sm text-[#78716C]">
+              <p className="truncate text-[11px] text-[#71717a]">
                 Describe what 1 unit of this work needs. Quantities are per 1 unit.
               </p>
             </div>
@@ -348,139 +377,138 @@ export function CreateRecipeModal<TCreated>({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="cursor-pointer rounded-lg border border-[#EFECE6] p-1.5 text-[#78716C] transition-colors hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+              className={iconButton}
             >
-              <MdClose size={18} />
+              <MdClose size={16} />
             </button>
           </div>
 
-          <div className="flex min-h-0 flex-1">
-            {/* Left: the recipe's own details */}
-            <div className="flex w-120 shrink-0 flex-col gap-3.5 overflow-y-auto border-r border-[#EFECE6] px-5 py-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#78716C]">
-                Recipe details
-              </span>
+          <div className="flex min-h-0 flex-1 gap-3.5 bg-[#f5f5f6] p-3.5">
+            {/* Left: the recipe's own details, and where it applies */}
+            <div className="flex w-[400px] shrink-0 flex-col gap-3.5 overflow-y-auto">
+              <Section title="Recipe details">
+                <div className="flex flex-col gap-3 p-3">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="recipe-name" className={labelClass}>
+                      Name<span className="ml-0.5 text-[#b91c1c]">*</span>
+                    </label>
+                    <input
+                      id="recipe-name"
+                      type="text"
+                      placeholder="e.g. 110mm Brick Wall"
+                      value={form.name}
+                      onChange={(e) => updateField("name", e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor="recipe-name" className="text-xs font-medium text-[#1C1917]">
-                  Name<span className="ml-0.5 text-red-600">*</span>
-                </label>
-                <input
-                  id="recipe-name"
-                  type="text"
-                  placeholder="e.g. 110mm Brick Wall"
-                  value={form.name}
-                  onChange={(e) => updateField("name", e.target.value)}
-                  className={inputClass}
-                />
-              </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="recipe-category" className={labelClass}>
+                      Category<span className="ml-0.5 text-[#b91c1c]">*</span>
+                    </label>
+                    <select
+                      id="recipe-category"
+                      value={form.categoryId}
+                      onChange={(e) => updateField("categoryId", e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select a category</option>
+                      {catalogue.categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={openCreateCategory}
+                      className="flex cursor-pointer items-center gap-1 self-start py-0.5 text-[11px] font-medium text-[#c2410c] hover:text-[#9a3412] hover:underline"
+                    >
+                      <MdAdd size={12} />
+                      Create new category
+                    </button>
+                  </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor="recipe-category" className="text-xs font-medium text-[#1C1917]">
-                  Category<span className="ml-0.5 text-red-600">*</span>
-                </label>
-                <select
-                  id="recipe-category"
-                  value={form.categoryId}
-                  onChange={(e) => updateField("categoryId", e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="">Select a category</option>
-                  {catalogue.categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={openCreateCategory}
-                  className="flex cursor-pointer items-center gap-1 self-start py-0.5 text-xs font-medium text-[#FF6B4A] hover:underline"
-                >
-                  <MdAdd size={12} />
-                  Create new category
-                </button>
-              </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="recipe-unit" className={labelClass}>
+                      Per (unit)<span className="ml-0.5 text-[#b91c1c]">*</span>
+                    </label>
+                    <input
+                      id="recipe-unit"
+                      type="text"
+                      placeholder="e.g. m²"
+                      value={form.unit}
+                      onChange={(e) => updateField("unit", e.target.value)}
+                      className={`${inputClass} w-32`}
+                    />
+                  </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor="recipe-unit" className="text-xs font-medium text-[#1C1917]">
-                  Per (unit)<span className="ml-0.5 text-red-600">*</span>
-                </label>
-                <input
-                  id="recipe-unit"
-                  type="text"
-                  placeholder="e.g. m²"
-                  value={form.unit}
-                  onChange={(e) => updateField("unit", e.target.value)}
-                  className={`${inputClass} w-30`}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label htmlFor="recipe-description" className="text-xs font-medium text-[#1C1917]">
-                  Description
-                </label>
-                <textarea
-                  id="recipe-description"
-                  placeholder="What this recipe covers and what it leaves out"
-                  value={form.description}
-                  onChange={(e) => updateField("description", e.target.value)}
-                  className="h-22 w-full resize-none rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2.5 py-2 text-sm leading-relaxed text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B4A] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
-                />
-              </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="recipe-description" className={labelClass}>
+                      Description
+                    </label>
+                    <textarea
+                      id="recipe-description"
+                      placeholder="What this recipe covers and what it leaves out"
+                      value={form.description}
+                      onChange={(e) => updateField("description", e.target.value)}
+                      className={`${textareaClass} h-20`}
+                    />
+                  </div>
+                </div>
+              </Section>
 
               {offersClasses ? (
-                <>
-                  <span className="mt-1 border-t border-[#EFECE6] pt-3.5 text-[11px] font-semibold uppercase tracking-wide text-[#78716C]">
-                    Where it applies
-                  </span>
-                  <RecipeClassFields
-                    buildingClasses={buildingClasses}
-                    siteClasses={siteClasses}
-                    buildingClassIds={buildingClassIds}
-                    siteClassIds={siteClassIds}
-                    isLoading={isLoadingClasses}
-                    onChangeBuildingClassIds={setBuildingClassIds}
-                    onChangeSiteClassIds={setSiteClassIds}
-                    onCreateBuildingClass={api.createBuildingClass}
-                    onBuildingClassCreated={buildingClassCreated}
-                    onCreateSiteClass={api.createSiteClass}
-                    onSiteClassCreated={siteClassCreated}
-                  />
-                </>
+                <Section title="Where it applies">
+                  <div className="p-3">
+                    <RecipeClassFields
+                      buildingClasses={buildingClasses}
+                      siteClasses={siteClasses}
+                      buildingClassIds={buildingClassIds}
+                      siteClassIds={siteClassIds}
+                      isLoading={isLoadingClasses}
+                      onChangeBuildingClassIds={setBuildingClassIds}
+                      onChangeSiteClassIds={setSiteClassIds}
+                      onCreateBuildingClass={api.createBuildingClass}
+                      onBuildingClassCreated={buildingClassCreated}
+                      onCreateSiteClass={api.createSiteClass}
+                      onSiteClassCreated={siteClassCreated}
+                    />
+                  </div>
+                </Section>
               ) : null}
             </div>
 
             {/* Right: pick components from the catalogue, then set quantities */}
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-5 py-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#78716C]">
-                Components
-              </span>
+            <Section title="Components" className="min-h-0 flex-1">
+              <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
+                <RecipeComponentPicker
+                  section={section}
+                  query={query}
+                  items={catalogue[section]}
+                  addedIds={added[section].map((component) => component.itemId)}
+                  addedCounts={addedCounts}
+                  onSectionChange={changeSection}
+                  onQueryChange={setQuery}
+                  onAdd={addComponent}
+                  onCreate={openCreateItem}
+                />
 
-              <RecipeComponentPicker
-                section={section}
-                query={query}
-                items={catalogue[section]}
-                addedIds={added[section].map((component) => component.itemId)}
-                addedCounts={addedCounts}
-                onSectionChange={changeSection}
-                onQueryChange={setQuery}
-                onAdd={addComponent}
-                onCreate={openCreateItem}
-              />
-
-              <RecipeComponentList
-                rows={rows}
-                recipeUnit={form.unit.trim()}
-                onQuantityChange={changeQuantity}
-                onRemove={removeComponent}
-              />
-            </div>
+                <RecipeComponentList
+                  rows={rows}
+                  recipeUnit={form.unit.trim()}
+                  onQuantityChange={changeQuantity}
+                  onRemove={removeComponent}
+                />
+              </div>
+            </Section>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-[#EFECE6] px-5 py-3.5">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
             <p
-              className={`text-xs ${errorMessage ? "text-red-600" : "text-[#78716C]"}`}
+              className={`min-w-0 truncate text-xs ${
+                errorMessage ? "text-[#b91c1c]" : "text-[#71717a]"
+              }`}
             >
               {errorMessage ??
                 (isLoading
@@ -491,19 +519,15 @@ export function CreateRecipeModal<TCreated>({
                       (key) => `${addedCounts[key]} ${SECTION_LABEL[key].toLowerCase()}`,
                     ).join(" · "))}
             </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-9 cursor-pointer rounded-lg border border-[#EFECE6] bg-white px-4 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FFF4EE]"
-              >
+            <div className="flex shrink-0 gap-2">
+              <button type="button" onClick={onClose} className={secondaryButton}>
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={saveRecipe}
                 disabled={!canSave}
-                className="h-9 cursor-pointer rounded-lg bg-[#FF6B4A] px-4 text-sm font-medium text-white transition-colors hover:bg-[#F25C3C] disabled:cursor-not-allowed disabled:opacity-40"
+                className={primaryButton}
               >
                 Save recipe
               </button>

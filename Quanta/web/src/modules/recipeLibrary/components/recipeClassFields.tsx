@@ -5,24 +5,19 @@ import type {
   NewRecipeClass,
   RecipeClassOption,
 } from "@/modules/recipeLibrary/contracts/createRecipe.types";
+import {
+  addChipClass,
+  chipClass,
+  helpText,
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 // The same limit the backend checks: the name sits on a small chip
 const MAX_CLASS_NAME = 40;
-
-const inputClass =
-  "h-9 w-full rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B4A] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
-
-function chipClass(active: boolean) {
-  return `inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-    active
-      ? "border-[#FF6B4A] bg-[#FFF4EE] text-[#E95333]"
-      : "border-[#EFECE6] bg-white text-[#57534E] hover:border-[#FFB6A5]"
-  }`;
-}
-
-const addChipClass =
-  "inline-flex cursor-pointer items-center gap-1 rounded-lg border border-dashed border-[#FFB6A5] px-2.5 py-1.5 text-xs font-medium text-[#FF6B4A] transition-colors hover:bg-[#FFF4EE]";
 
 // Adds the id if it is missing, removes it if it is there
 function toggle(ids: string[], id: string): string[] {
@@ -105,9 +100,11 @@ function NewClassFields({
     <div
       role="group"
       aria-label={`New ${text.label}`}
-      className="mt-1 flex flex-col gap-2 rounded-lg border border-[#EFECE6] bg-[#FAF8F5] p-2.5"
+      className="mt-1 flex flex-col gap-2 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-2.5"
     >
-      <span className="text-xs font-semibold text-[#1C1917]">New {text.label}</span>
+      <span className="text-[11px] font-medium text-[#52525b]">
+        New {text.label}
+      </span>
       <input
         type="text"
         aria-label={`${text.label} name`}
@@ -128,12 +125,12 @@ function NewClassFields({
         onKeyDown={handleKeyDown}
         className={inputClass}
       />
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="text-xs text-[#b91c1c]">{error}</p> : null}
       <div className="flex justify-end gap-1.5">
         <button
           type="button"
           onClick={onClose}
-          className="h-8 cursor-pointer rounded-lg border border-[#EFECE6] bg-white px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#FFF4EE]"
+          className={`${secondaryButton} h-7`}
         >
           Cancel
         </button>
@@ -141,7 +138,7 @@ function NewClassFields({
           type="button"
           onClick={save}
           disabled={!canSave}
-          className="h-8 cursor-pointer rounded-lg bg-[#FF6B4A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#F25C3C] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`${primaryButton} h-7`}
         >
           {isSaving ? "Adding…" : "Add"}
         </button>
@@ -190,14 +187,14 @@ function ClassGroup({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-[#1C1917]">
+      <span className={labelClass}>
         {title}
-        {required ? <span className="ml-0.5 text-red-600">*</span> : null}
-        {hint ? <span className="font-normal text-[#78716C]"> {hint}</span> : null}
+        {required ? <span className="ml-0.5 text-[#b91c1c]">*</span> : null}
+        {hint ? <span className="font-normal text-[#71717a]"> {hint}</span> : null}
       </span>
 
       {isEmpty ? (
-        <p className="text-xs text-[#78716C]">
+        <p className={helpText}>
           {onCreate
             ? `You don't have any ${text.label}es yet. Add your first one${required ? " to save this recipe" : ""}.`
             : `You don't have any ${text.label}es yet.`}
@@ -278,7 +275,7 @@ export function RecipeClassFields({
   onSiteClassCreated: (created: RecipeClassOption) => void;
 }) {
   if (isLoading) {
-    return <p className="text-xs text-[#78716C]">Loading classes…</p>;
+    return <p className={helpText}>Loading classes…</p>;
   }
 
   return (

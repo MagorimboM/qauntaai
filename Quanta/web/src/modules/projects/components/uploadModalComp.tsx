@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { uploadFiles } from "@/modules/projects/api/api";
+import {
+  fontClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/projects/components/projects.styles";
 
 /**
  * Pick one or more files and upload them to the active project. They are saved
@@ -57,64 +62,68 @@ export function UploadModalComp({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/30 backdrop-blur-sm"
+      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
       // Don't let a stray click close the modal mid-upload
       onClick={isUploading ? undefined : closeModal}
     >
       <div
-        className="w-150 rounded-2xl border border-[#EFECE6] bg-white p-6 text-[#1C1917] shadow-[0_25px_70px_rgba(40,29,23,0.25)]"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Upload Project Files
-        </h2>
+        <div className="flex h-12 items-center border-b border-[#e4e4e7] px-4">
+          <h2 className="text-sm font-semibold text-[#18181b]">
+            Upload project files
+          </h2>
+        </div>
 
-        <input
-          title="project-file-upload"
-          type="file"
-          multiple
-          onChange={handleFileChange}
-          className="w-full rounded-xl border border-dashed border-[#FFD1C4] bg-[#FFF7ED]/60 p-3 text-sm text-[#78716C] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#FF6B4A] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white hover:file:bg-[#F25C3C]"
-        />
+        <div className="space-y-3 bg-[#f5f5f6] p-3.5">
+          <input
+            title="project-file-upload"
+            type="file"
+            multiple
+            onChange={handleFileChange}
+            className="w-full rounded-xl border border-dashed border-[#d4d4d8] bg-white p-3 text-xs text-[#52525b] file:mr-3 file:h-7 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#c2410c] file:px-3 file:text-xs file:font-medium file:text-white hover:file:bg-[#9a3412]"
+          />
 
-        {files.length > 0 ? (
-          <div className="mt-4">
-            <h3 className="mb-2 text-sm font-semibold text-[#1C1917]">
-              Selected Files ({files.length})
-            </h3>
-            <div className="max-h-48 overflow-y-auto rounded-xl border border-[#EFECE6]">
-              {files.map((file) => (
-                <div
-                  key={`${file.name}-${file.size}`}
-                  className="border-b border-[#F0EDE9] p-2.5 text-sm text-[#1C1917] last:border-b-0"
-                >
-                  {file.name}
-                </div>
-              ))}
+          {files.length > 0 ? (
+            <div className="overflow-hidden rounded-xl border border-[#d4d4d8] bg-white">
+              <div className="flex h-8 items-center border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+                Selected files ({files.length})
+              </div>
+              <div className="max-h-48 overflow-y-auto">
+                {files.map((file) => (
+                  <div
+                    key={`${file.name}-${file.size}`}
+                    className="flex h-8 items-center border-b border-[#f0f0f1] px-3 text-xs text-[#27272a] last:border-b-0"
+                  >
+                    <span className="truncate">{file.name}</span>
+                  </div>
+                ))}
+              </div>
             </div>
+          ) : null}
+        </div>
+
+        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+          <p className="min-w-0 truncate text-xs text-[#b91c1c]">{error}</p>
+          <div className="flex shrink-0 gap-2">
+            <button
+              onClick={closeModal}
+              disabled={isUploading}
+              className={secondaryButton}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={uploadSelectedFiles}
+              disabled={files.length === 0 || isUploading}
+              className={primaryButton}
+            >
+              {isUploading
+                ? "Uploading..."
+                : `Upload${files.length > 0 ? ` (${files.length})` : ""}`}
+            </button>
           </div>
-        ) : null}
-
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
-
-        <div className="mt-6 flex justify-end gap-2 border-t border-[#EEEAE5] pt-4">
-          <button
-            onClick={closeModal}
-            disabled={isUploading}
-            className="cursor-pointer rounded-lg border border-[#E7E2DC] bg-white px-4 py-2 text-sm font-semibold text-[#746C66] transition-colors hover:border-[#FFC6B5] hover:bg-[#FFF6F1] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Cancel
-          </button>
-
-          <button
-            onClick={uploadSelectedFiles}
-            disabled={files.length === 0 || isUploading}
-            className="cursor-pointer rounded-lg bg-[#FF6B4A] px-4 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(255,107,74,0.22)] transition-colors hover:bg-[#F25C3C] focus:outline-none focus:ring-[3px] focus:ring-[#FF6B4A]/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-          >
-            {isUploading
-              ? "Uploading..."
-              : `Upload${files.length > 0 ? ` (${files.length})` : ""}`}
-          </button>
         </div>
       </div>
     </div>

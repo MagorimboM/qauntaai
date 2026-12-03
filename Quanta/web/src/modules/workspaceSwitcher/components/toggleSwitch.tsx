@@ -12,16 +12,18 @@ export function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       onClick={onChange}
-      className="flex cursor-pointer items-center gap-[9px] text-xs text-[#78716C] transition-colors duration-150 hover:text-[#57534E]"
+      className="flex cursor-pointer items-center gap-2 text-[11px] text-[#71717a] transition-colors hover:text-[#18181b]"
     >
       <div
-        className={`relative h-[18px] w-[30px] rounded-full border transition-colors duration-200 ${
-          checked ? "border-[#FF6B35] bg-[#FF6B35]" : "border-[#DEDAD4] bg-[#F5F5F4]"
+        className={`relative h-4 w-7 rounded-full border transition-colors duration-200 ${
+          checked
+            ? "border-[#c2410c] bg-[#c2410c]"
+            : "border-[#d4d4d8] bg-[#f4f4f5]"
         }`}
       >
         <div
-          className={`absolute top-[2px] h-3 w-3 rounded-full border bg-white transition-all duration-200 ${
-            checked ? "left-[14px] border-white" : "left-[2px] border-[#D6D3D1]"
+          className={`absolute top-[1px] size-3 rounded-full border bg-white transition-all duration-200 ${
+            checked ? "left-[13px] border-white" : "left-[1px] border-[#d4d4d8]"
           }`}
         />
       </div>

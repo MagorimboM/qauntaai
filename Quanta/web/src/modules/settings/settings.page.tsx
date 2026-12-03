@@ -19,8 +19,8 @@ export function SettingsPage() {
 
   if (!companyId) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-white p-4">
-        <p className="text-sm text-[#78716C]">
+      <div className="flex flex-1 items-center justify-center bg-[#f5f5f6] p-4">
+        <p className="text-xs text-[#71717a]">
           Select a company workspace to see its settings.
         </p>
       </div>
@@ -28,16 +28,17 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#FAFAF9] text-[#1C1917]">
-      <div className="flex w-full flex-col gap-8 px-6 py-8">
-        <header className="flex w-full flex-col gap-1.5">
-          <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-          <p className="text-sm text-[#78716C]">
-            Manage your company workspace configuration
-          </p>
-        </header>
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
+      <header className="relative z-20 flex h-12 shrink-0 items-center gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
+        <h1 className="text-sm font-semibold tracking-[-0.01em]">Settings</h1>
+        <span className="h-3 w-px bg-[#e4e4e7]" />
+        <p className="text-[#71717a]">
+          Manage your company workspace configuration
+        </p>
+      </header>
 
-        <main className="flex w-full flex-col gap-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-[18px] py-3.5 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
+        <main className="flex w-full flex-col gap-3.5">
           <CompanyProfile companyId={companyId} />
           <CompanyTeamMembers companyId={companyId} />
           <CompanyStandardsComplianceDocs companyId={companyId} />

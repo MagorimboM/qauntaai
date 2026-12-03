@@ -21,6 +21,14 @@ import { RecipeSuccessModal } from "@/modules/recipeBuilder/components/RecipeSuc
 import { LoadingModal } from "@/common/components/loadingModal";
 import { getActiveScope } from "@/common/storage/activeScope";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
+import {
+  chipClass,
+  chipTrayClass,
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeBuilder/components/recipeBuilder.styles";
 
 // TODO :: [feature] A recipe is also labour (hours) and overheads (equipment hire).
 // The builder only adds materials today, so recipes made here have no labour or
@@ -30,19 +38,27 @@ import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 const SEARCH_DELAY_MS = 400;
 
-const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring";
-const sectionClass =
-  "space-y-4 rounded-lg border bg-card p-5 text-card-foreground";
-const sectionTitleClass =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
-const labelClass = "mb-1 block text-xs font-medium text-muted-foreground";
-
-function chipClass(active: boolean) {
-  return active
-    ? "rounded-md border border-primary bg-primary px-3 py-1.5 text-xs text-primary-foreground transition-colors cursor-pointer"
-    : "rounded-md border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:border-ring cursor-pointer";
+// One section of the form: a white panel with a grey title strip
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-[#d4d4d8] bg-white">
+      <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+        {title}
+      </h2>
+      <div className="space-y-3.5 p-3.5">{children}</div>
+    </section>
+  );
 }
+
+const overlayClass =
+  "fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]";
+const dialogShadow = "shadow-[0_24px_60px_rgba(24,24,27,0.18)]";
 
 type RecipeForm = {
   name: string;
@@ -267,15 +283,14 @@ export function RecipeBuilderFormPage({
   // Recipes belong to a company, so without one there is nothing to build into
   if (!companyId) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6 backdrop-blur-sm">
-        <div className="flex flex-col items-center gap-4 rounded-lg border bg-card p-6 text-card-foreground shadow-lg">
-          <p className="text-sm text-muted-foreground">
+      <div className={overlayClass}>
+        <div
+          className={`flex flex-col items-center gap-4 rounded-xl border border-[#e4e4e7] bg-white p-6 text-[#18181b] ${dialogShadow}`}
+        >
+          <p className="text-xs text-[#71717a]">
             Select a company workspace to create a recipe.
           </p>
-          <button
-            onClick={onClose}
-            className="rounded-md border px-4 py-1.5 text-xs font-medium hover:bg-muted cursor-pointer"
-          >
+          <button onClick={onClose} className={secondaryButton}>
             Close
           </button>
         </div>
@@ -284,232 +299,257 @@ export function RecipeBuilderFormPage({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl space-y-8 overflow-y-auto rounded-lg bg-background p-6 shadow-lg">
-        {/* Recipe details */}
-        <div className={sectionClass}>
-          <div className="flex flex-row items-center justify-between">
-            <h2 className={sectionTitleClass}>Recipe Details</h2>
+    <div className={overlayClass}>
+      <div
+        className={`flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#e4e4e7] bg-white text-[#18181b] ${dialogShadow}`}
+      >
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-5">
+          <h1 className="text-sm font-semibold tracking-[-0.01em]">
+            Create recipe
+          </h1>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[#f5f5f6] p-4 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
+          {/* Recipe details */}
+          <Section title="Recipe details">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
+                <label htmlFor="recipe-name" className={labelClass}>
+                  Recipe name<span className="ml-0.5 text-[#b91c1c]">*</span>
+                </label>
+                <input
+                  id="recipe-name"
+                  title="recipe-name"
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => updateField("name", e.target.value)}
+                  placeholder="e.g. 110mm Brick Wall"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="col-span-2">
+                <label htmlFor="recipe-types" className={labelClass}>
+                  Recipe type<span className="ml-0.5 text-[#b91c1c]">*</span>
+                </label>
+                <select
+                  id="recipe-types"
+                  title="recipe-types"
+                  value={form.categoryId}
+                  onChange={(e) => updateField("categoryId", e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Select a type</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-span-2">
+                <label htmlFor="recipe-description" className={labelClass}>
+                  Description
+                </label>
+                <input
+                  id="recipe-description"
+                  title="recipe-description"
+                  type="text"
+                  value={form.description}
+                  onChange={(e) => updateField("description", e.target.value)}
+                  placeholder="What this recipe covers…"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            {/* Every ingredient quantity below is "per 1 of this unit" */}
+            <div>
+              <label htmlFor="recipe-unit-measure" className={labelClass}>
+                Quantities are per
+                <span className="ml-0.5 text-[#b91c1c]">*</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="recipe-unit-measure"
+                  title="recipe-unit-measure"
+                  type="text"
+                  value={form.unit}
+                  onChange={(e) => updateField("unit", e.target.value)}
+                  placeholder="m²"
+                  className={`${inputClass} w-24 text-center`}
+                />
+                <span className="text-[11px] text-[#71717a]">of output</span>
+              </div>
+            </div>
+          </Section>
+
+          {/* Where it applies: building classes and site classes */}
+          <Section title="Where it applies">
+            <p className="text-[11px] leading-[16px] text-[#71717a]">
+              Choose every type of building this recipe is used on, and the soil
+              classes it suits. Leave site classes empty if it suits any site.
+              In the library, the recipe only shows under the classes chosen
+              here.
+            </p>
+
+            <RecipeClassPicker
+              companyId={companyId}
+              buildingClasses={buildingClasses}
+              siteClasses={siteClasses}
+              buildingClassIds={buildingClassIds}
+              siteClassIds={siteClassIds}
+              onChangeBuildingClassIds={setBuildingClassIds}
+              onChangeSiteClassIds={setSiteClassIds}
+              onSiteClassCreated={handleSiteClassCreated}
+            />
+          </Section>
+
+          {/* Site conditions */}
+          <Section title="Site conditions">
+            <p className="text-[11px] leading-[16px] text-[#71717a]">
+              Tag which ground this recipe is built for. Leave it untagged for a
+              general recipe. With a condition chosen, materials made for that
+              ground can be added as well as general ones.
+            </p>
+
+            <div title="site-conditions-options" className={chipTrayClass}>
+              {siteConditions.length > 0 ? (
+                siteConditions.map((condition) => (
+                  <button
+                    key={condition.id}
+                    type="button"
+                    aria-pressed={siteConditionId === condition.id}
+                    onClick={() =>
+                      setSiteConditionId((prev) =>
+                        prev === condition.id ? "" : condition.id,
+                      )
+                    }
+                    className={chipClass(siteConditionId === condition.id)}
+                  >
+                    {condition.name}
+                  </button>
+                ))
+              ) : (
+                <span className="text-[11px] text-[#71717a]">
+                  No site conditions available.
+                </span>
+              )}
+            </div>
+          </Section>
+
+          {/* Ingredients */}
+          <div title="add-materials">
+            <Section title="Ingredients">
+              {/* Narrow the search to one category; click again to clear */}
+              <div title="material-category" className="flex flex-wrap gap-1.5">
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={searchCategoryId === category.id}
+                    onClick={() =>
+                      setSearchCategoryId((prev) =>
+                        prev === category.id ? "" : category.id,
+                      )
+                    }
+                    className={chipClass(searchCategoryId === category.id)}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                title="search-material"
+                aria-label="Search materials"
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search materials by name…"
+                className={inputClass}
+              />
+
+              <div
+                title="show-material-output"
+                className="flex flex-col gap-1.5 rounded-lg border border-dashed border-[#d4d4d8] bg-[#fafafa] p-2.5"
+              >
+                {ingredients.length > 0 ? (
+                  ingredients.map((item) => (
+                    <div
+                      key={item.materialId}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[#e4e4e7] bg-white px-2.5 py-1.5"
+                    >
+                      <span className="truncate text-xs font-medium text-[#18181b]">
+                        {item.name}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <input
+                          title="material-quantity"
+                          aria-label={`Quantity of ${item.name}`}
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder="0"
+                          value={item.quantity}
+                          onChange={(e) =>
+                            updateIngredientQuantity(
+                              item.materialId,
+                              e.target.value,
+                            )
+                          }
+                          className="h-7 w-20 rounded-lg border border-[#d4d4d8] bg-white px-2 text-right text-xs tabular-nums text-[#18181b] outline-none transition-[border-color,box-shadow] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
+                        />
+                        <span className="w-10 text-[11px] text-[#71717a]">
+                          {item.unit}
+                        </span>
+                        <button
+                          onClick={() => removeIngredient(item.materialId)}
+                          aria-label={`Remove ${item.name}`}
+                          className="grid size-6 cursor-pointer place-items-center rounded-lg text-[#71717a] transition-colors hover:bg-[#fef2f2] hover:text-[#b91c1c]"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="py-2 text-center text-[11px] text-[#71717a]">
+                    Search for a material above and click it to add it here.
+                  </p>
+                )}
+              </div>
+            </Section>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] bg-white px-5 py-3">
+          <p
+            className="min-w-0 truncate text-[11px] text-[#b91c1c]"
+            role={errorMessage ? "alert" : undefined}
+          >
+            {errorMessage}
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button onClick={onClose} className={secondaryButton}>
+              Cancel
+            </button>
             <button
-              onClick={onClose}
-              aria-label="Close"
-              className="rounded-lg border p-2 text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+              onClick={handleSubmit}
+              disabled={isSaving}
+              className={primaryButton}
             >
-              <X size={14} />
+              Add new recipe
             </button>
           </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2">
-              <label className={labelClass}>
-                Recipe name<span className="ml-0.5 text-destructive">*</span>
-              </label>
-              <input
-                title="recipe-name"
-                type="text"
-                value={form.name}
-                onChange={(e) => updateField("name", e.target.value)}
-                placeholder="e.g. 110mm Brick Wall"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="col-span-2">
-              <label className={labelClass}>
-                Recipe type<span className="ml-0.5 text-destructive">*</span>
-              </label>
-              <select
-                title="recipe-types"
-                value={form.categoryId}
-                onChange={(e) => updateField("categoryId", e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select a type</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-span-2">
-              <label className={labelClass}>Description</label>
-              <input
-                title="recipe-description"
-                type="text"
-                value={form.description}
-                onChange={(e) => updateField("description", e.target.value)}
-                placeholder="What this recipe covers…"
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          {/* Every ingredient quantity below is "per 1 of this unit" */}
-          <div>
-            <label className={labelClass}>
-              Quantities are per<span className="ml-0.5 text-destructive">*</span>
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                title="recipe-unit-measure"
-                type="text"
-                value={form.unit}
-                onChange={(e) => updateField("unit", e.target.value)}
-                placeholder="m²"
-                className="w-28 rounded-md border border-input bg-background px-3 py-2 text-center font-mono text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring"
-              />
-              <span className="text-xs text-muted-foreground">of output</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Where it applies: building classes and site classes */}
-        <div className={sectionClass}>
-          <h2 className={sectionTitleClass}>Where It Applies</h2>
-          <p className="text-xs text-muted-foreground">
-            Choose every type of building this recipe is used on, and the soil
-            classes it suits. Leave site classes empty if it suits any site. In
-            the library, the recipe only shows under the classes chosen here.
-          </p>
-
-          <RecipeClassPicker
-            companyId={companyId}
-            buildingClasses={buildingClasses}
-            siteClasses={siteClasses}
-            buildingClassIds={buildingClassIds}
-            siteClassIds={siteClassIds}
-            onChangeBuildingClassIds={setBuildingClassIds}
-            onChangeSiteClassIds={setSiteClassIds}
-            onSiteClassCreated={handleSiteClassCreated}
-          />
-        </div>
-
-        {/* Site conditions */}
-        <div className={sectionClass}>
-          <h2 className={sectionTitleClass}>Site Conditions</h2>
-          <p className="text-xs text-muted-foreground">
-            Tag which ground this recipe is built for. Leave it untagged for a
-            general recipe. With a condition chosen, materials made for that
-            ground can be added as well as general ones.
-          </p>
-
-          <div
-            title="site-conditions-options"
-            className="flex flex-wrap gap-2 rounded-md border border-dashed p-4"
-          >
-            {siteConditions.length > 0 ? (
-              siteConditions.map((condition) => (
-                <button
-                  key={condition.id}
-                  onClick={() =>
-                    setSiteConditionId((prev) =>
-                      prev === condition.id ? "" : condition.id,
-                    )
-                  }
-                  className={chipClass(siteConditionId === condition.id)}
-                >
-                  {condition.name}
-                </button>
-              ))
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                No site conditions available.
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Ingredients */}
-        <div title="add-materials" className={sectionClass}>
-          <h2 className={sectionTitleClass}>Ingredients</h2>
-
-          {/* Narrow the search to one category; click again to clear */}
-          <div title="material-category" className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() =>
-                  setSearchCategoryId((prev) =>
-                    prev === category.id ? "" : category.id,
-                  )
-                }
-                className={chipClass(searchCategoryId === category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
-
-          <input
-            title="search-material"
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search materials by name…"
-            className={inputClass}
-          />
-
-          <div
-            title="show-material-output"
-            className="flex flex-col gap-2 rounded-md border border-dashed p-4"
-          >
-            {ingredients.length > 0 ? (
-              ingredients.map((item) => (
-                <div
-                  key={item.materialId}
-                  className="flex items-center justify-between gap-3 rounded-md border bg-background px-3 py-2"
-                >
-                  <span className="truncate text-sm text-foreground">
-                    {item.name}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      title="material-quantity"
-                      type="number"
-                      min="0"
-                      step="any"
-                      placeholder="0"
-                      value={item.quantity}
-                      onChange={(e) =>
-                        updateIngredientQuantity(item.materialId, e.target.value)
-                      }
-                      className="w-20 rounded-md border border-input bg-background px-2 py-1 text-right font-mono text-sm text-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring"
-                    />
-                    <span className="w-10 font-mono text-[10px] text-muted-foreground">
-                      {item.unit}
-                    </span>
-                    <button
-                      onClick={() => removeIngredient(item.materialId)}
-                      aria-label={`Remove ${item.name}`}
-                      className="text-muted-foreground transition-colors hover:text-destructive cursor-pointer"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-center text-xs text-muted-foreground">
-                Search for a material above and click it to add it here.
-              </p>
-            )}
-          </div>
-        </div>
-
-        {errorMessage ? (
-          <p className="text-sm text-destructive">{errorMessage}</p>
-        ) : null}
-
-        <div className="flex justify-end">
-          <button
-            onClick={handleSubmit}
-            disabled={isSaving}
-            className="rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-          >
-            Add new Recipe
-          </button>
         </div>
       </div>
 

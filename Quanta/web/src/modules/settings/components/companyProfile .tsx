@@ -7,6 +7,13 @@ import {
 import type { CompanyProfileFields } from "@/modules/settings/contracts/settings.request.contracts";
 import type { CompanyProfileDetails } from "@/modules/settings/contracts/settings.response.contracts";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
+import {
+  SettingsPanel,
+  settingsInput,
+  settingsLabel,
+  settingsPrimaryButton,
+  settingsSecondaryButton,
+} from "@/modules/settings/components/settingsPanel";
 
 // The editable company details, in the order they are shown. `wide` fields take
 // the full row.
@@ -104,61 +111,67 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-[#F0EDE8] bg-white p-6">
-      <div className="flex flex-row items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-[#FFF4EE] text-[#FF6B35]">
-          <HiOutlineOfficeBuilding size={18} />
-        </span>
-        <h1 className="text-lg font-semibold tracking-tight text-[#1C1917]">Company Information</h1>
-      </div>
-
+    <SettingsPanel
+      icon={<HiOutlineOfficeBuilding size={14} />}
+      title="Company information"
+      footer={
+        form ? (
+          <div className="flex items-center justify-between gap-3">
+            <p
+              className={`min-w-0 truncate text-[11px] ${
+                errorMessage ? "text-[#b91c1c]" : "text-[#71717a]"
+              }`}
+              role={errorMessage ? "alert" : undefined}
+            >
+              {errorMessage ??
+                (hasChanges
+                  ? "Unsaved changes"
+                  : justSaved
+                    ? "All changes saved"
+                    : "")}
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <button
+                onClick={cancelChanges}
+                disabled={!hasChanges || isSaving}
+                className={settingsSecondaryButton}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={saveChanges}
+                disabled={!hasChanges || isSaving}
+                className={settingsPrimaryButton}
+              >
+                {isSaving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
       {form ? (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {FIELDS.map(({ key, label, type, wide }) => (
-              <div key={key} className={wide ? "sm:col-span-2" : ""}>
-                <label className="mb-1.5 block text-xs font-medium text-[#78716C]">
-                  {label}
-                </label>
-                <input
-                  type={type ?? "text"}
-                  value={form[key]}
-                  onChange={(e) => updateField(key, e.target.value)}
-                  className="w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] outline-none transition-colors hover:border-[#FFD9C9] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
-                />
-              </div>
-            ))}
-          </div>
-
-          {errorMessage ? (
-            <p className="text-sm text-red-600">{errorMessage}</p>
-          ) : null}
-
-          <div className="flex flex-row items-center justify-end gap-3 border-t border-[#F0EDE8] pt-4">
-            {justSaved ? (
-              <span className="text-xs text-[#A8A29E]">
-                All changes saved
-              </span>
-            ) : null}
-            <button
-              onClick={cancelChanges}
-              disabled={!hasChanges || isSaving}
-              className="rounded-lg border border-[#F0EDE8] bg-white px-4 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={saveChanges}
-              disabled={!hasChanges || isSaving}
-              className="rounded-lg bg-[#FF6B35] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E85A26] focus:outline-none focus:ring-[3px] focus:ring-[#FFF4EE] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            >
-              {isSaving ? "Saving..." : "Save Changes"}
-            </button>
-          </div>
-        </>
+        <div className="grid grid-cols-1 gap-x-3 gap-y-3.5 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {FIELDS.map(({ key, label, type, wide }) => (
+            <div key={key} className={wide ? "sm:col-span-2" : ""}>
+              <label htmlFor={`company-${key}`} className={settingsLabel}>
+                {label}
+              </label>
+              <input
+                id={`company-${key}`}
+                type={type ?? "text"}
+                value={form[key]}
+                onChange={(e) => updateField(key, e.target.value)}
+                className={settingsInput}
+              />
+            </div>
+          ))}
+        </div>
       ) : (
-        <p className="text-sm text-[#78716C]">Loading company details…</p>
+        <p className="px-3.5 py-6 text-[11px] text-[#71717a]">
+          Loading company details…
+        </p>
       )}
-    </div>
+    </SettingsPanel>
   );
 }

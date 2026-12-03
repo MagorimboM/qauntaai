@@ -27,34 +27,34 @@ export function PersonalWorkSpaceCard({
   return (
     <button
       onClick={goToWorkSpace}
-      className="group flex min-h-[215px] w-full cursor-pointer flex-col rounded-xl border border-[#F0EDE8] bg-white p-6 text-left transition-colors duration-150 hover:border-[#FFD9C9] hover:bg-[#FFF4EE] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFF4EE]"
+      className="group flex w-full cursor-pointer flex-col p-4 text-left transition-colors hover:bg-[#fafafa] focus-visible:bg-[#fafafa] focus-visible:outline-none"
     >
-      <div className="mb-6 flex items-start justify-between">
-        <div className="flex h-10 w-10 select-none items-center justify-center rounded-full border border-[#F0EDE8] bg-[#FAFAF9] text-sm font-semibold text-[#57534E]">
+      <div className="flex items-start justify-between">
+        <div className="grid size-8 select-none place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-sm text-[#52525b] transition-colors group-hover:border-[#fed7aa] group-hover:bg-[#fff7ed] group-hover:text-[#c2410c]">
           ✦
         </div>
-        <span className="mt-1 -translate-x-1 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
+        <span className="mt-1.5 -translate-x-1 text-[#c2410c] opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
           <ChevronRight />
         </span>
       </div>
 
-      <p className="mb-1.5 text-base font-semibold leading-5 tracking-[-0.015em] text-[#1C1917]">
+      <p className="mt-3 text-sm font-semibold tracking-[-0.015em] text-[#18181b]">
         My Workspace
       </p>
-      <p className="text-[13px] text-[#78716C]">Active {lastActivity}</p>
+      <p className="mt-0.5 text-[11px] text-[#71717a]">Active {lastActivity}</p>
 
-      <div className="mt-auto grid grid-cols-2 gap-4 pt-7">
+      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#f0f0f1] pt-4">
         <div>
-          <p className="mb-1 text-2xl font-semibold leading-none tracking-tight text-[#1C1917]">
+          <p className="text-xl font-semibold leading-none tracking-tight tabular-nums text-[#18181b]">
             {numberOfProjects}
           </p>
-          <p className="text-xs text-[#78716C]">Projects</p>
+          <p className="mt-1.5 text-[11px] text-[#71717a]">Projects</p>
         </div>
         <div>
-          <p className="mb-1 text-2xl font-semibold leading-none tracking-tight text-[#1C1917]">
+          <p className="text-xl font-semibold leading-none tracking-tight tabular-nums text-[#18181b]">
             {numberOfRecipes}
           </p>
-          <p className="text-xs text-[#78716C]">Recipes</p>
+          <p className="mt-1.5 text-[11px] text-[#71717a]">Recipes</p>
         </div>
       </div>
     </button>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { MdOutlineShield } from "react-icons/md";
+import { MdOutlineShield, MdOutlineDescription } from "react-icons/md";
 import { getStandardsDocuments } from "@/modules/settings/api/api";
 import type { StandardDocument } from "@/modules/settings/contracts/settings.response.contracts";
+import { SettingsPanel } from "@/modules/settings/components/settingsPanel";
 
 // TODO :: [feature] Nothing in the app uploads company-level documents yet (the
 // projects page only uploads project documents), so this list stays empty until
@@ -36,37 +37,44 @@ export function CompanyStandardsComplianceDocs({
   }, [companyId]);
 
   return (
-    <div className="flex w-full flex-col gap-5 rounded-2xl border border-[#F0EDE8] bg-white p-6">
-      <div className="flex flex-row items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-[#FFF4EE] text-[#FF6B35]">
-          <MdOutlineShield size={18} />
-        </span>
-        <h1 className="text-lg font-semibold tracking-tight text-[#1C1917]">
-          Standards and Compliance
-        </h1>
-      </div>
-
+    <SettingsPanel
+      icon={<MdOutlineShield size={14} />}
+      title="Standards and compliance"
+      meta={isLoading ? "" : documents.length}
+    >
       {isLoading ? (
-        <p className="text-sm text-[#78716C]">Loading documents…</p>
+        <p className="px-3.5 py-6 text-[11px] text-[#71717a]">
+          Loading documents…
+        </p>
       ) : documents.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-[#F0EDE8]">
+        <ul className="flex flex-col">
           {documents.map((document) => (
             <li
               key={document.id}
-              className="flex flex-row items-center justify-between gap-3 py-3"
+              className="flex items-center gap-2.5 border-b border-[#f0f0f1] px-3 py-2 transition-colors last:border-b-0 hover:bg-[#fafafa]"
             >
-              <p className="text-sm font-medium text-[#1C1917]">{document.name}</p>
-              <p className="text-xs text-[#A8A29E]">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#71717a]">
+                <MdOutlineDescription size={16} />
+              </span>
+              <p className="min-w-0 flex-1 truncate text-xs font-medium text-[#18181b]">
+                {document.name}
+              </p>
+              <p className="shrink-0 text-[11px] tabular-nums text-[#71717a]">
                 Added {new Date(document.uploadedAt).toLocaleDateString()}
               </p>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-dashed border-[#F0EDE8] bg-[#FAFAF9] px-4 py-6 text-center text-sm text-[#78716C]">
-          No standards or compliance documents yet.
-        </p>
+        <div className="grid place-items-center gap-1 px-3.5 py-8 text-center">
+          <span className="grid size-8 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#a1a1aa]">
+            <MdOutlineShield size={16} />
+          </span>
+          <p className="text-[11px] text-[#71717a]">
+            No standards or compliance documents yet.
+          </p>
+        </div>
       )}
-    </div>
+    </SettingsPanel>
   );
 }

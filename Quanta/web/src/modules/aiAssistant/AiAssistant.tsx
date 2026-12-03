@@ -7,6 +7,9 @@ import {
 import type { Message } from "@/modules/aiAssistant/contracts/aiAssistant.response.contract";
 import { getActiveScope } from "@/common/storage/activeScope";
 
+const fontClass =
+  "font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]";
+
 /**
  * Floating chat assistant.
  *
@@ -32,17 +35,19 @@ export function AiAssistant() {
 
   // Load the saved conversation for the company/project the user is in
   useEffect(() => {
-    if (!companyId) return;
+    // FIXED :: these used to `throw new Error("no projectId")` inside async
+    // code. That is an unhandled promise rejection here, and in submitMessage
+    // it left the typing indicator on forever. Outside a project there is
+    // simply no conversation to load or send to.
+    if (!companyId || projectId == null) return;
     const activeCompanyId = companyId;
+    const activeProjectId = projectId;
 
     async function fetchChatHistory() {
-      if (projectId == null) {
-        throw new Error("no projectId");
-      }
       try {
         const chatHistory = await getChatHistory({
           companyId: activeCompanyId,
-          projectId,
+          projectId: activeProjectId,
         });
         setChatMessages(chatHistory);
       } catch {
@@ -61,15 +66,12 @@ export function AiAssistant() {
   async function submitMessage() {
     const message = chatInput.trim();
     // Ignore empty input, and a second question while one is still being answered
-    if (!message || typeIndicator || !companyId) return;
+    if (!message || typeIndicator || !companyId || projectId == null) return;
 
     setChatInput("");
     setTypeIndicator(true);
     // Show the question straight away; the backend saves it as part of answering
     setChatMessages((prev) => [...prev, { role: "user", content: message }]);
-    if (projectId == null) {
-      throw new Error("no projectId");
-    }
     try {
       const reply = await sendUserMessage({
         companyId,
@@ -86,49 +88,62 @@ export function AiAssistant() {
 
   if (!companyId) return null;
 
+  const canSend = chatInput.trim() !== "" && !typeIndicator;
+
   return (
     <>
       {chatOpen && (
-        <div className="absolute bottom-6 right-6 w-[380px] h-[540px] bg-card border border-border rounded-2xl shadow-2xl flex flex-col z-30 overflow-hidden">
+        <div
+          className={`${fontClass} absolute bottom-5 right-5 z-30 flex h-[540px] w-[380px] flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]`}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-primary">
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-3.5">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-primary-foreground" />
-              <div>
-                <div className="text-sm font-semibold text-primary-foreground">
-                  AI Assistant
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[#18181b] text-white">
+                <Sparkles className="size-3.5" />
+              </span>
+              <div className="leading-tight">
+                <div className="text-xs font-semibold text-[#18181b]">
+                  AI assistant
                 </div>
-                <div className="text-xs text-primary-foreground/70">
-                  Context-aware suggestions
+                <div className="text-[11px] text-[#71717a]">
+                  Reads your uploaded documents
                 </div>
               </div>
             </div>
             <button
               onClick={() => setChatOpen(false)}
               aria-label="Close assistant"
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors cursor-pointer"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-auto p-4 space-y-3">
+          <div className="flex-1 space-y-2.5 overflow-auto bg-[#f5f5f6] p-3.5">
+            {chatMessages.length === 0 && !typeIndicator ? (
+              <p className="px-6 py-10 text-center text-[11px] leading-relaxed text-[#71717a]">
+                Ask about your specs, drawings and company policies, for example
+                "what concrete strength does the spec call for?"
+              </p>
+            ) : null}
+
             {chatMessages.map((msg, index) => (
               <div
                 key={msg.id ?? index}
                 className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 {msg.role === "assistant" && (
-                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mr-2 flex-shrink-0 mt-0.5">
-                    <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  </div>
+                  <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-[#e4e4e7] bg-white text-[#52525b]">
+                    <Sparkles className="size-3" />
+                  </span>
                 )}
                 <div
-                  className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                  className={`max-w-[80%] whitespace-pre-wrap rounded-xl px-3 py-2 text-xs leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-muted text-foreground rounded-bl-sm"
+                      ? "rounded-br-sm border border-[#fed7aa] bg-[#fff7ed] text-[#27272a]"
+                      : "rounded-bl-sm border border-[#e4e4e7] bg-white text-[#27272a]"
                   }`}
                 >
                   {msg.content}
@@ -137,11 +152,16 @@ export function AiAssistant() {
             ))}
             {typeIndicator && (
               <div className="flex justify-start">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mr-2 flex-shrink-0 mt-0.5">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <div className="bg-muted text-foreground px-3 py-2 rounded-2xl rounded-bl-sm text-sm">
-                  <span className="animate-pulse">...</span>
+                <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-[#e4e4e7] bg-white text-[#52525b]">
+                  <Sparkles className="size-3" />
+                </span>
+                <div
+                  className="flex items-center gap-1 rounded-xl rounded-bl-sm border border-[#e4e4e7] bg-white px-3 py-2.5"
+                  aria-label="Assistant is typing"
+                >
+                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa]" />
+                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa] [animation-delay:150ms]" />
+                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa] [animation-delay:300ms]" />
                 </div>
               </div>
             )}
@@ -149,7 +169,7 @@ export function AiAssistant() {
           </div>
 
           {/* Input */}
-          <div className="p-3 border-t border-border">
+          <div className="shrink-0 border-t border-[#e4e4e7] bg-white p-2.5">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -158,15 +178,16 @@ export function AiAssistant() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") submitMessage();
                 }}
-                placeholder="Ask about your quantities..."
-                className="flex-1 px-3 py-2 bg-muted border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary transition-colors"
+                placeholder="Ask about your documents…"
+                className="h-8 flex-1 rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] outline-none transition-colors placeholder:text-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
               />
               <button
                 onClick={() => submitMessage()}
+                disabled={!canSend}
                 aria-label="Send message"
-                className="w-9 h-9 flex items-center justify-center bg-primary hover:bg-primary/90 rounded-xl transition-colors cursor-pointer"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#c2410c] text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Send className="w-4 h-4 text-primary-foreground" />
+                <Send className="size-3.5" />
               </button>
             </div>
           </div>
@@ -178,9 +199,9 @@ export function AiAssistant() {
         <button
           onClick={() => setChatOpen(true)}
           aria-label="Open assistant"
-          className="absolute bottom-6 right-6 w-[52px] h-[52px] bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-xl flex items-center justify-center transition-all hover:scale-105 z-20 cursor-pointer"
+          className="absolute bottom-5 right-5 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full bg-[#18181b] text-white shadow-[0_12px_30px_rgba(24,24,27,0.25)] transition-colors hover:bg-[#27272a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40"
         >
-          <Sparkles className="w-5 h-5" />
+          <Sparkles className="size-4" />
         </button>
       )}
     </>

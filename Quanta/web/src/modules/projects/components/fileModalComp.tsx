@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { AiOutlineFile } from "react-icons/ai";
 import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { getFiles } from "@/modules/projects/api/api";
 import { ViewFileModalComp } from "@/modules/projects/components/viewFileModalComp";
+import {
+  fontClass,
+  iconButton,
+} from "@/modules/projects/components/projects.styles";
 import type {
   DocumentType,
   GetFilesResponse,
@@ -12,9 +14,9 @@ import type {
 
 // The three shelves of documents, in the order they are shown
 const DOCUMENT_GROUPS: { type: DocumentType; title: string }[] = [
-  { type: "companyDocument", title: "Company Documents" },
-  { type: "projectDocument", title: "Project Documents" },
-  { type: "userDocument", title: "Personal Documents" },
+  { type: "companyDocument", title: "Company documents" },
+  { type: "projectDocument", title: "Project documents" },
+  { type: "userDocument", title: "Personal documents" },
 ];
 
 /**
@@ -72,40 +74,49 @@ export function FileModalComp({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-999 flex items-center justify-center bg-[#1C1917]/30 backdrop-blur-sm">
-      <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-[#EFECE6] bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#EFECE6] px-6 py-4">
-          <h2 className="text-lg font-semibold tracking-tight text-[#1C1917]">Project Documents</h2>
-          <Button
-            variant="ghost"
-            size="icon"
+    <div
+      className={`${fontClass} fixed inset-0 z-999 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
+    >
+      <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
+          <h2 className="text-sm font-semibold text-[#18181b]">
+            Project documents
+          </h2>
+          <button
+            type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg text-[#A8A29E] hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+            aria-label="Close"
+            className={iconButton}
           >
             <X size={16} />
-          </Button>
+          </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f5f6] p-3.5">
           {files.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 gap-2 text-[#78716C]">
-              <AiOutlineFile size={32} />
-              <p className="text-sm">No documents found</p>
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#71717a]">
+              <AiOutlineFile size={28} className="text-[#a1a1aa]" />
+              <p className="text-xs">No documents found</p>
             </div>
           ) : (
-            <div title="docs-container" className="flex flex-col gap-4">
-              {DOCUMENT_GROUPS.map((group, index) => {
+            <div title="docs-container" className="flex flex-col gap-3.5">
+              {DOCUMENT_GROUPS.map((group) => {
                 const groupFiles = files.filter(
                   (item) => item.document.documentType === group.type,
                 );
 
                 return (
-                  <div key={group.type} className="flex flex-col gap-4">
-                    {index > 0 ? <Separator className="bg-[#EFECE6]" /> : null}
-                    <div className="flex flex-col gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#78716C]">
-                        {group.title}
-                      </p>
+                  <section
+                    key={group.type}
+                    className="rounded-xl border border-[#d4d4d8] bg-white"
+                  >
+                    <div className="flex h-8 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+                      <span>{group.title}</span>
+                      <span className="font-normal tabular-nums text-[#71717a]">
+                        {groupFiles.length}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1.5 p-2">
                       {groupFiles.length > 0 ? (
                         groupFiles.map(({ document: file, bytes }) => (
                           <ViewFileModalComp
@@ -118,10 +129,12 @@ export function FileModalComp({
                           />
                         ))
                       ) : (
-                        <p className="text-xs text-[#78716C]">None</p>
+                        <p className="px-1 py-1 text-[11px] text-[#a1a1aa]">
+                          None
+                        </p>
                       )}
                     </div>
-                  </div>
+                  </section>
                 );
               })}
             </div>

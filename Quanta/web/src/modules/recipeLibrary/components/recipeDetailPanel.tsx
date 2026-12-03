@@ -9,21 +9,31 @@ import type {
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import { getRecipeClassification } from "@/modules/recipeLibrary/contracts/recipeClassification";
 import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
+import {
+  badgeClass,
+  iconButton,
+  menuClass,
+  menuItemClass,
+  panelClass,
+  panelTitleClass,
+  secondaryButton,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
-
-const menuItemClass =
-  "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF1E7]";
 
 // Shown in the right-hand column when there is no recipe to show
 export function EmptyRecipeDetail() {
   return (
-    <aside className="panel flex min-h-0 flex-col items-center justify-center gap-2 p-8 text-center">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-[#EEEAE5] text-[#A69E97]">
-        <MdOutlineLayers size={22} />
+    <aside
+      className={`${panelClass} items-center justify-center gap-1.5 p-8 text-center`}
+    >
+      <span className="flex size-9 items-center justify-center rounded-lg bg-[#f5f5f6] text-[#a1a1aa]">
+        <MdOutlineLayers size={18} />
       </span>
-      <p className="mt-1 text-[12px] font-bold">No recipe selected</p>
-      <p className="text-[11px] text-[#A8A29E]">
+      <p className="mt-1 text-xs font-medium text-[#27272a]">
+        No recipe selected
+      </p>
+      <p className="text-[11px] text-[#71717a]">
         Select a recipe to see what goes into it.
       </p>
     </aside>
@@ -101,58 +111,55 @@ export function RecipeDetailPanel({
   const { building, site } = getRecipeClassification(recipe);
 
   return (
-    <aside className="panel flex min-h-0 min-w-0 flex-col overflow-hidden">
-      <div className="shrink-0 border-b border-[#EFECE6] bg-[#FCFBF9] px-5 py-4">
-        <div className="flex items-center justify-between">
-          <span className="eyebrow truncate">{recipe.categoryName}</span>
+    <aside className={`${panelClass} overflow-hidden`}>
+      <div className={panelTitleClass}>
+        <span className="truncate">{recipe.categoryName}</span>
 
-          <div className="relative">
-            <button
-              type="button"
-              title="recipe-actions-toggle"
-              aria-label="Recipe actions"
-              onClick={() => setShowMenu((prev) => !prev)}
-              className="cursor-pointer rounded-lg p-1.5 text-[#A8A29E] transition hover:bg-white hover:text-[#57534E]"
-            >
-              <MdMoreVert size={18} />
-            </button>
-            {showMenu ? (
-              <div
-                title="recipe-action-option"
-                className="absolute right-0 top-full z-10 mt-1 w-40 rounded-xl border border-[#EFECE6] bg-white p-1 shadow-[0_12px_30px_rgba(49,38,24,0.12)]"
+        <div className="relative -mr-1.5">
+          <button
+            type="button"
+            title="recipe-actions-toggle"
+            aria-label="Recipe actions"
+            onClick={() => setShowMenu((prev) => !prev)}
+            className={iconButton}
+          >
+            <MdMoreVert size={16} />
+          </button>
+          {showMenu ? (
+            <div title="recipe-action-option" className={menuClass}>
+              <button onClick={toggleArchived} className={menuItemClass}>
+                {isArchivedView ? (
+                  <FiRotateCcw size={14} />
+                ) : (
+                  <FiArchive size={14} />
+                )}
+                {isArchivedView ? "Restore" : "Archive"}
+              </button>
+              <button
+                onClick={() => {
+                  setShowMenu(false);
+                  setShowDeleteConfirm(true);
+                }}
+                className={`${menuItemClass} text-[#b91c1c] hover:bg-[#fef2f2]`}
               >
-                <button onClick={toggleArchived} className={menuItemClass}>
-                  {isArchivedView ? (
-                    <FiRotateCcw size={14} />
-                  ) : (
-                    <FiArchive size={14} />
-                  )}
-                  {isArchivedView ? "Restore" : "Archive"}
-                </button>
-                <button
-                  onClick={() => {
-                    setShowMenu(false);
-                    setShowDeleteConfirm(true);
-                  }}
-                  className={`${menuItemClass} text-red-600`}
-                >
-                  <FiTrash2 size={14} />
-                  Delete
-                </button>
-              </div>
-            ) : null}
-          </div>
+                <FiTrash2 size={14} />
+                Delete
+              </button>
+            </div>
+          ) : null}
         </div>
+      </div>
 
-        <div className="mt-2 flex items-start justify-between gap-4">
-          <h2 className="text-[17px] font-bold leading-[1.25] tracking-[-0.025em]">
+      <div className="shrink-0 border-b border-[#f0f0f1] px-3 py-3">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-sm font-semibold leading-snug text-[#18181b]">
             {recipe.recipeName}
           </h2>
           {!isArchivedView ? (
             <button
               type="button"
               onClick={() => setShowEditForm(true)}
-              className="shrink-0 cursor-pointer rounded-lg border border-[#DDD8D0] bg-white px-3 py-1.5 text-[10px] font-bold text-[#57534E] transition hover:border-[#FF9A82] hover:text-[#E95333]"
+              className={`${secondaryButton} h-7 shrink-0`}
             >
               Edit
             </button>
@@ -160,53 +167,53 @@ export function RecipeDetailPanel({
         </div>
 
         {recipe.recipeDescription ? (
-          <p className="mt-2 text-[11px] leading-relaxed text-[#78716C]">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#52525b]">
             {recipe.recipeDescription}
           </p>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="context-badge">{recipe.categoryName}</span>
-          {building ? <span className="context-badge">{building.name}</span> : null}
-          {site ? <span className="context-badge">{site.badge}</span> : null}
-          <span className="context-badge">Unit: {recipe.recipeUnit}</span>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <span className={badgeClass}>{recipe.categoryName}</span>
+          {building ? <span className={badgeClass}>{building.name}</span> : null}
+          {site ? <span className={badgeClass}>{site.badge}</span> : null}
+          <span className={badgeClass}>Unit: {recipe.recipeUnit}</span>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-bold">Components &amp; Ratios</p>
-            <p className="mt-0.5 text-[10px] text-[#A8A29E]">
-              Quantities required per {recipe.recipeUnit}
-            </p>
-          </div>
-          <span className="rounded-lg bg-[#F5F3EF] px-2 py-1 text-[9px] font-bold uppercase text-[#78716C]">
-            {materials.length} item{materials.length === 1 ? "" : "s"}
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#e4e4e7] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+        <span>
+          Components &amp; ratios
+          <span className="ml-1.5 font-normal text-[#a1a1aa]">
+            per {recipe.recipeUnit}
           </span>
-        </div>
+        </span>
+        <span className="font-normal tabular-nums text-[#71717a]">
+          {materials.length} item{materials.length === 1 ? "" : "s"}
+        </span>
+      </div>
 
-        <div className="mt-3 divide-y divide-[#F0EDE8]">
-          {materials.map((material, index) => (
-            <div
-              key={material.id}
-              className="flex min-h-[55px] items-center gap-3 py-2"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#F8F6F2] text-[10px] font-bold text-[#A8A29E]">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0 flex-1 text-[11px] font-semibold leading-[1.35] text-[#44403C]">
-                {material.name}
-              </span>
-              <span className="shrink-0 rounded-lg bg-[#ECFDF5] px-2.5 py-1.5 text-[10px] font-bold text-[#059669]">
-                {material.quantity.toLocaleString(undefined, {
-                  maximumFractionDigits: 4,
-                })}{" "}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {materials.map((material, index) => (
+          <div
+            key={material.id}
+            className="flex min-h-9 items-center gap-3 border-b border-[#f0f0f1] px-3 py-1.5 hover:bg-[#fafafa]"
+          >
+            <span className="w-5 shrink-0 text-[11px] tabular-nums text-[#a1a1aa]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="min-w-0 flex-1 text-xs text-[#27272a]">
+              {material.name}
+            </span>
+            <span className="shrink-0 text-xs tabular-nums text-[#18181b]">
+              {material.quantity.toLocaleString(undefined, {
+                maximumFractionDigits: 4,
+              })}{" "}
+              <span className="text-[#71717a]">
                 {material.unit} / {recipe.recipeUnit}
               </span>
-            </div>
-          ))}
-        </div>
+            </span>
+          </div>
+        ))}
       </div>
 
       {showEditForm ? (

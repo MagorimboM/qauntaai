@@ -11,9 +11,10 @@ function orderOf(name: string): number {
   return index === -1 ? SITE_CLASS_ORDER.length : index;
 }
 
-// Step 2: the warm strip of site / soil classes, from the backend. "All sites"
-// comes first. The chosen pill is solid coral with white text; the others show
-// their soil type in grey after the name.
+// Step 2: the strip of site / soil classes, from the backend. "All sites"
+// comes first. The chosen pill takes the orange tint; the others show their
+// soil type in grey after the name. A plain row: the page puts it inside the
+// "Scope" panel.
 export function SiteClassBar({
   options,
   allId,
@@ -42,44 +43,41 @@ export function SiteClassBar({
   ];
 
   return (
-    <section
-      className="mt-4 shrink-0 rounded-2xl border border-[#F4E9DC] bg-[#FFFBF5] px-5 py-3.5"
+    <div
+      className="flex items-center gap-3 px-3 py-2.5"
+      role="group"
       aria-label="Site class"
     >
-      <div className="flex items-center gap-3">
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="step-number">2</span>
-          <span className="text-[12px] font-bold text-[#57534E]">Site Class:</span>
-        </div>
-        <div className="h-5 w-px bg-[#EBE4DA]" />
-        <div className="flex flex-wrap gap-2">
-          {pills.map((item) => {
-            const active = item.id === selectedId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelect(item.id)}
-                aria-pressed={active}
-                title={item.detail || undefined}
-                className={`rounded-lg px-3 py-2 text-[11px] font-semibold transition ${
-                  active
-                    ? "bg-[#FF6B4A] text-white shadow-[0_3px_8px_rgba(255,107,74,0.22)]"
-                    : "border border-[#ECE6DE] bg-white text-[#57534E] hover:border-[#FFB6A5]"
-                }`}
-              >
-                {item.name}
-                {item.detail ? (
-                  <span className={active ? "text-white/75" : "text-[#A8A29E]"}>
-                    {" "}
-                    · {item.detail}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+      <span className="w-20 shrink-0 text-[11px] font-medium text-[#52525b]">
+        Site class
+      </span>
+      <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+        {pills.map((item) => {
+          const active = item.id === selectedId;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              aria-pressed={active}
+              title={item.detail || undefined}
+              className={`h-7 cursor-pointer rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                active
+                  ? "border-[#c2410c] bg-[#fff7ed] text-[#c2410c]"
+                  : "border-[#d4d4d8] bg-white text-[#27272a] hover:bg-[#f4f4f5]"
+              }`}
+            >
+              {item.name}
+              {item.detail ? (
+                <span className={active ? "text-[#c2410c]/70" : "text-[#a1a1aa]"}>
+                  {" "}
+                  · {item.detail}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 }

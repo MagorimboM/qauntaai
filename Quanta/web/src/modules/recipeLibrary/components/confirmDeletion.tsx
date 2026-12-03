@@ -9,6 +9,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import { fontClass } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 
 /**
@@ -61,21 +62,27 @@ export function ConfirmDeletionModal({
           if (!open) onClose();
         }}
       >
-        <AlertDialogContent className="gap-5 rounded-2xl border border-[#EFECE6] bg-white p-6 shadow-[0_25px_70px_rgba(40,29,23,0.25)]">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-semibold tracking-tight text-[#1C1917]">
+        {/* The dialog renders in a portal outside the page, so it carries the
+            font itself */}
+        <AlertDialogContent
+          className={`${fontClass} gap-4 rounded-xl border border-[#d4d4d8] bg-white p-5 text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)] sm:max-w-sm`}
+        >
+          <AlertDialogHeader className="gap-1.5 text-left">
+            <AlertDialogTitle className="text-sm font-semibold text-[#18181b]">
               {header}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-[#78716C]">
+            <AlertDialogDescription className="text-xs leading-relaxed text-[#52525b]">
               {message}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {errorMessage ? (
-            <p className="text-sm text-red-600">{errorMessage}</p>
+            <p className="rounded-lg bg-[#fef2f2] px-2.5 py-2 text-xs text-[#b91c1c]">
+              {errorMessage}
+            </p>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel
-              className="cursor-pointer rounded-lg border border-[#E7E2DC] bg-white text-[#746C66] transition-colors hover:border-[#FFC6B5] hover:bg-[#FFF6F1]"
+              className="h-8 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
               onClick={onClose}
             >
               Cancel
@@ -86,7 +93,7 @@ export function ConfirmDeletionModal({
                 e.preventDefault();
                 confirm();
               }}
-              className="cursor-pointer rounded-lg bg-red-600 text-white transition-colors hover:bg-red-700"
+              className="h-8 cursor-pointer rounded-lg bg-[#b91c1c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#991b1b]"
             >
               Confirm
             </AlertDialogAction>

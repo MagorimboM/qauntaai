@@ -1,8 +1,9 @@
-import { MdOutlineArrowRightAlt, MdOutlineLayers, MdOutlineSearch } from "react-icons/md";
+import { MdOutlineLayers, MdOutlineSearch } from "react-icons/md";
 import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
+import { badgeClass } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 
-// The recipes of the current page as selectable cards, a placeholder while they
-// load, or a message when there are none. Clicking a card only selects it; the
+// The recipes of the current page as selectable rows, a placeholder while they
+// load, or a message when there are none. Clicking a row only selects it; the
 // detail panel beside the list shows it and holds its edit, archive and delete
 // actions.
 export function RecipeList({
@@ -20,19 +21,15 @@ export function RecipeList({
 }) {
   if (isLoading) {
     return (
-      <div className="space-y-2.5">
-        {Array.from({ length: 4 }).map((_, index) => (
+      <div>
+        {Array.from({ length: 5 }).map((_, index) => (
           <div
             key={index}
-            className="animate-pulse rounded-2xl border border-[#EFECE6] bg-white p-4"
+            className="animate-pulse border-b border-[#f0f0f1] px-3 py-3"
           >
-            <div className="flex items-center justify-between">
-              <div className="h-5 w-1/4 rounded-md bg-[#F5F3EF]" />
-              <div className="h-5 w-12 rounded-md bg-[#F5F3EF]" />
-            </div>
-            <div className="mt-3 h-4 w-2/3 rounded bg-[#F5F3EF]" />
-            <div className="mt-2 h-3 w-5/6 rounded bg-[#F5F3EF]" />
-            <div className="mt-4 h-3 w-1/4 rounded bg-[#F5F3EF]" />
+            <div className="h-3.5 w-2/3 rounded bg-[#f5f5f6]" />
+            <div className="mt-2 h-3 w-5/6 rounded bg-[#f5f5f6]" />
+            <div className="mt-2.5 h-3 w-1/4 rounded bg-[#f5f5f6]" />
           </div>
         ))}
       </div>
@@ -41,12 +38,12 @@ export function RecipeList({
 
   if (recipeList.length === 0) {
     return (
-      <div className="flex h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-[#DED9D1] bg-[#FCFBF9] text-center">
-        <MdOutlineSearch size={24} className="text-[#C7C2BB]" />
-        <p className="mt-3 text-[12px] font-bold">
+      <div className="flex h-52 flex-col items-center justify-center text-center">
+        <MdOutlineSearch size={20} className="text-[#a1a1aa]" />
+        <p className="mt-2 text-xs font-medium text-[#27272a]">
           {isArchivedView ? "No archived recipes" : "No matching recipes"}
         </p>
-        <p className="mt-1 text-[11px] text-[#A8A29E]">
+        <p className="mt-0.5 text-[11px] text-[#71717a]">
           {isArchivedView
             ? "Recipes you archive appear here."
             : "Try a different search term or category."}
@@ -56,7 +53,7 @@ export function RecipeList({
   }
 
   return (
-    <div className="space-y-2.5">
+    <div>
       {recipeList.map((recipe) => {
         const active = recipe.recipeId === selectedRecipeId;
         const count = recipe.recipeMaterials.length;
@@ -66,50 +63,36 @@ export function RecipeList({
             type="button"
             onClick={() => onSelectRecipe(recipe.recipeId)}
             aria-pressed={active}
-            className={`w-full rounded-2xl border p-4 text-left transition-all ${
+            className={`block w-full cursor-pointer border-b border-l-2 border-b-[#f0f0f1] px-3 py-2.5 text-left transition-colors ${
               active
-                ? "border-[#FF6B4A] bg-[#FFF7ED] shadow-[0_5px_16px_rgba(255,107,74,0.08)]"
-                : "border-[#EFECE6] bg-white hover:border-[#DDD6CE] hover:shadow-[0_5px_15px_rgba(49,38,24,0.045)]"
+                ? "border-l-[#c2410c] bg-[#fff7ed]"
+                : "border-l-transparent hover:bg-[#fafafa]"
             }`}
           >
-            <div className="flex items-center justify-between gap-3">
-              <span
-                className={`max-w-[65%] truncate rounded-md px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] ${
-                  active
-                    ? "bg-[#FFE2D5] text-[#E95333]"
-                    : "bg-[#F5F3EF] text-[#78716C]"
+            <div className="flex items-start justify-between gap-3">
+              <h3
+                className={`min-w-0 text-xs font-medium leading-snug ${
+                  active ? "text-[#c2410c]" : "text-[#18181b]"
                 }`}
               >
-                {recipe.categoryName}
-              </span>
-              <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#78716C]">
-                <span className="text-[#A8A29E]">Unit</span>
-                <span className="rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-[#44403C]">
-                  {recipe.recipeUnit}
-                </span>
+                {recipe.recipeName}
+              </h3>
+              <span className={`${badgeClass} shrink-0 bg-white`}>
+                {recipe.recipeUnit}
               </span>
             </div>
 
-            <h3 className="mt-2.5 pr-2 text-[13px] font-bold leading-[1.35] tracking-[-0.01em] text-[#292524]">
-              {recipe.recipeName}
-            </h3>
             {recipe.recipeDescription ? (
-              <p className="mt-1.5 truncate text-[10.5px] text-[#78716C]">
+              <p className="mt-1 truncate text-[11px] text-[#71717a]">
                 {recipe.recipeDescription}
               </p>
             ) : null}
 
-            <div className="mt-3 flex items-center justify-between border-t border-[#EDE8E1] pt-2.5">
-              <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#78716C]">
-                <MdOutlineLayers size={14} className="text-[#A8A29E]" />
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[#71717a]">
+              <span className="truncate">{recipe.categoryName}</span>
+              <span className="flex shrink-0 items-center gap-1 tabular-nums">
+                <MdOutlineLayers size={13} className="text-[#a1a1aa]" />
                 {count} component{count === 1 ? "" : "s"}
-              </span>
-              <span
-                className={`flex items-center gap-1 text-[10px] font-bold ${
-                  active ? "text-[#FF6B4A]" : "text-[#A8A29E]"
-                }`}
-              >
-                View recipe <MdOutlineArrowRightAlt size={14} />
               </span>
             </div>
           </button>

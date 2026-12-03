@@ -6,6 +6,7 @@ import {
   SECTION_LABEL,
   type ComponentSection,
 } from "@/modules/recipeLibrary/contracts/recipeComponents";
+import { primaryButton } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 
 // Search the catalogue and add materials, labour or overheads to the recipe.
 //
@@ -45,39 +46,49 @@ export function RecipeComponentPicker({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex gap-1.5">
-        {COMPONENT_SECTIONS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onSectionChange(key)}
-            className={`h-8 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors ${
-              section === key
-                ? "border-[#FF6B4A] bg-[#FF6B4A] text-white"
-                : "border-[#EFECE6] bg-white text-[#78716C] hover:border-[#FFD9C9] hover:bg-[#FFF4EE]"
-            }`}
-          >
-            {SECTION_LABEL[key]}{" "}
-            <span className="ml-1 text-[11px] opacity-75">
-              {addedCounts[key]}
-            </span>
-          </button>
-        ))}
+      {/* Section tabs: the active one gets the orange underline */}
+      <div className="flex gap-1 border-b border-[#e4e4e7]" role="tablist">
+        {COMPONENT_SECTIONS.map((key) => {
+          const active = section === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onSectionChange(key)}
+              className={`-mb-px h-8 cursor-pointer border-b-2 px-3 text-xs font-medium transition-colors ${
+                active
+                  ? "border-[#c2410c] text-[#c2410c]"
+                  : "border-transparent text-[#52525b] hover:text-[#18181b]"
+              }`}
+            >
+              {SECTION_LABEL[key]}
+              <span
+                className={`ml-1.5 text-[11px] tabular-nums ${
+                  active ? "text-[#c2410c]/70" : "text-[#a1a1aa]"
+                }`}
+              >
+                {addedCounts[key]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex h-9 items-center gap-2 rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2.5 focus-within:border-[#FF6B4A] focus-within:bg-white focus-within:ring-[3px] focus-within:ring-[#FFF4EE]">
-        <MdOutlineSearch size={18} className="text-[#78716C]" />
+      <div className="flex h-8 items-center gap-2 rounded-lg border border-[#d4d4d8] bg-white px-2.5 focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
+        <MdOutlineSearch size={15} className="text-[#a1a1aa]" />
         <input
           type="text"
           aria-label="Search the catalogue"
           placeholder={`Search ${SECTION_LABEL[section].toLowerCase()}…`}
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-[#1C1917] outline-none placeholder:text-[#78716C]"
+          className="min-w-0 flex-1 bg-transparent text-xs text-[#27272a] outline-none placeholder:text-[#a1a1aa]"
         />
       </div>
 
-      <div className="flex h-47.5 shrink-0 flex-col overflow-hidden rounded-lg border border-[#EFECE6] bg-white">
+      <div className="flex h-[190px] shrink-0 flex-col overflow-hidden rounded-lg border border-[#d4d4d8] bg-white">
         <div className="min-h-0 flex-1 overflow-y-auto">
           {results.length > 0 ? (
             results.map((item) => {
@@ -85,22 +96,20 @@ export function RecipeComponentPicker({
               return (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2.5 border-b border-[#EFECE6] px-3 py-1.75"
+                  className="flex h-8 items-center gap-2.5 border-b border-[#f0f0f1] px-3 hover:bg-[#fafafa]"
                 >
-                  <span className="flex-1 text-sm text-[#1C1917]">
+                  <span className="min-w-0 flex-1 truncate text-xs text-[#27272a]">
                     {item.name}
                   </span>
-                  <span className="text-xs text-[#78716C]">
-                    {item.unit}
-                  </span>
+                  <span className="text-[11px] text-[#71717a]">{item.unit}</span>
                   <button
                     type="button"
                     disabled={isAdded}
                     onClick={() => onAdd(item.id)}
-                    className={`h-7 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                    className={`h-6 w-14 rounded-md border text-[11px] font-medium transition-colors ${
                       isAdded
-                        ? "border-[#EFECE6] bg-[#FAF8F5] text-[#78716C]"
-                        : "cursor-pointer border-[#FF6B4A] bg-white text-[#FF6B4A] hover:bg-[#FFF4EE]"
+                        ? "border-transparent text-[#a1a1aa]"
+                        : "cursor-pointer border-[#fed7aa] bg-[#fff7ed] text-[#c2410c] hover:bg-[#ffedd5]"
                     }`}
                   >
                     {isAdded ? "Added" : "Add"}
@@ -110,7 +119,7 @@ export function RecipeComponentPicker({
             })
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2.5 p-4 text-center">
-              <p className="text-sm leading-relaxed text-[#78716C]">
+              <p className="text-xs leading-relaxed text-[#71717a]">
                 {typed
                   ? `No ${SECTION_LABEL[section].toLowerCase()} match “${typed}”.`
                   : `There are no ${SECTION_LABEL[section].toLowerCase()} in your catalogue yet.`}
@@ -118,7 +127,7 @@ export function RecipeComponentPicker({
               <button
                 type="button"
                 onClick={() => onCreate(typed)}
-                className="h-8.5 cursor-pointer rounded-lg bg-[#FF6B4A] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#F25C3C]"
+                className={primaryButton}
               >
                 {typed ? `Create “${typed}” as a new ${word}` : `Create new ${word}`}
               </button>
@@ -129,9 +138,9 @@ export function RecipeComponentPicker({
         <button
           type="button"
           onClick={() => onCreate(typed)}
-          className="flex h-9.5 shrink-0 cursor-pointer items-center gap-2 border-t border-[#EFECE6] bg-[#FAF8F5] px-3 text-left text-sm font-medium text-[#FF6B4A] transition-colors hover:bg-[#FFF4EE]"
+          className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 border-t border-[#e4e4e7] bg-[#fafafa] px-3 text-left text-xs font-medium text-[#c2410c] transition-colors hover:bg-[#fff7ed]"
         >
-          <MdAdd size={16} />
+          <MdAdd size={14} />
           Create new {word}
         </button>
       </div>

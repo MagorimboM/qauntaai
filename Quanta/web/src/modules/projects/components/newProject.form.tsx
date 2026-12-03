@@ -1,4 +1,6 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { MdClose } from "react-icons/md";
 import PhoneInput from "react-phone-number-input";
 import flags from "react-phone-number-input/flags";
 import { createNewProject } from "@/modules/projects/api/api";
@@ -8,20 +10,40 @@ import {
   validateNewProject,
   type NewProjectField,
 } from "@/modules/projects/contracts/newProjectForm.schema";
+import {
+  fontClass,
+  iconButton,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/projects/components/projects.styles";
 
-// Shared classes so every input, label and section looks the same.
+// Shared classes so every input and section looks the same.
 function inputClass(hasError: boolean) {
-  return `w-full rounded-lg border bg-[#FAF8F5] px-3 py-1.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:bg-white focus:outline-none focus:ring-[3px] ${
+  return `h-8 w-full rounded-lg border bg-white px-2.5 text-xs text-[#27272a] placeholder:text-[#a1a1aa] focus:outline-none focus:ring-2 ${
     hasError
-      ? "border-red-500 focus:border-red-500 focus:ring-red-50"
-      : "border-[#EFECE6] focus:border-[#FF6B4A] focus:ring-[#FFF4EE]"
+      ? "border-[#b91c1c] focus:border-[#b91c1c] focus:ring-[#b91c1c]/10"
+      : "border-[#d4d4d8] focus:border-[#c2410c] focus:ring-[#c2410c]/10"
   }`;
 }
-const labelClass = "mb-1 block text-xs font-medium text-[#78716C]";
-const sectionClass =
-  "flex flex-col space-y-3 rounded-xl border border-[#EFECE6] bg-white p-4 text-[#1C1917]";
-const sectionTitleClass =
-  "text-xs font-semibold uppercase tracking-wider text-[#A8A29E]";
+
+// A white panel with a grey title strip; the fields go in the grid inside
+function FormSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col rounded-xl border border-[#d4d4d8] bg-white">
+      <div className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+        {title}
+      </div>
+      <div className="grid grid-cols-3 gap-3 p-3">{children}</div>
+    </section>
+  );
+}
 
 // The phone fields use react-phone-number-input's own PhoneInput: a flag
 // dropdown plus the number. Its stylesheet isn't imported, so it is styled here
@@ -34,22 +56,22 @@ const sectionTitleClass =
 // It matches the other inputs, and its border turns red when the number is wrong.
 function phoneInputClass(hasError: boolean) {
   return [
-    "flex h-[34px] w-full items-center gap-2 rounded-lg border bg-[#FAF8F5] px-3 transition-colors focus-within:bg-white focus-within:ring-[3px]",
+    "flex h-8 w-full items-center gap-2 rounded-lg border bg-white px-2.5 transition-colors focus-within:ring-2",
     hasError
-      ? "border-red-500 focus-within:border-red-500 focus-within:ring-red-50"
-      : "border-[#EFECE6] focus-within:border-[#FF6B4A] focus-within:ring-[#FFF4EE]",
+      ? "border-[#b91c1c] focus-within:border-[#b91c1c] focus-within:ring-[#b91c1c]/10"
+      : "border-[#d4d4d8] focus-within:border-[#c2410c] focus-within:ring-[#c2410c]/10",
     "[&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:shrink-0 [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:gap-1.5",
     "[&_.PhoneInputCountrySelect]:absolute [&_.PhoneInputCountrySelect]:inset-0 [&_.PhoneInputCountrySelect]:z-10 [&_.PhoneInputCountrySelect]:cursor-pointer [&_.PhoneInputCountrySelect]:opacity-0",
     "[&_.PhoneInputCountryIcon]:h-3.5 [&_.PhoneInputCountryIcon]:w-5 [&_.PhoneInputCountryIcon]:overflow-hidden [&_.PhoneInputCountryIcon]:rounded-[2px] [&_.PhoneInputCountryIcon]:shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
     "[&_.PhoneInputCountryIcon_svg]:block [&_.PhoneInputCountryIcon_svg]:h-full [&_.PhoneInputCountryIcon_svg]:w-full",
-    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#78716C]",
-    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-[#1C1917] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#78716C]",
+    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#71717a]",
+    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-xs [&_.PhoneInputInput]:text-[#27272a] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#a1a1aa]",
   ].join(" ");
 }
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-xs text-red-600">{message}</p>;
+  return <p className="mt-1 text-[11px] text-[#b91c1c]">{message}</p>;
 }
 
 /**
@@ -146,7 +168,7 @@ export function NewProjectForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          <span className="ml-0.5 text-red-600">*</span>
+          <span className="ml-0.5 text-[#b91c1c]">*</span>
         </label>
         <input
           id={title}
@@ -178,7 +200,7 @@ export function NewProjectForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          <span className="ml-0.5 text-red-600">*</span>
+          <span className="ml-0.5 text-[#b91c1c]">*</span>
         </label>
         <PhoneInput
           id={title}
@@ -201,7 +223,7 @@ export function NewProjectForm({
   return (
     <div
       title="new-project-form"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/30 p-4 backdrop-blur-sm"
+      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
     >
       <form
         // Zod does the checking, so the browser's own "fill in this field"
@@ -211,52 +233,50 @@ export function NewProjectForm({
           e.preventDefault();
           submitNewProjectForm();
         }}
-        className="w-full max-w-4xl space-y-4 rounded-2xl border border-[#EFECE6] bg-[#FAF8F5] p-5 shadow-xl"
+        className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
       >
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold tracking-tight text-[#1C1917]">
-            Enter Details Of New Projects
-          </h1>
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
+          <h1 className="text-sm font-semibold text-[#18181b]">New project</h1>
           <button
             type="button"
             onClick={onClose}
-            className=" cursor-pointer rounded-lg border px-3 py-1 text-sm text-[#78716C] hover:border-[#FFD9C9] hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+            aria-label="Close"
+            className={iconButton}
           >
-            x
+            <MdClose size={16} />
           </button>
         </div>
-        <div className="space-y-4">
-          <div title="project-details" className={sectionClass}>
-            <label className={sectionTitleClass}>Project Details</label>
-            <div className="grid grid-cols-3 gap-3">
+
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[#f5f5f6] p-3.5">
+          <div title="project-details">
+            <FormSection title="Project details">
               {textField("projectName", "Name", "project-name")}
               {textField(
                 "projectDescription",
                 "Description",
                 "project-description",
               )}
-              {textField("projectType", "Project-type", "project-type")}
+              {textField("projectType", "Project type", "project-type")}
               {textField(
                 "projectContactName",
-                "Site Contact",
+                "Site contact",
                 "project-site-contact-name",
               )}
-              {textField("projectAddress", "Site Address", "project-address")}
+              {textField("projectAddress", "Site address", "project-address")}
               {phoneField(
                 "projectPhoneNumber",
-                "Contact Phone",
+                "Contact phone",
                 "project-site-contact-phone",
               )}
               {textField("projectCity", "City", "project-city")}
-              {textField("projectPostCode", "PostCode", "project-postcode")}
+              {textField("projectPostCode", "Postcode", "project-postcode")}
               {textField("projectState", "State", "project-state")}
               {textField("projectCountry", "Country", "project-country")}
-              {textField("projectNumber", "Project Number", "project-number")}
-            </div>
+              {textField("projectNumber", "Project number", "project-number")}
+            </FormSection>
           </div>
-          <div title="project-owner-details" className={sectionClass}>
-            <label className={sectionTitleClass}>Client Details</label>
-            <div className="grid grid-cols-3 gap-3">
+          <div title="project-owner-details">
+            <FormSection title="Client details">
               {textField("clientName", "Name", "project-client-name")}
               {textField(
                 "clientEmail",
@@ -266,27 +286,25 @@ export function NewProjectForm({
               )}
               {phoneField(
                 "clientPhoneNumber",
-                "Phone/Mobile Number",
+                "Phone / mobile number",
                 "project-client-phone",
               )}
-            </div>
+            </FormSection>
           </div>
         </div>
 
-        {submitError ? (
-          <p className="text-sm text-red-600" role="alert">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+          <p className="min-w-0 truncate text-xs text-[#b91c1c]" role="alert">
             {submitError}
           </p>
-        ) : null}
-
-        <div className="flex justify-end">
-          <button
-            className="rounded-lg cursor-pointer bg-[#FF6B4A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#F25C3C] focus:outline-none focus:ring-[3px] focus:ring-[#FFF4EE] disabled:cursor-not-allowed disabled:opacity-50"
-            type="submit"
-            disabled={isSaving}
-          >
-            {isSaving ? "Creating…" : "Create New Project"}
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={onClose} className={secondaryButton}>
+              Cancel
+            </button>
+            <button type="submit" disabled={isSaving} className={primaryButton}>
+              {isSaving ? "Creating…" : "Create new project"}
+            </button>
+          </div>
         </div>
       </form>
     </div>

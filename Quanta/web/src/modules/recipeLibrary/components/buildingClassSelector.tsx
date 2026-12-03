@@ -12,8 +12,9 @@ function glyphFor(name: string) {
   return match?.glyph ?? name.trim().charAt(0).toUpperCase();
 }
 
-// Step 1: one tile per building class, from the backend. The chosen one is
-// peach with a coral border and a tick.
+// Step 1: one tile per building class, from the backend. The chosen one gets
+// the orange tint and border with a tick. It is a plain row: the page puts it
+// inside the "Scope" panel.
 //
 // `counts` maps a building class id to how many live recipes it has. Leave it
 // out and the tiles show just the name.
@@ -31,15 +32,16 @@ export function BuildingClassSelector({
   if (options.length === 0) return null;
 
   return (
-    <section className="mt-6 shrink-0" aria-label="Building class">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="step-number">1</span>
-        <h2 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#57534E]">
-          Choose building class
-        </h2>
-      </div>
+    <div
+      className="flex items-center gap-3 px-3 py-2.5"
+      role="group"
+      aria-label="Building class"
+    >
+      <span className="w-20 shrink-0 text-[11px] font-medium text-[#52525b]">
+        Building class
+      </span>
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 md:grid-cols-4">
         {options.map((item) => {
           const active = item.buildingClassId === selectedId;
           const count = counts?.[item.buildingClassId];
@@ -50,42 +52,42 @@ export function BuildingClassSelector({
               onClick={() => onSelect(item.buildingClassId)}
               aria-pressed={active}
               title={item.buildingClassDescription || undefined}
-              className={`flex h-[70px] items-center gap-3 rounded-2xl border px-4 text-left transition-all ${
+              className={`flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 text-left transition-colors ${
                 active
-                  ? "border-[#FF6B4A] bg-[#FFF7ED] shadow-[0_5px_18px_rgba(255,107,74,0.09)]"
-                  : "border-[#EFECE6] bg-white hover:-translate-y-0.5 hover:border-[#DDD6CE] hover:shadow-[0_6px_18px_rgba(49,38,24,0.05)]"
+                  ? "border-[#c2410c] bg-[#fff7ed]"
+                  : "border-[#d4d4d8] bg-white hover:bg-[#f4f4f5]"
               }`}
             >
               <span
-                className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-[18px] font-semibold ${
+                className={`flex size-6 shrink-0 items-center justify-center rounded-md text-[13px] font-semibold ${
                   active
-                    ? "bg-white text-[#FF6B4A]"
-                    : "bg-[#F8F6F2] text-[#78716C]"
+                    ? "bg-white text-[#c2410c]"
+                    : "bg-[#f5f5f6] text-[#71717a]"
                 }`}
               >
                 {glyphFor(item.buildingClassName)}
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span
-                  className={`block truncate text-[13px] font-bold ${
-                    active ? "text-[#E95333]" : "text-[#292524]"
+                  className={`block truncate text-xs font-medium ${
+                    active ? "text-[#c2410c]" : "text-[#27272a]"
                   }`}
                 >
                   {item.buildingClassName}
                 </span>
                 {count !== undefined ? (
-                  <span className="mt-1 block text-[11px] text-[#A8A29E]">
+                  <span className="block text-[11px] tabular-nums text-[#71717a]">
                     {count} recipe{count === 1 ? "" : "s"}
                   </span>
                 ) : null}
               </span>
               {active ? (
-                <MdCheck size={16} className="ml-auto shrink-0 text-[#FF6B4A]" />
+                <MdCheck size={14} className="shrink-0 text-[#c2410c]" />
               ) : null}
             </button>
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

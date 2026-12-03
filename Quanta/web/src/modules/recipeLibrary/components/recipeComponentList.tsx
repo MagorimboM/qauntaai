@@ -31,19 +31,19 @@ export function RecipeComponentList({
   onRemove: (section: ComponentSection, itemId: string) => void;
 }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-[#A8A29E]">
+        <span className="text-[11px] font-medium text-[#52525b]">
           In this recipe
         </span>
-        <span className="text-xs text-[#78716C]">
+        <span className="text-[11px] text-[#71717a]">
           Quantity per 1 {recipeUnit || "unit"}
         </span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-[#EFECE6] bg-white">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-[#d4d4d8] bg-white">
         {rows.length === 0 ? (
-          <p className="flex h-full items-center justify-center p-4 text-center text-sm text-[#78716C]">
+          <p className="flex h-full min-h-24 items-center justify-center p-4 text-center text-xs text-[#71717a]">
             Nothing added yet. Search above and press Add.
           </p>
         ) : (
@@ -52,15 +52,18 @@ export function RecipeComponentList({
             if (sectionRows.length === 0) return null;
             return (
               <div key={section}>
-                <div className="px-3 pb-0.5 pt-3 text-[11px] font-semibold uppercase tracking-wide text-[#FF6B4A]">
-                  {SECTION_LABEL[section]}
+                <div className="flex h-[30px] items-center justify-between border-b border-[#e4e4e7] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+                  <span>{SECTION_LABEL[section]}</span>
+                  <span className="font-normal tabular-nums text-[#71717a]">
+                    {sectionRows.length}
+                  </span>
                 </div>
                 {sectionRows.map((row) => (
                   <div
                     key={row.itemId}
-                    className="flex items-center gap-2 px-3 py-1.5"
+                    className="group flex h-9 items-center gap-2 border-b border-[#f0f0f1] px-3 hover:bg-[#fafafa]"
                   >
-                    <span className="flex-1 text-sm text-[#1C1917]">
+                    <span className="min-w-0 flex-1 truncate text-xs text-[#27272a]">
                       {row.name}
                     </span>
                     <input
@@ -72,18 +75,18 @@ export function RecipeComponentList({
                       onChange={(e) =>
                         onQuantityChange(section, row.itemId, e.target.value)
                       }
-                      className="h-7.5 w-19 rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-2 text-right text-sm text-[#1C1917] outline-none transition-colors hover:border-[#FFD1C4] focus:border-[#FF9A81] focus:bg-white focus:ring-[3px] focus:ring-[#FF6B4A]/10"
+                      className="h-7 w-20 rounded-lg border border-[#d4d4d8] bg-white px-2 text-right text-xs tabular-nums text-[#27272a] outline-none focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
                     />
-                    <span className="w-11 text-xs text-[#78716C]">
+                    <span className="w-10 text-[11px] text-[#71717a]">
                       {row.unit}
                     </span>
                     <button
                       type="button"
                       onClick={() => onRemove(section, row.itemId)}
                       aria-label={`Remove ${row.name}`}
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[#A8A29E] transition-colors hover:bg-[#FFF1E7] hover:text-red-600"
+                      className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[#a1a1aa] opacity-0 transition hover:bg-[#fef2f2] hover:text-[#b91c1c] focus-visible:opacity-100 group-hover:opacity-100"
                     >
-                      <MdClose size={14} />
+                      <MdClose size={13} />
                     </button>
                   </div>
                 ))}

@@ -1,4 +1,5 @@
 import { ProjectCard } from "@/modules/projects/components/projectCard";
+import { primaryButton } from "@/modules/projects/components/projects.styles";
 import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
 
 // The projects of the current page, or a message saying why there are none.
@@ -24,30 +25,39 @@ export function ListOfProjects({
   onCreate: () => void;
 }) {
   if (isLoading) {
-    return <p className="py-6 text-sm text-[#78716C]">Loading projects...</p>;
+    return (
+      <div>
+        {Array.from({ length: 5 }).map((_, index) => (
+          <div
+            key={index}
+            className="animate-pulse border-b border-[#f0f0f1] px-3 py-3"
+          >
+            <div className="h-3.5 w-1/3 rounded bg-[#f5f5f6]" />
+            <div className="mt-2 h-3 w-1/5 rounded bg-[#f5f5f6]" />
+            <div className="mt-2.5 h-3 w-1/4 rounded bg-[#f5f5f6]" />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (projects.length === 0) {
     return (
-      <div className="flex min-h-72 w-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[#DDD6CF] bg-white/55 p-10 text-center text-[#1C1917]">
-        <p className="text-sm text-[#78716C]">
+      <div className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-10 text-center">
+        <p className="text-xs text-[#71717a]">
           {searchTerm
             ? `No projects match "${searchTerm}".`
             : "No projects yet."}
         </p>
-        <button
-          type="button"
-          onClick={onCreate}
-          className="cursor-pointer rounded-lg bg-[#FF6B4A] px-4 py-2 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(255,107,74,0.22)] transition-colors hover:bg-[#F25C3C] focus:outline-none focus:ring-[3px] focus:ring-[#FF6B4A]/15"
-        >
-          Create New Project
+        <button type="button" onClick={onCreate} className={primaryButton}>
+          Create new project
         </button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div>
       {projects.map((project) => (
         <ProjectCard
           key={project.id}

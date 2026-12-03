@@ -6,13 +6,13 @@ import {
 export function CreatingWorkspaceModal({ show }: { show: boolean }) {
   return (
     <AlertDialog open={show}>
-      <AlertDialogContent className="flex flex-col items-center gap-4 text-center">
+      <AlertDialogContent className="flex flex-col items-center gap-3 rounded-xl border border-[#e4e4e7] bg-white text-center sm:max-w-xs">
         <div className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-foreground animate-bounce [animation-delay:-0.3s]" />
-          <span className="h-2 w-2 rounded-full bg-foreground animate-bounce [animation-delay:-0.15s]" />
-          <span className="h-2 w-2 rounded-full bg-foreground animate-bounce" />
+          <span className="size-2 animate-bounce rounded-full bg-[#27272a] [animation-delay:-0.3s]" />
+          <span className="size-2 animate-bounce rounded-full bg-[#27272a] [animation-delay:-0.15s]" />
+          <span className="size-2 animate-bounce rounded-full bg-[#27272a]" />
         </div>
-        <p className="text-sm text-muted-foreground">Creating your workspace</p>
+        <p className="text-xs text-[#71717a]">Creating your workspace</p>
       </AlertDialogContent>
     </AlertDialog>
   );

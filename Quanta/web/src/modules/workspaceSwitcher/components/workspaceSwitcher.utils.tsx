@@ -2,10 +2,10 @@
 // generated client-side since the backend doesn't (and shouldn't need to)
 // store presentation data like this.
 
-// Small dots, so the colours are soft and few: orange first, then neutrals
-// and two muted accents.
+// Small dots, so the colours are soft and few: the accent first, then neutrals
+// and two muted tones.
 const PALETTE = [
-  '#FF6B35', '#A8A29E', '#5B8A72', '#78716C', '#E0A458', '#8B9DB0',
+  '#c2410c', '#a1a1aa', '#5B8A72', '#71717a', '#E0A458', '#8B9DB0',
 ];
 
 export function getInitials(name: string): string {
@@ -40,8 +40,9 @@ export function formatDueDate(iso: string): { label: string; urgency: DueUrgency
   };
 }
 
+// Late is red, due within a week is the accent, anything later is plain
 export const urgencyTextClass: Record<DueUrgency, string> = {
-  overdue: 'text-[#E85A26] font-medium',
-  soon: 'text-[#57534E] font-medium',
-  normal: 'text-[#78716C]',
+  overdue: 'text-[#b91c1c] font-medium',
+  soon: 'text-[#c2410c] font-medium',
+  normal: 'text-[#71717a]',
 };

@@ -1,6 +1,10 @@
 import { useNavigate } from "react-router";
-import { formatDueDate, urgencyTextClass, getColorForName } from "@/modules/workspaceSwitcher/components/workspaceSwitcher.utils";
-import type { ProjectSummary } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.types"
+import {
+  formatDueDate,
+  urgencyTextClass,
+  getColorForName,
+} from "@/modules/workspaceSwitcher/components/workspaceSwitcher.utils";
+import type { ProjectSummary } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.types";
 
 export function ProjectRow({ project }: { project: ProjectSummary }) {
   const navigate = useNavigate();
@@ -16,30 +20,30 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
     <button
       onClick={handleClick}
-      className="flex min-h-16 w-full cursor-pointer items-center gap-3 border-b border-[#F0EDE8] px-1 py-3 text-left transition-all duration-150 hover:bg-[#FFF4EE] hover:px-2 focus-visible:bg-[#FFF4EE] focus-visible:outline-none"
+      className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-b border-[#f0f0f1] px-3 py-2 text-left transition-colors hover:bg-[#fafafa] focus-visible:bg-[#fafafa] focus-visible:outline-none"
     >
       <div className="min-w-0 flex-1">
-        <p className="mb-1 truncate text-sm font-medium leading-[18px] text-[#1C1917]">
+        <p className="truncate text-xs font-medium text-[#18181b]">
           {project.name}
         </p>
-        <p className="flex items-center gap-[7px] text-xs leading-4 text-[#78716C]">
+        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#71717a]">
           <span
-            className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+            className="size-1.5 shrink-0 rounded-full"
             style={{ backgroundColor: color }}
           />
           <span className="truncate">{project.companyName}</span>
         </p>
       </div>
 
-      <div className="min-w-16 flex-shrink-0 text-right">
+      <div className="min-w-16 shrink-0 text-right">
         {dateInfo ? (
           <span
-            className={`text-xs tabular-nums ${urgencyTextClass[dateInfo.urgency]}`}
+            className={`text-[11px] tabular-nums ${urgencyTextClass[dateInfo.urgency]}`}
           >
             {dateInfo.label}
           </span>
         ) : (
-          <span className="text-xs tabular-nums text-[#78716C]">
+          <span className="text-[11px] tabular-nums text-[#71717a]">
             {project.updatedAt}
           </span>
         )}

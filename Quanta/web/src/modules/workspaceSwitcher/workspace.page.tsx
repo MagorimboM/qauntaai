@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useUser } from "@clerk/react";
 import { PersonalWorkSpaceCard } from "@/modules/workspaceSwitcher/components/personalCard";
@@ -28,13 +28,39 @@ import {
   getAllProjects,
 } from "@/modules/workspaceSwitcher/api/api";
 
+// One of the three columns: a grey title strip over a white, scrolling body
+function Panel({
+  title,
+  meta,
+  children,
+  footer,
+}: {
+  title: string;
+  meta?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <section className="flex h-full min-h-0 flex-col rounded-xl border border-[#d4d4d8] bg-white">
+      <div className="flex h-8 shrink-0 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+        <h2>{title}</h2>
+        {meta ? <span className="font-normal text-[#71717a]">{meta}</span> : null}
+      </div>
+      {children}
+      {footer ? (
+        <div className="shrink-0 rounded-b-xl border-t border-[#e4e4e7] p-2.5">
+          {footer}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function WorkspaceSwitcherPage() {
   const { user } = useUser();
   const userName = user?.firstName ?? "there";
   const navigate = useNavigate();
-  const workspaceId: any = localStorage.getItem("workspaceId");
-
-  console.log(import.meta.env.VITE_API_URL);
+  const workspaceId = localStorage.getItem("workspaceId");
 
   useEffect(() => {
     if (workspaceId) {
@@ -106,15 +132,19 @@ export function WorkspaceSwitcherPage() {
     setWorkspaces((prev) => [...prev, company]);
   }
 
+  const emptyMessage = "px-3 py-10 text-center text-[11px] text-[#71717a]";
+
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-white text-[#1C1917] antialiased">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b] antialiased">
       <WorkspaceSwitcherSidebar />
 
-      <header className="flex-shrink-0 px-10 pt-10 pb-2">
-        <h1 className="mb-2 text-[28px] font-semibold leading-[1.12] tracking-[-0.035em] text-[#1C1917]">
+      <header className="shrink-0 px-[18px] pt-5 pb-1">
+        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#18181b]">
           Welcome back, {userName}.
         </h1>
-        <p className="text-sm text-[#78716C]">Select a workspace to continue.</p>
+        <p className="mt-1 text-xs text-[#71717a]">
+          Select a workspace to continue.
+        </p>
       </header>
 
       {hasNoWorkspaces ? (
@@ -123,37 +153,48 @@ export function WorkspaceSwitcherPage() {
           onCreateWorkspace={() => setViewCreateCompanyWorkspace(true)}
         />
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-10 px-10 pt-8 pb-10 lg:grid-cols-[5fr_4fr_4fr]">
-          {/* Panel 1 */}
-          <div className="flex h-full min-h-0 flex-col">
-            {/* Fixed: heading + search */}
-            <div className="flex-shrink-0">
-              <h2 className="mb-4 text-xs font-medium text-[#78716C]">
-                Companies
-              </h2>
-
-              <div className="relative mb-4">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-                  <SearchIcon />
-                </span>
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 px-[18px] pt-3.5 pb-[18px] lg:grid-cols-[5fr_4fr_4fr]">
+          {/* Panel 1: Companies */}
+          <Panel
+            title="Companies"
+            meta={
+              <span className="tabular-nums">
+                {isLoading ? "" : activeCompanies.length}
+              </span>
+            }
+            footer={
+              <button
+                onClick={() => setViewCreateCompanyWorkspace(true)}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
+              >
+                <PlusIcon />
+                Create New Workspace
+              </button>
+            }
+          >
+            <div className="shrink-0 border-b border-[#f0f0f1] p-2.5">
+              <label className="flex h-7 items-center gap-[7px] rounded-lg border border-[#d4d4d8] bg-white px-[7px] text-[#a1a1aa] transition focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
+                <SearchIcon />
                 <input
                   type="text"
                   placeholder="Filter companies…"
+                  aria-label="Filter companies"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-transparent bg-[#FAFAF9] pl-9 pr-3 text-sm text-[#1C1917] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[#A8A29E] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
+                  className="min-w-0 flex-1 bg-transparent text-[#18181b] outline-0 placeholder:text-[#a1a1aa]"
                 />
-              </div>
+              </label>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+
+            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
               {isLoading ? (
-                <div className="space-y-2">
+                <div>
                   <SkeletonCompanyCard />
                   <SkeletonCompanyCard />
                   <SkeletonCompanyCard />
                 </div>
               ) : activeCompanies.length > 0 ? (
-                <div className="space-y-2">
+                <div>
                   {activeCompanies.map((w) => (
                     <CompanyWorkSpaceCard
                       key={w.id}
@@ -167,7 +208,7 @@ export function WorkspaceSwitcherPage() {
                   ))}
                 </div>
               ) : (
-                <p className="py-10 text-center text-[13px] text-[#A8A29E]">
+                <p className={emptyMessage}>
                   {search
                     ? `No companies match "${search}"`
                     : "No company workspaces yet"}
@@ -175,14 +216,14 @@ export function WorkspaceSwitcherPage() {
               )}
 
               {archivedCompanies.length > 0 && !isLoading ? (
-                <div className="mt-5">
+                <div className="border-t border-[#f0f0f1] px-3 py-2.5">
                   <ToggleSwitch
                     checked={showArchived}
                     onChange={() => setShowArchived((prev) => !prev)}
                     label={`Show archived (${archivedCompanies.length})`}
                   />
                   {showArchived ? (
-                    <div className="mt-3 space-y-2">
+                    <div className="-mx-3 mt-2.5">
                       {archivedCompanies.map((w) => (
                         <div key={w.id} className="opacity-60">
                           <CompanyWorkSpaceCard
@@ -200,22 +241,10 @@ export function WorkspaceSwitcherPage() {
                 </div>
               ) : null}
             </div>
-            <div className="flex-shrink-0 pt-5">
-              <button
-                onClick={() => setViewCreateCompanyWorkspace(true)}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#FF6B35] bg-[#FF6B35] px-4 text-sm font-medium text-white transition-colors duration-150 hover:border-[#E85A26] hover:bg-[#E85A26] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFF4EE]"
-              >
-                <PlusIcon />
-                Create New Workspace
-              </button>
-            </div>
-          </div>
+          </Panel>
 
           {/* Panel 2: Personal */}
-          <div className="flex h-full min-h-0 flex-col">
-            <h2 className="mb-4 flex-shrink-0 text-xs font-medium text-[#78716C]">
-              Personal
-            </h2>
+          <Panel title="Personal">
             <div className="min-h-0 flex-1 overflow-y-auto">
               {isLoading ? (
                 <SkeletonPersonalCard />
@@ -227,23 +256,14 @@ export function WorkspaceSwitcherPage() {
                   lastActivity={personalWorkspace.lastActivity}
                 />
               ) : (
-                <p className="text-[13px] text-[#A8A29E]">
-                  No personal workspace yet.
-                </p>
+                <p className={emptyMessage}>No personal workspace yet.</p>
               )}
             </div>
-          </div>
+          </Panel>
 
           {/* Panel 3: All projects */}
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="mb-4 flex flex-shrink-0 items-baseline justify-between">
-              <h2 className="text-xs font-medium text-[#78716C]">
-                All Projects
-              </h2>
-              <span className="text-xs text-[#A8A29E]">by due date</span>
-            </div>
-
-            <div className="min-h-0 flex-1 overflow-y-auto border-t border-[#F0EDE8]">
+          <Panel title="All projects" meta="by due date">
+            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
               {isLoading ? (
                 <>
                   <SkeletonProjectRow />
@@ -254,12 +274,10 @@ export function WorkspaceSwitcherPage() {
               ) : allProjects.length > 0 ? (
                 allProjects.map((p) => <ProjectRow key={p.id} project={p} />)
               ) : (
-                <p className="py-10 text-center text-[13px] text-[#A8A29E]">
-                  No active projects.
-                </p>
+                <p className={emptyMessage}>No active projects.</p>
               )}
             </div>
-          </div>
+          </Panel>
         </div>
       )}
 

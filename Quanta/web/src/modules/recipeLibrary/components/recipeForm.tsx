@@ -6,14 +6,18 @@ import type {
   Category,
   Recipe,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
+import {
+  fontClass,
+  iconButton,
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 const ALL_CATEGORIES_ID = "all";
-
-const inputClass =
-  "w-full rounded-lg border border-[#EFECE6] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#FF6B4A] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
-const labelClass = "mb-1 block text-xs font-medium text-[#78716C]";
 
 // An ingredient line being edited. The quantity stays text while the user types
 // and becomes a number on save.
@@ -123,88 +127,99 @@ export function RecipeForm({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/30 p-6 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#EFECE6] bg-white p-6 text-[#1C1917] shadow-[0_25px_70px_rgba(40,29,23,0.25)]">
-        <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
-          <h1 className="text-base font-semibold text-[#1C1917]">
-            Edit Recipe
-          </h1>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-lg p-1 text-[#78716C] transition-colors hover:bg-[#FFF4EE] hover:text-[#1C1917] cursor-pointer"
-          >
-            <MdClose size={18} />
+    <div
+      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm`}
+    >
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
+          <h1 className="text-sm font-semibold text-[#18181b]">Edit recipe</h1>
+          <button onClick={onClose} aria-label="Close" className={iconButton}>
+            <MdClose size={16} />
           </button>
         </div>
 
-        <div className="mt-4 space-y-4">
-          <div>
-            <label className={labelClass}>Recipe Name</label>
-            <input
-              title="recipe-name-input"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-            />
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f5f5f6] p-3.5">
+          <div className="space-y-3 rounded-xl border border-[#d4d4d8] bg-white p-3">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="edit-recipe-name" className={labelClass}>
+                Recipe name
+              </label>
+              <input
+                id="edit-recipe-name"
+                title="recipe-name-input"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="edit-recipe-category" className={labelClass}>
+                Category
+              </label>
+              <select
+                id="edit-recipe-category"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className={inputClass}
+              >
+                {choosableCategories.map((category) => (
+                  <option key={category.categoryId} value={category.categoryId}>
+                    {category.categoryName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="edit-recipe-description" className={labelClass}>
+                Description
+              </label>
+              <input
+                id="edit-recipe-description"
+                title="recipe-description-input"
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className={inputClass}
+              />
+            </div>
           </div>
 
-          <div>
-            <label className={labelClass}>Category</label>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className={inputClass}
-            >
-              {choosableCategories.map((category) => (
-                <option key={category.categoryId} value={category.categoryId}>
-                  {category.categoryName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className={labelClass}>Description</label>
-            <input
-              title="recipe-description-input"
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>
-              Materials (quantity per 1 {recipe.recipeUnit})
-            </label>
-            <ul className="space-y-2">
+          <div className="overflow-hidden rounded-xl border border-[#d4d4d8] bg-white">
+            <div className="flex h-8 items-center justify-between border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+              <span>Materials</span>
+              <span className="font-normal text-[#71717a]">
+                Quantity per 1 {recipe.recipeUnit}
+              </span>
+            </div>
+            <ul>
               {lines.map((line) => (
                 <li
                   key={line.id}
-                  className="flex items-center gap-2 rounded-lg border border-[#EFECE6] p-2"
+                  className="group flex items-center gap-2 border-b border-[#f0f0f1] px-3 py-1.5 last:border-b-0"
                 >
-                  <span className="flex-1 truncate text-sm text-[#1C1917]">
+                  <span className="min-w-0 flex-1 truncate text-xs text-[#27272a]">
                     {line.name}
                   </span>
                   <input
                     title="recipe-material-quantity-input"
+                    aria-label={`Quantity of ${line.name}`}
                     type="number"
                     min="0"
                     step="any"
                     value={line.quantity}
                     onChange={(e) => updateQuantity(line.id, e.target.value)}
-                    className={`${inputClass} w-24 text-right`}
+                    className={`${inputClass} w-24 text-right tabular-nums`}
                   />
-                  <span className="w-10 font-mono text-[10px] text-[#78716C]">
+                  <span className="w-10 text-[11px] text-[#71717a]">
                     {line.unit}
                   </span>
                   <button
                     onClick={() => removeLine(line.id)}
                     aria-label={`Remove ${line.name}`}
-                    className="shrink-0 rounded-lg p-2 text-[#78716C] transition-colors hover:bg-[#FFF4EE] hover:text-red-600 cursor-pointer"
+                    className={`${iconButton} hover:bg-[#fef2f2] hover:text-[#b91c1c]`}
                   >
                     <FiTrash2 size={14} />
                   </button>
@@ -212,26 +227,24 @@ export function RecipeForm({
               ))}
             </ul>
           </div>
-
-          {errorMessage ? (
-            <p className="text-sm text-red-600">{errorMessage}</p>
-          ) : null}
         </div>
 
-        <div className="mt-6 flex justify-end gap-2 border-t border-[#EFECE6] pt-4">
-          <button
-            onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#EFECE6] bg-white px-4 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE] cursor-pointer"
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+          <p
+            className={`min-w-0 truncate text-xs ${
+              errorMessage ? "text-[#b91c1c]" : "text-[#71717a]"
+            }`}
           >
-            Cancel
-          </button>
-          <button
-            onClick={save}
-            disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#FF6B4A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#F25C3C] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-          >
-            Save Changes
-          </button>
+            {errorMessage ?? "Nothing changes until you save."}
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button onClick={onClose} className={secondaryButton}>
+              Cancel
+            </button>
+            <button onClick={save} disabled={isSaving} className={primaryButton}>
+              Save changes
+            </button>
+          </div>
         </div>
       </div>
 

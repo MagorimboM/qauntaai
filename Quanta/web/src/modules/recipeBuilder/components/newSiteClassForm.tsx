@@ -3,13 +3,15 @@ import type { KeyboardEvent } from "react";
 import { createSiteClass } from "@/modules/recipeBuilder/api/api";
 import type { SiteClassOption } from "@/modules/recipeBuilder/contracts/recipeBuilder.response.contracts";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
+import {
+  inputClass,
+  labelClass,
+  primaryButton,
+  secondaryButton,
+} from "@/modules/recipeBuilder/components/recipeBuilder.styles";
 
 // The same limit the backend checks: the name sits on a small chip
 const MAX_NAME_LENGTH = 40;
-
-const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring";
-const labelClass = "mb-1 block text-xs font-medium text-muted-foreground";
 
 /**
  * A small inline form for adding a site class the user doesn't have yet, for
@@ -69,16 +71,17 @@ export function NewSiteClassForm({
     <div
       role="group"
       aria-label="New site class"
-      className="space-y-3 rounded-md border bg-background p-4"
+      className="space-y-3 rounded-lg border border-[#d4d4d8] bg-white p-3"
     >
-      <p className="text-xs font-semibold text-foreground">New site class</p>
+      <p className="text-xs font-semibold text-[#18181b]">New site class</p>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2.5">
         <div>
-          <label className={labelClass}>
-            Name<span className="ml-0.5 text-destructive">*</span>
+          <label htmlFor="site-class-name" className={labelClass}>
+            Name<span className="ml-0.5 text-[#b91c1c]">*</span>
           </label>
           <input
+            id="site-class-name"
             title="site-class-name"
             type="text"
             value={name}
@@ -91,10 +94,11 @@ export function NewSiteClassForm({
           />
         </div>
         <div className="col-span-2">
-          <label className={labelClass}>
-            Short description<span className="ml-0.5 text-destructive">*</span>
+          <label htmlFor="site-class-description" className={labelClass}>
+            Short description<span className="ml-0.5 text-[#b91c1c]">*</span>
           </label>
           <input
+            id="site-class-description"
             title="site-class-description"
             type="text"
             value={description}
@@ -106,24 +110,21 @@ export function NewSiteClassForm({
         </div>
       </div>
 
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-
-      <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted cursor-pointer"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!canSave}
-          className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-        >
-          {isSaving ? "Adding…" : "Add site class"}
-        </button>
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-[11px] text-[#b91c1c]">{error}</p>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={onCancel} className={secondaryButton}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={!canSave}
+            className={primaryButton}
+          >
+            {isSaving ? "Adding…" : "Add site class"}
+          </button>
+        </div>
       </div>
     </div>
   );

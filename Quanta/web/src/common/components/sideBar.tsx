@@ -9,23 +9,26 @@ import {
 
 import { NavLink, useNavigate } from "react-router";
 import { useState } from "react";
-export function SideBarComp() {
+
+// TODO :: [feature] The workspace tile always says "Quanta / Main Workspace".
+// Show the active company's (or "My Workspace") real name and initial once the
+// shell has it.
+export function SideBarComp({}) {
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [dropDownListModal, setDropDownListModal] = useState(false);
 
-
   const sideBarList = [
     {
       name: "Dashboard",
-      icon: <MdOutlineDashboard size={22} />,
+      icon: <MdOutlineDashboard size={18} />,
       url: "/dashboard",
     },
-    { name: "Projects", icon: <MdOutlinePages size={22} />, url: "/projects" },
-    { name: "Recipes", icon: <MdMenuBook size={22} />, url: "/recipes" },
+    { name: "Projects", icon: <MdOutlinePages size={18} />, url: "/projects" },
+    { name: "Recipes", icon: <MdMenuBook size={18} />, url: "/recipes" },
     {
       name: "Settings",
-      icon: <MdOutlineSettings size={22} />,
+      icon: <MdOutlineSettings size={18} />,
       url: "/settings",
     },
   ];
@@ -45,63 +48,71 @@ export function SideBarComp() {
   }
   return (
     <aside
-      className={`
-        h-screen
-        border-r
-        border-[#F0EDE8]
-        bg-white
-        text-[#1C1917]
-        transition-all
-        duration-300
-        ${isCollapsed ? "w-20" : "w-64"}
-      `}
+      className={`flex h-screen shrink-0 flex-col border-r border-[#e4e4e7] bg-white font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b] transition-[width] duration-300 ${
+        isCollapsed ? "w-14" : "w-56"
+      }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#F0EDE8] p-3">
+      <div
+        className={`flex h-12 shrink-0 items-center border-b border-[#e4e4e7] px-2.5 ${
+          isCollapsed ? "justify-center" : "justify-between"
+        }`}
+      >
         {!isCollapsed && (
-          <div className="pl-2 text-lg font-semibold tracking-tight">
-            Quanta
+          <div className="flex items-center gap-2 pl-1.5">
+            <span className="size-[18px] rounded-[5px] bg-[#27272a]" />
+            <span className="text-sm font-semibold tracking-[-0.01em]">
+              Quanta
+            </span>
           </div>
         )}
 
         <button
           onClick={() => toggleSidebar()}
-          className="rounded-lg p-2 text-[#A8A29E] transition-colors hover:bg-[#FFF4EE] hover:text-[#FF6B35] cursor-pointer"
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
         >
           {isCollapsed ? (
-            <MdOutlineChevronRight size={20} />
+            <MdOutlineChevronRight size={18} />
           ) : (
-            <MdOutlineChevronLeft size={20} />
+            <MdOutlineChevronLeft size={18} />
           )}
         </button>
       </div>
 
       {/* Workspace Selector */}
-      <div className="relative p-2">
+      <div className="relative border-b border-[#f0f0f1] p-2">
         <button
           onClick={() => toggleDropdown()}
-          className="flex w-full items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[#FFF4EE] cursor-pointer"
+          aria-label="Switch workspace"
+          title="Switch workspace"
+          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f4f4f5] ${
+            isCollapsed ? "justify-center" : ""
+          }`}
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF6B35] font-semibold text-white">
+          <div className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#27272a] text-xs font-semibold text-white">
             Q
           </div>
 
           {!isCollapsed && (
-            <div className="text-left">
-              <div className="text-sm font-medium text-[#1C1917]">Quanta</div>
-              <div className="text-xs text-[#78716C]">
+            <div className="min-w-0 text-left leading-tight">
+              <div className="truncate text-xs font-medium text-[#18181b]">
+                Quanta
+              </div>
+              <div className="truncate text-[11px] text-[#71717a]">
                 Main Workspace
               </div>
             </div>
           )}
         </button>
         {dropDownListModal && !isCollapsed && (
-          <div className="absolute z-10 mt-2 w-full rounded-xl border border-[#F0EDE8] bg-white p-2 shadow-lg">
+          <div className="absolute inset-x-2 z-10 mt-1.5 rounded-xl border border-[#e4e4e7] bg-white p-1 shadow-[0_12px_30px_rgba(24,24,27,0.12)]">
             <button
               onClick={() => {
                 gotToWorkSpaces();
               }}
-              className="w-full rounded-lg p-2 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF4EE] hover:text-[#FF6B35] cursor-pointer"
+              className="flex h-8 w-full cursor-pointer items-center rounded-lg px-2 text-left text-xs font-medium text-[#27272a] transition-colors hover:bg-[#fff7ed] hover:text-[#c2410c]"
             >
               View all workspaces
             </button>
@@ -110,21 +121,21 @@ export function SideBarComp() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex flex-col gap-1 p-2">
+      <nav className="flex flex-col gap-0.5 p-2" aria-label="Main">
         {sideBarList.map((option) => (
           <NavLink
             key={option.url}
             to={option.url}
+            title={isCollapsed ? option.name : undefined}
+            aria-label={option.name}
             className={({ isActive }) =>
-              `
-                flex items-center gap-3 rounded-xl p-3 text-sm font-medium
-                transition-colors
-                ${
-                  isActive
-                    ? "bg-[#FFF4EE] text-[#FF6B35]"
-                    : "text-[#78716C] hover:bg-[#FAFAF9] hover:text-[#1C1917]"
-                }
-              `
+              `flex h-8 items-center gap-2.5 rounded-lg text-xs font-medium transition-colors ${
+                isCollapsed ? "justify-center" : "px-2.5"
+              } ${
+                isActive
+                  ? "bg-[#fff7ed] text-[#c2410c]"
+                  : "text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b]"
+              }`
             }
           >
             {option.icon}
