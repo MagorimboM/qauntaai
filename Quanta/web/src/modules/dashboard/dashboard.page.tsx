@@ -25,6 +25,9 @@ function greeting(): string {
  * TODO :: [backend] a personal dashboard, then drop the message.
  * TODO :: [feature] greet the user by first name (the design says "Alex").
  */
+
+
+
 export function DashBoardPage() {
   const { companyId } = getActiveScope();
 
@@ -44,7 +47,7 @@ export function DashBoardPage() {
 // Split out so the projects hook only runs when there is a company
 function CompanyDashboard({ companyId }: { companyId: string }) {
   const navigate = useNavigate();
-  const { projects, isLoading } = useRecentProjects(companyId);
+  const { projects, isLoading, hasError, retry } = useRecentProjects(companyId);
 
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
@@ -60,7 +63,10 @@ function CompanyDashboard({ companyId }: { companyId: string }) {
         </div>
         <button
           type="button"
-          onClick={() => navigate("/projects")}
+          onClick={() => {
+            navigate("/projects");
+           
+          }}
           className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c2410c] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
         >
           Open Projects
@@ -75,7 +81,12 @@ function CompanyDashboard({ companyId }: { companyId: string }) {
 
         <div className="grid min-h-[320px] flex-1 grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
           <RecentActivity companyId={companyId} />
-          <RecentProjects projects={projects} isLoading={isLoading} />
+          <RecentProjects
+            projects={projects}
+            isLoading={isLoading}
+            hasError={hasError}
+            onRetry={retry}
+          />
         </div>
       </div>
     </div>

@@ -4,7 +4,9 @@ import { Eye, TrashIcon, X } from "lucide-react";
 import { deleteFile } from "@/modules/projects/api/api";
 import type { StoredDocument } from "@/modules/projects/contracts/projects.response.contracts";
 import { iconButton } from "@/modules/projects/components/projects.styles";
-import { DeletingComp } from "@/common/components/delete";
+// Cross-module import for now: move confirmDeletion.tsx to @/common/components
+import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
+import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 /**
  * One document row: its name, an eye to open it in a full-screen viewer, and a
@@ -14,8 +16,6 @@ import { DeletingComp } from "@/common/components/delete";
  * The viewer shows the file as a PDF, so only PDFs display correctly.
  * TODO :: [backend] Deleting needs a project in the URL, so company and
  * personal documents (which have none) can't be addressed properly.
- * TODO :: [design] Deleting happens on click with no "are you sure?". A
- * deleted spec is gone, along with what the assistant knew from it.
  */
 export function ViewFileModalComp({
   file,
@@ -31,26 +31,34 @@ export function ViewFileModalComp({
   onDeleted: (documentId: string) => void;
 }) {
   const [showFile, setShowFile] = useState<boolean>(false);
-  // Set while a delete is in progress; the text shown in the "Deleting" overlay
-  const [deletingMessage, setDeletingMessage] = useState<string | null>(null);
+  // The bin only opens the "are you sure?" dialog; nothing is deleted until
+  // the user confirms it
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
 
   // Files arrive base64-encoded, so the viewer reads them as a data URL
   const pdfSrc = showFile && bytes ? `data:application/pdf;base64,${bytes}` : null;
 
+  // Run by the confirm dialog. Throwing keeps the dialog open and shows the
+  // reason; when it finishes the row is dropped and the dialog closes itself.
   async function deleteThisFile() {
-    setDeletingMessage(`Deleting file: ${file.name}`);
+    let response;
     try {
-      const response = await deleteFile({
+      response = await deleteFile({
         companyId,
         projectId,
         documentId: file.id,
       });
-      if (response.success) onDeleted(file.id);
-    } catch {
-      // apiClient already reports the failure; the row stays in the list
-    } finally {
-      setDeletingMessage(null);
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(error, "Couldn't delete the document. Please try again."),
+      );
     }
+    if (!response.success) {
+      throw new Error(
+        response.message || "Couldn't delete the document. Please try again.",
+      );
+    }
+    onDeleted(file.id);
   }
 
   return (
@@ -107,7 +115,7 @@ export function ViewFileModalComp({
               type="button"
               aria-label={`Delete ${file.name}`}
               className={`${iconButton} size-7 hover:bg-[#fef2f2] hover:text-[#b91c1c]`}
-              onClick={deleteThisFile}
+              onClick={() => setShowDeleteConfirm(true)}
             >
               <TrashIcon size={14} />
             </button>
@@ -115,7 +123,15 @@ export function ViewFileModalComp({
         </div>
       )}
 
-      {deletingMessage ? <DeletingComp message={deletingMessage} /> : null}
+      {showDeleteConfirm ? (
+        <ConfirmDeletionModal
+          header="Delete document"
+          message={`Delete "${file.name}" for good? The AI assistant will also lose what it knew from it. This cannot be undone.`}
+          workingMessage={`Deleting file: ${file.name}`}
+          onConfirm={deleteThisFile}
+          onClose={() => setShowDeleteConfirm(false)}
+        />
+      ) : null}
     </>
   );
 }

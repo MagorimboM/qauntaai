@@ -3,6 +3,7 @@ import { HiOutlineClock } from "react-icons/hi2";
 import { getRecentActivity } from "@/modules/dashboard/api/api";
 import type { RecentActivityResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
 import { DashboardPanel } from "@/modules/dashboard/components/dashboardPanel";
+import { LoadError } from "@/common/components/loadError";
 import { timeAgo } from "@/common/utils/timeAgo";
 
 // TODO :: [backend] Nothing writes to the audit_logs table yet, so this panel
@@ -18,19 +19,34 @@ import { timeAgo } from "@/common/utils/timeAgo";
 // which kind of record, and how long ago. This is the company's audit trail.
 export function RecentActivity({ companyId }: { companyId: string }) {
   const [activity, setActivity] = useState<RecentActivityResponse>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasError, setHasError] = useState<boolean>(false);
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company from landing late
+    let cancelled = false;
+    setActivity([]);
+    setIsLoading(true);
+    setHasError(false);
+
     async function loadActivity() {
       try {
         const response = await getRecentActivity({ companyId });
-        setActivity(response);
+        if (!cancelled) setActivity(response);
       } catch {
-        // apiClient already reports the failure; the list stays empty
+        // apiClient also reports the failure globally
+        if (!cancelled) setHasError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     loadActivity();
-  }, [companyId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, attempt]);
 
   return (
     <DashboardPanel title="Recent activity">
@@ -52,6 +68,20 @@ export function RecentActivity({ companyId }: { companyId: string }) {
             </span>
           </div>
         ))
+      ) : isLoading ? (
+        <div className="space-y-3 px-3 py-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-2.5 w-4/5 animate-pulse rounded bg-[#f0f0f1]"
+            />
+          ))}
+        </div>
+      ) : hasError ? (
+        <LoadError
+          message="Couldn't load recent activity."
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-10 text-center">
           <span className="grid size-8 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#a1a1aa]">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MdOutlineShield, MdOutlineDescription } from "react-icons/md";
 import { getStandardsDocuments } from "@/modules/settings/api/api";
 import type { StandardDocument } from "@/modules/settings/contracts/settings.response.contracts";
+import { LoadError } from "@/common/components/loadError";
 import { SettingsPanel } from "@/modules/settings/components/settingsPanel";
 
 // TODO :: [feature] Nothing in the app uploads company-level documents yet (the
@@ -21,20 +22,33 @@ export function CompanyStandardsComplianceDocs({
 }) {
   const [documents, setDocuments] = useState<StandardDocument[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasError, setHasError] = useState<boolean>(false);
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company from landing late
+    let cancelled = false;
+    setDocuments([]);
+    setIsLoading(true);
+    setHasError(false);
+
     async function loadDocuments() {
       try {
-        setDocuments(await getStandardsDocuments({ companyId }));
+        const result = await getStandardsDocuments({ companyId });
+        if (!cancelled) setDocuments(result);
       } catch {
-        // apiClient already reports the failure; the list stays empty
+        // apiClient also reports the failure globally
+        if (!cancelled) setHasError(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     loadDocuments();
-  }, [companyId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, attempt]);
 
   return (
     <SettingsPanel
@@ -46,6 +60,11 @@ export function CompanyStandardsComplianceDocs({
         <p className="px-3.5 py-6 text-[11px] text-[#71717a]">
           Loading documents…
         </p>
+      ) : hasError ? (
+        <LoadError
+          message="Couldn't load the documents."
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       ) : documents.length > 0 ? (
         <ul className="flex flex-col">
           {documents.map((document) => (

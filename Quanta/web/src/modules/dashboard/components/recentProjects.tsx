@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { ProjectCard } from "@/modules/dashboard/components/projectCard";
 import { DashboardPanel } from "@/modules/dashboard/components/dashboardPanel";
+import { LoadError } from "@/common/components/loadError";
 import { getRecentProjects } from "@/modules/dashboard/api/api";
 import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
 
@@ -14,32 +15,58 @@ import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashb
 export function useRecentProjects(companyId: string) {
   const [projects, setProjects] = useState<RecentProjectsResponse>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // true when the request FAILED, so the panel doesn't claim "No projects yet"
+  const [hasError, setHasError] = useState<boolean>(false);
+  // bumped by `retry` to run the effect again
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company (or a previous
+    // attempt) from landing after the user has moved on
+    let cancelled = false;
+
+    // A different company starts from a clean slate
+    setProjects([]);
+    setIsLoading(true);
+    setHasError(false);
+
     async function loadRecentProjects() {
-      setIsLoading(true);
       try {
-        setProjects(await getRecentProjects({ companyId }));
+        const response = await getRecentProjects({ companyId });
+        if (!cancelled) setProjects(response);
       } catch {
-        // apiClient already reports the failure; the list stays empty
+        // apiClient also reports the failure globally
+        if (!cancelled) setHasError(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     loadRecentProjects();
-  }, [companyId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, attempt]);
 
-  return { projects, isLoading };
+  return {
+    projects,
+    isLoading,
+    hasError,
+    retry: () => setAttempt((count) => count + 1),
+  };
 }
 
 // "Recently touched": the projects to jump straight back into
 export function RecentProjects({
   projects,
   isLoading,
+  hasError = false,
+  onRetry,
 }: {
   projects: RecentProjectsResponse;
   isLoading: boolean;
+  hasError?: boolean;
+  onRetry?: () => void;
 }) {
   return (
     <DashboardPanel
@@ -62,6 +89,8 @@ export function RecentProjects({
             </div>
           </div>
         ))
+      ) : hasError ? (
+        <LoadError message="Couldn't load your projects." onRetry={onRetry} />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-10 text-center">
           <span className="grid size-8 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#a1a1aa]">

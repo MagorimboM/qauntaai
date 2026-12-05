@@ -1,5 +1,6 @@
 import { MdOutlineLayers, MdOutlineSearch } from "react-icons/md";
 import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
+import { LoadError } from "@/common/components/loadError";
 import { badgeClass } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 
 // The recipes of the current page as selectable rows, a placeholder while they
@@ -9,12 +10,17 @@ import { badgeClass } from "@/modules/recipeLibrary/components/recipeLibrary.sty
 export function RecipeList({
   recipeList,
   isLoading,
+  hasError = false,
+  onRetry,
   isArchivedView,
   selectedRecipeId,
   onSelectRecipe,
 }: {
   recipeList: Recipe[];
   isLoading: boolean;
+  // the request FAILED: say so (with a retry) instead of "No matching recipes"
+  hasError?: boolean;
+  onRetry?: () => void;
   isArchivedView: boolean;
   selectedRecipeId: string | null;
   onSelectRecipe: (recipeId: string) => void;
@@ -34,6 +40,10 @@ export function RecipeList({
         ))}
       </div>
     );
+  }
+
+  if (hasError) {
+    return <LoadError message="Couldn't load recipes." onRetry={onRetry} />;
   }
 
   if (recipeList.length === 0) {

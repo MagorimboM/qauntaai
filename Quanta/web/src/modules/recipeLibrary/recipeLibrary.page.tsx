@@ -97,10 +97,16 @@ export function RecipeLibraryPage() {
   // How many archived recipes the current filters would find
   const [archivedCount, setArchivedCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // true when the last recipe request FAILED, so the list doesn't say "No matching recipes"
+  const [loadError, setLoadError] = useState<boolean>(false);
 
   // Numbers each recipe request so a slow, older answer can't overwrite a newer
   // one (typing a search and clicking a category in quick succession)
   const latestRequest = useRef<number>(0);
+  // Same idea for the category counts and the class lists, which also change
+  // quickly (clicking through building classes, switching company)
+  const latestCategories = useRef<number>(0);
+  const latestClassifications = useRef<number>(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
@@ -197,8 +203,11 @@ export function RecipeLibraryPage() {
   // The selectors' options. Returns the building class to open on.
   async function loadClassifications(): Promise<string> {
     if (!companyId) return ALL_CLASSES_ID;
+    const requestId = ++latestClassifications.current;
     try {
       const response = await getRecipeClassifications({ companyId });
+      // a newer request (or another company) has taken over: drop this answer
+      if (requestId !== latestClassifications.current) return ALL_CLASSES_ID;
       setBuildingClassList(response.buildingClass);
       setSiteClassList(response.siteClass);
 
@@ -219,12 +228,14 @@ export function RecipeLibraryPage() {
     classes: Pick<RecipeQuery, "buildingClassId" | "siteClassId"> = currentQuery,
   ) {
     if (!companyId) return;
+    const requestId = ++latestCategories.current;
     try {
       const response = await getUserRecipeCategories({
         companyId,
         buildingClassId: classes.buildingClassId,
         siteClassId: classes.siteClassId,
       });
+      if (requestId !== latestCategories.current) return;
       setCategoryList(response.categories);
     } catch {
       // apiClient already reports the failure; the category list keeps what it had
@@ -236,6 +247,7 @@ export function RecipeLibraryPage() {
     const query = { ...currentQuery, ...changes };
     const requestId = ++latestRequest.current;
     setIsLoading(true);
+    setLoadError(false);
 
     try {
       const response = await getRecipes({
@@ -253,7 +265,8 @@ export function RecipeLibraryPage() {
       setTotalCount(response.totalCount);
       setArchivedCount(response.archivedCount);
     } catch {
-      // apiClient already reports the failure; the list keeps what it had
+      // apiClient also reports the failure globally
+      if (requestId === latestRequest.current) setLoadError(true);
     } finally {
       if (requestId === latestRequest.current) setIsLoading(false);
     }
@@ -262,6 +275,18 @@ export function RecipeLibraryPage() {
   // Opens on the default building class, all sites, all categories
   useEffect(() => {
     let cancelled = false;
+
+    // A different company starts from a clean slate: nothing of the previous
+    // company's recipes, categories, classes or selection is kept
+    setRecipeList([]);
+    setCategoryList([]);
+    setBuildingClassList([]);
+    setSiteClassList([]);
+    setSelectedRecipeId(null);
+    setTotalCount(0);
+    setArchivedCount(0);
+    setIsLoading(true);
+    setLoadError(false);
 
     async function openLibrary() {
       const openingClassId = await loadClassifications();
@@ -290,6 +315,9 @@ export function RecipeLibraryPage() {
     return () => {
       cancelled = true;
     };
+    // Runs only when the company changes. The loaders are fresh closures on
+    // that render and the request counters above drop any stale answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
 
   function handleSelectBuildingClass(id: string) {
@@ -456,6 +484,8 @@ export function RecipeLibraryPage() {
               <RecipeList
                 recipeList={recipeList}
                 isLoading={isLoading}
+                hasError={loadError}
+                onRetry={() => loadRecipes()}
                 isArchivedView={showArchived}
                 selectedRecipeId={selectedRecipe?.recipeId ?? null}
                 onSelectRecipe={setSelectedRecipeId}

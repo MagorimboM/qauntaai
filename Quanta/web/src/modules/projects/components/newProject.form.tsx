@@ -10,6 +10,7 @@ import {
   validateNewProject,
   type NewProjectField,
 } from "@/modules/projects/contracts/newProjectForm.schema";
+import { getActiveScope } from "@/common/storage/activeScope";
 import {
   fontClass,
   iconButton,
@@ -89,7 +90,8 @@ export function NewProjectForm({
   onClose: () => void;
   addToProjectList: (project: ProjectSummary) => void;
 }) {
-  const companyId = localStorage.getItem("companyId");
+  // The same source as every other screen (it used to read localStorage directly)
+  const { companyId } = getActiveScope();
   const [newProjectForm, setProjectForm] = useState<CreateNewProjectRequest>({
     projectState: "",
     projectCountry: "",

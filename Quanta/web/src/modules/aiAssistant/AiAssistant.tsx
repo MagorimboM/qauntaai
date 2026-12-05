@@ -13,11 +13,9 @@ const fontClass =
 /**
  * Floating chat assistant.
  *
- * WHAT IT KNOWS: the documents the user has uploaded (project specs and
- * drawings, company policies, personal references) plus the conversation so
- * far. It does not see quantities or recipes, so it answers questions like
+ * WHAT IT KNOWS: the documents the user has uploaded (project specs ONLY) plus the conversation so far. 
+ * It does not see quantities or recipes, so it answers questions like
  * "what concrete strength does the spec call for?", not "how many bricks do I need?".
- *
  * SCOPE: one conversation per company, and one per project when the user is
  * inside a project. Inside a project it also reads that project's documents.
  *
@@ -35,24 +33,16 @@ export function AiAssistant() {
 
   // Load the saved conversation for the company/project the user is in
   useEffect(() => {
-    // FIXED :: these used to `throw new Error("no projectId")` inside async
-    // code. That is an unhandled promise rejection here, and in submitMessage
-    // it left the typing indicator on forever. Outside a project there is
-    // simply no conversation to load or send to.
     if (!companyId || projectId == null) return;
     const activeCompanyId = companyId;
     const activeProjectId = projectId;
 
     async function fetchChatHistory() {
-      try {
-        const chatHistory = await getChatHistory({
-          companyId: activeCompanyId,
-          projectId: activeProjectId,
-        });
-        setChatMessages(chatHistory);
-      } catch {
-        // apiClient already reports the failure through the global error state
-      }
+      const chatHistory = await getChatHistory({
+        companyId: activeCompanyId,
+        projectId: activeProjectId,
+      });
+      setChatMessages(chatHistory);
     }
 
     fetchChatHistory();

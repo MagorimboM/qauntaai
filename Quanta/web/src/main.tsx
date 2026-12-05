@@ -1,9 +1,11 @@
 import { StrictMode } from "react";
+import './core/monitoring/instrument.ts'; 
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { BrowserRouter } from "react-router";
 import "@/index.css";
 import { ClerkProvider } from "@clerk/react";
+import * as Sentry from "@sentry/react"
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -15,10 +17,12 @@ if (!clerkPublishableKey) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ClerkProvider publishableKey={clerkPublishableKey}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ClerkProvider>
+    <Sentry.ErrorBoundary fallback={<p>An error has occurred</p>}>
+      <ClerkProvider publishableKey={clerkPublishableKey}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ClerkProvider>
+    </Sentry.ErrorBoundary>
   </StrictMode>,
 );

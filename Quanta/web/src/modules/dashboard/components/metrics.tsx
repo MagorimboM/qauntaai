@@ -5,8 +5,7 @@ import { GrProjects } from "react-icons/gr";
 import { MdMenuBook, MdOutlineTrendingUp } from "react-icons/md";
 import { HiOutlineDocumentText } from "react-icons/hi";
 
-// One headline number: label and a small icon on top, the figure, then a note
-// underneath. The cards sit edge to edge in one panel.
+// Metrics Card: Show the metrics of any company (number of projects, completed projects, completion rate etc etc)
 function MetricCard({
   icon,
   value,
@@ -61,16 +60,24 @@ export function Metrics({ companyId }: { companyId: string }) {
     useState<KPIInformationResponse>();
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company from landing late
+    let cancelled = false;
+    setDashboardMetrics(undefined);
+
     async function loadKPI() {
       try {
         const kpi = await getKPIInformation({ companyId });
-        setDashboardMetrics(kpi);
+        if (!cancelled) setDashboardMetrics(kpi);
       } catch {
         // apiClient already reports the failure; the cards keep showing "—"
+        // (a dash is honest here: it never claims the number is zero)
       }
     }
 
     loadKPI();
+    return () => {
+      cancelled = true;
+    };
   }, [companyId]);
 
   return (

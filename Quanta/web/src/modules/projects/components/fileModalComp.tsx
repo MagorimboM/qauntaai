@@ -45,15 +45,23 @@ export function FileModalComp({
   useEffect(() => {
     if (!open) return;
 
+    // `cancelled` stops a slow answer from landing after the modal was closed
+    // or the project changed
+    let cancelled = false;
+
     async function fetchDocuments() {
       try {
-        setFiles(await getFiles({ companyId, projectId }));
+        const result = await getFiles({ companyId, projectId });
+        if (!cancelled) setFiles(result);
       } catch {
         // apiClient already reports the failure; the list keeps what it had
       }
     }
 
     fetchDocuments();
+    return () => {
+      cancelled = true;
+    };
   }, [open, companyId, projectId]);
 
   // Stop the page behind from scrolling while the modal is open
@@ -75,7 +83,7 @@ export function FileModalComp({
 
   return (
     <div
-      className={`${fontClass} fixed inset-0 z-999 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
+      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
     >
       <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">

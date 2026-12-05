@@ -8,6 +8,7 @@ import {
 } from "@/modules/settings/api/api";
 import type { TeamMember } from "@/modules/settings/contracts/settings.response.contracts";
 import { ConfirmDeletionModal } from "@/modules/settings/components/confirmDeletion";
+import { LoadError } from "@/common/components/loadError";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 import {
   SettingsPanel,
@@ -37,6 +38,8 @@ type NewMember = typeof EMPTY_MEMBER;
 export function CompanyTeamMembers({ companyId }: { companyId: string }) {
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasLoadError, setHasLoadError] = useState<boolean>(false);
+  const [attempt, setAttempt] = useState<number>(0);
   const [showForm, setShowForm] = useState<boolean>(false);
   const [newMember, setNewMember] = useState<NewMember>(EMPTY_MEMBER);
   const [isAdding, setIsAdding] = useState<boolean>(false);
@@ -45,18 +48,29 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
   const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company from landing late
+    let cancelled = false;
+    setMembers([]);
+    setIsLoading(true);
+    setHasLoadError(false);
+
     async function loadMembers() {
       try {
-        setMembers(await getCompanyTeamMembers({ companyId }));
+        const result = await getCompanyTeamMembers({ companyId });
+        if (!cancelled) setMembers(result);
       } catch {
-        // apiClient already reports the failure; the list stays empty
+        // apiClient also reports the failure globally
+        if (!cancelled) setHasLoadError(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     loadMembers();
-  }, [companyId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, attempt]);
 
   function updateField(field: keyof NewMember, value: string) {
     setNewMember((prev) => ({ ...prev, [field]: value }));
@@ -122,6 +136,11 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
     >
       {isLoading ? (
         <p className={emptyText}>Loading team…</p>
+      ) : hasLoadError ? (
+        <LoadError
+          message="Couldn't load the team members."
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       ) : members.length > 0 ? (
         <ul className="flex flex-col">
           {members.map((member) => (

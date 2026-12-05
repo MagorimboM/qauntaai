@@ -58,9 +58,15 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company from landing late
+    let cancelled = false;
+    setSaved(null);
+    setForm(null);
+
     async function loadProfile() {
       try {
         const fields = toFields(await getCompanyProfile({ companyId }));
+        if (cancelled) return;
         setSaved(fields);
         setForm(fields);
       } catch {
@@ -69,6 +75,9 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
     }
 
     loadProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [companyId]);
 
   const hasChanges =

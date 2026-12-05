@@ -1,7 +1,13 @@
+import '@/core/monitoring/monitoring.ts';
+
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import * as express from 'express';
 import { AppModule } from './app.module';
+import { NestExpressApplication } from '@nestjs/platform-express';
+
+
+//TODO :: PLACE THE ALLOWED ORIGINS IN THE ENV FILE OR SET IT UP IN THE SERVER
 
 const ALLOWED_ORIGINS = [
   'https://qauntaai.au',
@@ -20,17 +26,28 @@ const ALLOWED_HEADERS = [
   'x-clerk-auth-status',
   'x-clerk-auth-reason',
   'x-clerk-clerk-db-jwt',
+  'sentry-trace',
+  'baggage',
 ];
 
-const ALLOWED_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+const ALLOWED_METHODS = [
+  'GET',
+  'HEAD',
+  'POST',
+  'PUT',
+  'PATCH',
+  'DELETE',
+  'OPTIONS',
+];
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.setGlobalPrefix('api');
 
   // Clerk Webhook: Raw body parser must be mounted before global middleware/body parsers
   app.use('/api/auth/webhook', express.raw({ type: 'application/json' }));
+  app.set('trust proxy', 1);
 
   // Native NestJS CORS (Handles origin verification and preflight OPTIONS cleanly)
   app.enableCors({

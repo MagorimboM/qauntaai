@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-// The shell for a dashboard section: a white panel with a grey title strip
-// (title on the left, an optional count or note on the right)
+// DashboardShell: Show company information and or meta data
 export function DashboardPanel({
   title,
   meta,

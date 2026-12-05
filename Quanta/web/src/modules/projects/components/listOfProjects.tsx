@@ -1,4 +1,5 @@
 import { ProjectCard } from "@/modules/projects/components/projectCard";
+import { LoadError } from "@/common/components/loadError";
 import { primaryButton } from "@/modules/projects/components/projects.styles";
 import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
 
@@ -12,6 +13,8 @@ import type { ProjectSummary } from "@/modules/projects/contracts/projects.respo
 export function ListOfProjects({
   projects,
   isLoading,
+  hasError = false,
+  onRetry,
   searchTerm,
   selectedId,
   onSelect,
@@ -19,6 +22,9 @@ export function ListOfProjects({
 }: {
   projects: ProjectSummary[];
   isLoading: boolean;
+  // the request FAILED: say so (with a retry) instead of "No projects yet"
+  hasError?: boolean;
+  onRetry?: () => void;
   searchTerm: string;
   selectedId: string | null;
   onSelect: (projectId: string) => void;
@@ -39,6 +45,10 @@ export function ListOfProjects({
         ))}
       </div>
     );
+  }
+
+  if (hasError) {
+    return <LoadError message="Couldn't load your projects." onRetry={onRetry} />;
   }
 
   if (projects.length === 0) {

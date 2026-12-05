@@ -1,55 +1,104 @@
 import { useEffect, useState } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
-import { ProjectCard } from "@/modules/projects/components/projectCard";
+import { ProjectCard } from "@/modules/dashboard/components/projectCard";
+import { DashboardPanel } from "@/modules/dashboard/components/dashboardPanel";
+import { LoadError } from "@/common/components/loadError";
 import { getRecentProjects } from "@/modules/dashboard/api/api";
 import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
 
-// TODO :: [feature] "+ New Project" button: needs a create-project form and a
-// create-project endpoint.
+// TODO :: [feature] "+ New Project" button. There is no create-project flow on
+// the dashboard yet, so the button isn't shown.
 
-// The company's ten most recently updated projects that are not yet complete,
-// so the user can jump straight back into what they were working on.
-export function RecentProjects({ companyId }: { companyId: string }) {
-  const [recentProjects, setRecentProjects] = useState<RecentProjectsResponse>(
-    [],
-  );
+// Loads the company's ten most recently updated projects that are not yet
+// complete. The dashboard page calls this once and shares the result with the
+// "continue taking off" banner and the list, so the projects load only once.
+export function useRecentProjects(companyId: string) {
+  const [projects, setProjects] = useState<RecentProjectsResponse>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  // true when the request FAILED, so the panel doesn't claim "No projects yet"
+  const [hasError, setHasError] = useState<boolean>(false);
+  // bumped by `retry` to run the effect again
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    // `cancelled` stops a slow answer for the previous company (or a previous
+    // attempt) from landing after the user has moved on
+    let cancelled = false;
+
+    // A different company starts from a clean slate
+    setProjects([]);
+    setIsLoading(true);
+    setHasError(false);
+
     async function loadRecentProjects() {
       try {
-        const projects = await getRecentProjects({ companyId });
-        setRecentProjects(projects);
+        const response = await getRecentProjects({ companyId });
+        if (!cancelled) setProjects(response);
       } catch {
-        // apiClient already reports the failure; the list stays empty
+        // apiClient also reports the failure globally
+        if (!cancelled) setHasError(true);
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     loadRecentProjects();
-  }, [companyId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, attempt]);
 
+  return {
+    projects,
+    isLoading,
+    hasError,
+    retry: () => setAttempt((count) => count + 1),
+  };
+}
+
+// "Recently touched": the projects to jump straight back into
+export function RecentProjects({
+  projects,
+  isLoading,
+  hasError = false,
+  onRetry,
+}: {
+  projects: RecentProjectsResponse;
+  isLoading: boolean;
+  hasError?: boolean;
+  onRetry?: () => void;
+}) {
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 rounded-2xl border border-[#F0EDE8] bg-white p-5 text-[#1C1917]">
-      <div className="flex flex-row items-center gap-3 shrink-0">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-[#FFF4EE] text-[#FF6B35]">
-          <HiOutlineDocumentText size={18} />
-        </span>
-        <h1 className="text-lg font-semibold tracking-tight text-[#1C1917]">
-          Recent Projects
-        </h1>
-      </div>
-
-      <div className="flex flex-1 min-h-0 flex-col gap-2 overflow-y-auto">
-        {recentProjects.length > 0 ? (
-          recentProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#A8A29E]">
-            <HiOutlineDocumentText size={32} />
-            <p className="text-sm text-[#78716C]">No projects yet</p>
+    <DashboardPanel
+      title="Recently touched"
+      meta={isLoading ? "" : projects.length}
+    >
+      {projects.length > 0 ? (
+        projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))
+      ) : isLoading ? (
+        Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="flex min-h-12 items-center gap-3 border-b border-[#f0f0f1] px-3 py-2"
+          >
+            <div className="flex-1 space-y-2">
+              <div className="h-2.5 w-3/5 animate-pulse rounded bg-[#f0f0f1]" />
+              <div className="h-2 w-2/5 animate-pulse rounded bg-[#f0f0f1]" />
+            </div>
           </div>
-        )}
-      </div>
-    </div>
+        ))
+      ) : hasError ? (
+        <LoadError message="Couldn't load your projects." onRetry={onRetry} />
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-10 text-center">
+          <span className="grid size-8 place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[#a1a1aa]">
+            <HiOutlineDocumentText size={16} />
+          </span>
+          <p className="text-[11px] text-[#71717a]">No projects yet</p>
+        </div>
+      )}
+    </DashboardPanel>
   );
 }

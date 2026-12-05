@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { SearchBarComp } from "@/modules/projects/components/searchBarComp";
 import { ListOfProjects } from "@/modules/projects/components/listOfProjects";
@@ -39,6 +39,14 @@ export function ProjectsPage() {
   const [totalCount, setTotalCount] = useState<number>(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showNewProjectForm, setShowNewProjectForm] = useState<boolean>(false);
+  // true when the last request FAILED, so the list doesn't say "No projects yet"
+  const [loadError, setLoadError] = useState<boolean>(false);
+  // Changing this remounts the search box, which is how its text is cleared
+  const [searchKey, setSearchKey] = useState<number>(0);
+
+  // Numbers each request so a slow, older answer can't overwrite a newer one
+  // (typing a search and paging in quick succession)
+  const latestRequest = useRef<number>(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
@@ -51,7 +59,9 @@ export function ProjectsPage() {
 
   async function loadProjects(term: string, page: number) {
     if (!companyId) return;
+    const requestId = ++latestRequest.current;
     setIsLoading(true);
+    setLoadError(false);
     try {
       const response = await getListOfProjects({
         companyId,
@@ -59,17 +69,30 @@ export function ProjectsPage() {
         page,
         limit: PAGE_SIZE,
       });
+      if (requestId !== latestRequest.current) return;
       setProjects(response.projects);
       setTotalCount(response.totalCount);
     } catch {
-      // apiClient already reports the failure; the list keeps what it had
+      // apiClient also reports the failure globally
+      if (requestId === latestRequest.current) setLoadError(true);
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequest.current) setIsLoading(false);
     }
   }
 
+  // A different company starts from a clean slate: nothing of the previous
+  // company's list, selection, search or page is kept
   useEffect(() => {
+    setProjects([]);
+    setSelectedId(null);
+    setSearchTerm("");
+    setCurrentPage(1);
+    setTotalCount(0);
+    setSearchKey((key) => key + 1);
     loadProjects("", 1);
+    // Runs only when the company changes; loadProjects is a fresh closure on
+    // that render, so it already sees the new companyId.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
 
   // A new search always starts from the first page
@@ -85,9 +108,15 @@ export function ProjectsPage() {
     loadProjects(searchTerm, page);
   }
 
-  function editProjectSummary(project: ProjectSummary) {
-    setProjects((prev) => [...prev, project]);
+  // A project was just created. It may belong on any page (or not match the
+  // current search), so go back to the first page of the full list, reload it,
+  // and select the new project.
+  function handleProjectCreated(project: ProjectSummary) {
+    setSearchTerm("");
+    setSearchKey((key) => key + 1);
+    setCurrentPage(1);
     setSelectedId(project.id);
+    loadProjects("", 1);
   }
 
   if (!companyId) {
@@ -113,7 +142,7 @@ export function ProjectsPage() {
         </h1>
 
         <div className="mx-auto w-full max-w-md">
-          <SearchBarComp onSearch={handleSearch} />
+          <SearchBarComp key={searchKey} onSearch={handleSearch} />
         </div>
 
         <button
@@ -139,6 +168,8 @@ export function ProjectsPage() {
             <ListOfProjects
               projects={projects}
               isLoading={isLoading}
+              hasError={loadError}
+              onRetry={() => loadProjects(searchTerm, currentPage)}
               searchTerm={searchTerm}
               selectedId={selectedProject?.id ?? null}
               onSelect={setSelectedId}
@@ -179,7 +210,7 @@ export function ProjectsPage() {
 
       {showNewProjectForm ? (
         <NewProjectForm
-          addToProjectList={editProjectSummary}
+          addToProjectList={handleProjectCreated}
           onClose={() => setShowNewProjectForm(false)}
         />
       ) : null}

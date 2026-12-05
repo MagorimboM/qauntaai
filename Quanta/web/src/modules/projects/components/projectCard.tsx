@@ -11,6 +11,10 @@ export function humanise(value: string): string {
   return value.replace(/_/g, " ");
 }
 
+function testObservability() {
+  throw new Error("clicked me");
+}
+
 // In-progress projects get the orange tint, everything else a quiet grey
 export function statusBadgeClass(status: string): string {
   return status === "in_progress"
@@ -118,6 +122,7 @@ export function ProjectCard({
             onClick={(e) => {
               e.stopPropagation();
               openProjectTakeoff(project.id);
+              testObservability();
             }}
             className={`${secondaryButton} h-7 px-2.5`}
           >
