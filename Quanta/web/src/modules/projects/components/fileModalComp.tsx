@@ -9,22 +9,13 @@ import {
   modalOverlayClass,
   modalPanelClass,
 } from "@/modules/projects/components/projects.styles";
-import type {
-  DocumentType,
-  GetFilesResponse,
-} from "@/modules/projects/contracts/projects.response.contracts";
-
-// The three shelves of documents, in the order they are shown
-const DOCUMENT_GROUPS: { type: DocumentType; title: string }[] = [
-  { type: "companyDocument", title: "Company documents" },
-  { type: "projectDocument", title: "Project documents" },
-  { type: "userDocument", title: "Personal documents" },
-];
+import type { GetFilesResponse } from "@/modules/projects/contracts/projects.response.contracts";
 
 /**
- * Lists every document the user can use for a project, grouped by shelf:
- * company documents, this project's documents, and personal documents. These
- * are the same documents the AI assistant reads. Each can be opened or deleted.
+ * Shows the project's uploaded document (the building spec). A project has one,
+ * so there are no shelves: just the document, which can be opened or deleted.
+ * Company and personal documents still exist and the AI assistant still reads
+ * them, but they are not listed here.
  *
  * TODO :: [backend] The list carries every file's full bytes in one response.
  * It should send a link per document and load the file only when it is opened.
@@ -81,14 +72,19 @@ export function FileModalComp({
     setFiles((prev) => prev.filter((item) => item.document.id !== documentId));
   }
 
+  // Only this project's own document is shown
+  const projectFiles = files.filter(
+    (item) => item.document.documentType === "projectDocument",
+  );
+
   if (!open) return null;
 
   return (
     <div className={`${fontClass} ${modalOverlayClass}`}>
-      <div className={`${modalPanelClass} flex max-h-[80vh] max-w-2xl flex-col`}>
+      <div className={`${modalPanelClass} flex max-h-[80vh] max-w-md flex-col`}>
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
           <h2 className="text-sm font-semibold text-[#f2efe6]">
-            Project documents
+            Project document
           </h2>
           <button
             type="button"
@@ -101,50 +97,26 @@ export function FileModalComp({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto bg-[#151515] p-3.5">
-          {files.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#a8a496]">
+          {projectFiles.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-[#a8a496]">
               <AiOutlineFile size={28} className="text-[#8a8678]" />
-              <p className="text-xs">No documents found</p>
+              <p className="text-xs">No document uploaded yet</p>
+              <p className="text-[11px] text-[#8a8678]">
+                Use Upload document to add the building spec.
+              </p>
             </div>
           ) : (
-            <div title="docs-container" className="flex flex-col gap-3.5">
-              {DOCUMENT_GROUPS.map((group) => {
-                const groupFiles = files.filter(
-                  (item) => item.document.documentType === group.type,
-                );
-
-                return (
-                  <section
-                    key={group.type}
-                    className="border border-[#2a2a2a] bg-[#1f1f1f]"
-                  >
-                    <div className="flex h-8 items-center justify-between border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
-                      <span>{group.title}</span>
-                      <span className="font-normal tabular-nums text-[#8a8678]">
-                        {groupFiles.length}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-1.5 p-2">
-                      {groupFiles.length > 0 ? (
-                        groupFiles.map(({ document: file, bytes }) => (
-                          <ViewFileModalComp
-                            key={file.id}
-                            file={file}
-                            bytes={bytes}
-                            companyId={companyId}
-                            projectId={projectId}
-                            onDeleted={removeFromList}
-                          />
-                        ))
-                      ) : (
-                        <p className="px-1 py-1 text-[11px] text-[#8a8678]">
-                          None
-                        </p>
-                      )}
-                    </div>
-                  </section>
-                );
-              })}
+            <div title="docs-container" className="flex flex-col gap-1.5">
+              {projectFiles.map(({ document: file, bytes }) => (
+                <ViewFileModalComp
+                  key={file.id}
+                  file={file}
+                  bytes={bytes}
+                  companyId={companyId}
+                  projectId={projectId}
+                  onDeleted={removeFromList}
+                />
+              ))}
             </div>
           )}
         </div>
