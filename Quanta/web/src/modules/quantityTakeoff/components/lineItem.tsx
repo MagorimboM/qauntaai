@@ -7,7 +7,6 @@ import {
   formatRate,
 } from "@/modules/quantityTakeoff/components/takeOff.utils";
 import {
-  breakdownRow,
   dataCell,
   editCell,
   gridCellInput,
@@ -64,43 +63,51 @@ function Breakdown({
     },
   ].filter((group) => group.rows.length > 0);
 
-  const muted = "[&>span:not(:first-child)]:text-[#52525b]";
+  // Lines up under the recipe name: the 42px number column plus a little room
+  const line = "flex items-center gap-3 pl-[58px] pr-5";
 
   return (
-    <div className={`${gridCols} border-b border-[#e4e4e7] bg-[#fafafa]`}>
-      <div className="col-start-2 px-2.5 py-[13px] text-[11px] font-medium text-[#71717a]">
-        Recipe breakdown
+    <div className="border-b border-[#2a2a2a] bg-[#1b1b1b]">
+      <div
+        className={`${line} h-8 border-b border-[#2a2a2a] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]`}
+      >
+        <span className="min-w-0 flex-1">Component</span>
+        <span className="w-20">Unit</span>
+        <span className="w-32 text-right">Per 1 {recipe.unit}</span>
+        <span className="w-40 text-right">Total quantity</span>
       </div>
-      <div className="col-[3/7] mt-2 mr-2.5 mb-2.5 rounded-lg border border-[#e4e4e7] bg-white text-[11px] tabular-nums">
-        <div
-          className={`${breakdownRow} rounded-t-lg bg-[#fafafa] font-medium text-[#71717a]`}
-        >
-          <span>Component</span>
-          <span>Per {recipe.unit}</span>
-          <span>Total</span>
-          <span>Unit</span>
-        </div>
-        {groups.map((group) => (
-          <Fragment key={group.label}>
-            <div className="grid min-h-[23px] grid-cols-1 items-center border-b border-[#f0f0f1] bg-[#fafafa] px-2 font-medium">
-              {group.label}
+      {groups.map((group) => (
+        <Fragment key={group.label}>
+          <div
+            className={`${line} h-[30px] border-b border-[#2a2a2a] bg-[#151515] text-xs font-semibold text-[#f4e0ad]`}
+          >
+            {group.label}
+            <span className="font-normal text-[#a8a496]">{group.rows.length}</span>
+          </div>
+          {group.rows.map((row) => (
+            <div
+              key={row.id}
+              className={`${line} h-[38px] border-b border-[#2a2a2a] text-sm tabular-nums transition-colors hover:bg-[#242424]`}
+            >
+              <span className="min-w-0 flex-1 truncate">{row.name}</span>
+              <span className="w-20 text-[#a8a496]">{row.unit}</span>
+              <span className="w-32 text-right text-[#a8a496]">
+                {formatRate(row.quantity)}
+              </span>
+              <span className="w-40 text-right font-semibold">
+                {formatQuantity(
+                  calculateTotal(row.quantity, measurement),
+                  row.unit,
+                )}
+              </span>
             </div>
-            {group.rows.map((row) => (
-              <div key={row.id} className={`${breakdownRow} ${muted}`}>
-                <span className="text-[#27272a]">{row.name}</span>
-                <span>{formatRate(row.quantity)}</span>
-                <span>
-                  {formatQuantity(
-                    calculateTotal(row.quantity, measurement),
-                    row.unit,
-                  )}
-                </span>
-                <span>{row.unit}</span>
-              </div>
-            ))}
-          </Fragment>
-        ))}
-      </div>
+          ))}
+        </Fragment>
+      ))}
+      <p className="pl-[58px] pr-5 py-2.5 text-[13px] text-[#a8a496]">
+        Totals are the amount per 1 {recipe.unit} times the measurement, so they
+        change as you type.
+      </p>
     </div>
   );
 }
@@ -155,15 +162,17 @@ export function LineItem({
   }
 
   const rowTint = isNew
-    ? `transition-colors duration-[3500ms] ${flash ? "bg-[#fff7ed]" : "bg-white"}`
-    : "hover:bg-[#fafafa]";
+    ? `transition-colors duration-[3500ms] ${flash ? "bg-[#2e2a1c]" : "bg-[#1f1f1f]"}`
+    : showComponents
+      ? "bg-[#242424] shadow-[inset_2px_0_0_#f4e0ad]"
+      : "hover:bg-[#242424]";
 
   return (
     <>
       <div
-        className={`group ${gridCols} h-8 border-b border-[#e4e4e7] text-[#27272a] tabular-nums ${rowTint}`}
+        className={`group ${gridCols} h-10 border-b border-[#2a2a2a] text-sm text-[#f2efe6] tabular-nums ${rowTint}`}
       >
-        <div className="flex items-center justify-end border-r border-[#f0f0f1] pr-2.5 text-[#a1a1aa]">
+        <div className="flex items-center justify-end border-r border-[#2a2a2a] pr-2.5 text-[#8a8678]">
           {rowNumber}
         </div>
 
@@ -174,7 +183,7 @@ export function LineItem({
               onClick={() => setShowComponents((prev) => !prev)}
               aria-label="Show or hide components"
               aria-expanded={showComponents}
-              className="mr-1.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-sm text-[#a1a1aa] hover:bg-[#f4f4f5] hover:text-[#27272a]"
+              className="mr-1.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[2px] text-[#8a8678] hover:bg-[#2a2a2a] hover:text-[#f4e0ad]"
             >
               <MdChevronRight
                 size={14}
@@ -201,7 +210,7 @@ export function LineItem({
           />
         </div>
 
-        <div className={`${dataCell} text-[#52525b]`}>{unit}</div>
+        <div className={`${dataCell} text-[#a8a496]`}>{unit}</div>
 
         <div className={editCell}>
           <input
@@ -233,7 +242,7 @@ export function LineItem({
             onClick={() => onDelete(id)}
             aria-label="Delete line item"
             title="Delete line item"
-            className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] opacity-0 transition hover:bg-[#fef2f2] hover:text-[#b91c1c] focus-visible:opacity-100 group-hover:opacity-100"
+            className="grid size-7 cursor-pointer place-items-center rounded-[2px] text-[#a8a496] opacity-0 transition hover:bg-[#ff8a7a1a] hover:text-[#ff8a7a] focus-visible:opacity-100 group-hover:opacity-100"
           >
             <MdDeleteOutline size={16} />
           </button>

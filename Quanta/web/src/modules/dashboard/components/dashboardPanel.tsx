@@ -1,24 +1,43 @@
 import type { ReactNode } from "react";
+import {
+  panelClass,
+  panelHeaderClass,
+  panelTitleClass,
+  scrollClass,
+} from "@/modules/dashboard/components/darkTheme";
 
-// DashboardShell: Show company information and or meta data
+// DashboardPanel: a dark card with a title bar. The body scrolls by default;
+// pass scroll={false} when the panel has fixed parts (a search box, paging)
+// and scrolls only its list itself.
 export function DashboardPanel({
   title,
   meta,
   children,
+  className = "",
+  scroll = true,
+  label,
 }: {
-  title: string;
+  title: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
+  className?: string;
+  scroll?: boolean;
+  label?: string;
 }) {
   return (
-    <section className="flex h-full min-h-0 flex-col rounded-xl border border-[#d4d4d8] bg-white">
-      <div className="flex h-8 shrink-0 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
-        <h2>{title}</h2>
-        {meta ? (
-          <span className="font-normal tabular-nums text-[#71717a]">{meta}</span>
-        ) : null}
+    <section
+      aria-label={label}
+      className={`${panelClass} flex min-h-0 flex-col ${className}`}
+    >
+      <div className={`${panelHeaderClass} shrink-0`}>
+        <h2 className={panelTitleClass}>{title}</h2>
+        {meta ? <div className="shrink-0">{meta}</div> : null}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
+      <div
+        className={`flex min-h-0 flex-1 flex-col ${
+          scroll ? `overflow-y-auto ${scrollClass}` : ""
+        }`}
+      >
         {children}
       </div>
     </section>

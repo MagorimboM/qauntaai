@@ -21,13 +21,13 @@ export function SearchBarComp({
   }
 
   return (
-    <div className="flex h-8 items-center gap-2 rounded-lg border border-[#d4d4d8] bg-white pl-2.5 pr-1 transition-colors focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
-      <MdOutlineSearch size={15} className="shrink-0 text-[#a1a1aa]" />
+    <div className="flex h-9 items-center gap-2 rounded-[2px] border border-[#2e2e2e] bg-[#151515] pl-3 pr-1 transition-colors focus-within:border-[#f4e0ad] focus-within:ring-2 focus-within:ring-[#f4e0ad]/20">
+      <MdOutlineSearch size={16} className="shrink-0 text-[#8a8678]" />
       <input
-        className="min-w-0 flex-1 bg-transparent text-xs text-[#27272a] outline-none placeholder:text-[#a1a1aa]"
+        className="min-w-0 flex-1 bg-transparent text-sm text-[#f2efe6] outline-none placeholder:text-[#8a8678]"
         type="text"
         aria-label="Search projects"
-        placeholder="Search projects by name or description…"
+        placeholder="Search by project or client"
         value={searchTerm}
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={(e) => {
@@ -39,7 +39,7 @@ export function SearchBarComp({
         type="button"
         title="submit-search-term"
         onClick={submitSearch}
-        className="h-6 cursor-pointer rounded-md border border-[#e4e4e7] bg-[#fafafa] px-2 text-[11px] font-medium text-[#52525b] transition-colors hover:bg-[#f4f4f5]"
+        className="h-7 cursor-pointer rounded-[2px] border border-[#2e2e2e] bg-transparent px-2.5 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626]"
       >
         Search
       </button>

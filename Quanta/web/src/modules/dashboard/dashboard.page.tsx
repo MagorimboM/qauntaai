@@ -1,13 +1,14 @@
 import { useNavigate } from "react-router";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
-import { Metrics } from "@/modules/dashboard/components/metrics";
-import { ResumeBanner } from "@/modules/dashboard/components/resumeBanner";
-import {
-  RecentProjects,
-  useRecentProjects,
-} from "@/modules/dashboard/components/recentProjects";
-import { RecentActivity } from "@/modules/dashboard/components/recentActivity";
+import { useRecentProjects } from "@/modules/dashboard/components/useRecentProjects";
+import { ProjectsList } from "@/modules/dashboard/components/projectList";
+import { DeadlinePanels } from "@/modules/dashboard/components/deadlinePanel";
 import { getActiveScope } from "@/common/storage/activeScope";
+import { fontClass } from "@/modules/dashboard/components/darkTheme";
+
+// Same size and look as the primary button in the header of Projects and Recipes
+const primaryButtonLarge =
+  "inline-flex h-10 cursor-pointer items-center gap-2 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none";
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -17,24 +18,29 @@ function greeting(): string {
 }
 
 /**
- * Landing screen of a company workspace: the headline numbers, the project to
- * continue, what changed recently, and the projects the user touched last.
+ * Landing screen of a company workspace, for someone doing takeoffs: on the
+ * left the company's projects (search, paging) and on the right what is overdue
+ * and what is due soon. Every project row opens that project's bill of
+ * quantities.
  *
  * Everything on it is about one company, so a personal workspace (no company)
  * shows a message instead. The page fills whatever space the shell gives it.
  * TODO :: [backend] a personal dashboard, then drop the message.
  * TODO :: [feature] greet the user by first name (the design says "Alex").
+ * TODO :: [backend] the old headline numbers (active projects, recipes,
+ * completion rate, documents) and the recent activity feed are no longer on
+ * this page. metrics.tsx, recentActivity.tsx and resumeBanner.tsx are unused;
+ * keep them for a reports page, or delete them.
  */
-
-
-
 export function DashBoardPage() {
   const { companyId } = getActiveScope();
 
   if (!companyId) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#f5f5f6] p-4">
-        <p className="text-xs text-[#71717a]">
+      <div
+        className={`flex flex-1 items-center justify-center bg-[#151515] p-4 ${fontClass}`}
+      >
+        <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its dashboard.
         </p>
       </div>
@@ -50,38 +56,45 @@ function CompanyDashboard({ companyId }: { companyId: string }) {
   const { projects, isLoading, hasError, retry } = useRecentProjects(companyId);
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
-      <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <h1 className="text-sm font-semibold tracking-[-0.01em]">
-            Dashboard
-          </h1>
-          <span className="h-3 w-px bg-[#e4e4e7]" />
-          <p className="text-[#71717a]">
-            {greeting()}. Let&apos;s build on your progress.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            navigate("/projects");
-           
-          }}
-          className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c2410c] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
-        >
-          Open Projects
-          <MdOutlineArrowRightAlt size={18} />
-        </button>
-      </header>
+    <div
+      className={`flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6] ${fontClass}`}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
+        {/* title and the one primary action, laid out like Projects and Recipes */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em]">
+              Dashboard
+            </h1>
+            <p className="mt-0.5 text-[#a8a496]">
+              {greeting()}. Let&apos;s build on your progress.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              navigate("/projects");
+            }}
+            className={primaryButtonLarge}
+          >
+            Open Projects
+            <MdOutlineArrowRightAlt size={18} />
+          </button>
+        </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[18px] py-3.5 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
-        <Metrics companyId={companyId} />
+        {/* Small screens stack; from lg up the two columns sit side by side and
+            each list scrolls inside its own panel */}
+        <div className="flex min-h-[560px] flex-1 flex-col gap-4 lg:flex-row">
+          <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-[3_1_0]">
+            <ProjectsList
+              projects={projects}
+              isLoading={isLoading}
+              hasError={hasError}
+              onRetry={retry}
+            />
+          </div>
 
-        {projects.length > 0 ? <ResumeBanner project={projects[0]} /> : null}
-
-        <div className="grid min-h-[320px] flex-1 grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
-          <RecentActivity companyId={companyId} />
-          <RecentProjects
+          <DeadlinePanels
             projects={projects}
             isLoading={isLoading}
             hasError={hasError}

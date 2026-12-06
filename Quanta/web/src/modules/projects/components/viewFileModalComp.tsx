@@ -64,11 +64,11 @@ export function ViewFileModalComp({
   return (
     <>
       {showFile ? (
-        <div className="fixed inset-3 z-100 flex flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white font-['Inter',ui-sans-serif,system-ui,sans-serif] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
-          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
+        <div className="fixed inset-3 z-100 flex flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] font-['Inter',ui-sans-serif,system-ui,sans-serif]">
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
             <h1
               title="view-doc-modal-header"
-              className="truncate text-sm font-semibold text-[#18181b]"
+              className="truncate text-sm font-semibold text-[#f2efe6]"
             >
               {file.name}
             </h1>
@@ -82,7 +82,7 @@ export function ViewFileModalComp({
             </button>
           </div>
 
-          <div className="flex-1 overflow-hidden bg-[#f5f5f6]">
+          <div className="flex-1 overflow-hidden bg-[#151515]">
             {pdfSrc ? (
               <iframe
                 src={pdfSrc}
@@ -90,16 +90,16 @@ export function ViewFileModalComp({
                 className="h-full w-full"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-xs text-[#71717a]">
+              <div className="flex h-full items-center justify-center text-xs text-[#a8a496]">
                 This document can't be displayed.
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="flex h-9 items-center justify-between gap-3 rounded-lg border border-[#e4e4e7] bg-white pl-2.5 pr-1 transition-colors hover:bg-[#fafafa]">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-[#27272a]">
-            <AiOutlineFile className="shrink-0 text-[#a1a1aa]" size={14} />
+        <div className="flex h-9 items-center justify-between gap-3 border border-[#2a2a2a] bg-[#1f1f1f] pl-2.5 pr-1 transition-colors hover:bg-[#242424]">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[#f2efe6]">
+            <AiOutlineFile className="shrink-0 text-[#8a8678]" size={14} />
             <span className="truncate">{file.name}</span>
           </div>
           <div className="flex shrink-0 items-center">
@@ -114,7 +114,7 @@ export function ViewFileModalComp({
             <button
               type="button"
               aria-label={`Delete ${file.name}`}
-              className={`${iconButton} size-7 hover:bg-[#fef2f2] hover:text-[#b91c1c]`}
+              className={`${iconButton} size-7 hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]`}
               onClick={() => setShowDeleteConfirm(true)}
             >
               <TrashIcon size={14} />

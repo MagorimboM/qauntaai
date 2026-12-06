@@ -2,6 +2,10 @@ import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { captureError } from "@/common/monitoring/monitoring";
 
+// LoadError lives in its own file now. Re-exported so any existing import of
+// it from this file keeps working.
+export { LoadError } from "@/common/components/loadError";
+
 type Props = {
   children: ReactNode;
   // When this changes (for example the route's pathname) a shown error is
@@ -13,7 +17,7 @@ type State = { error: Error | null };
 
 /**
  * Catches an error thrown while rendering anything below it, so the user sees
- * a message and a way out instead of a blank white screen. It does NOT catch
+ * a message and a way out instead of a blank screen. It does NOT catch
  * errors in event handlers or in async code (try/catch is for those).
  *
  * Use it twice: once around the routed pages (with `resetKey`), once around
@@ -43,18 +47,18 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="flex h-full min-h-64 w-full flex-1 items-center justify-center bg-[#f5f5f6] p-6 font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]"
+        className="flex h-full min-h-64 w-full flex-1 items-center justify-center bg-[#151515] p-6 font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]"
       >
-        <div className="w-full max-w-sm rounded-xl border border-[#d4d4d8] bg-white p-5 text-center">
-          <h1 className="text-sm font-semibold text-[#18181b]">
+        <div className="w-full max-w-sm rounded-[10px] border border-[#2a2a2a] bg-[#1f1f1f] p-5 text-center">
+          <h1 className="text-sm font-semibold text-[#f2efe6]">
             Something went wrong
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#52525b]">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#a8a496]">
             This page hit an unexpected error. Your data is safe. Try again, or
             reload the page.
           </p>
           {import.meta.env.DEV ? (
-            <pre className="mt-3 max-h-32 overflow-auto rounded-lg bg-[#fef2f2] p-2 text-left text-[11px] text-[#b91c1c]">
+            <pre className="mt-3 max-h-32 overflow-auto rounded-lg border border-[#2a2a2a] bg-[#151515] p-2 text-left text-[11px] text-[#ff8a7a]">
               {error.message}
             </pre>
           ) : null}
@@ -62,14 +66,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => this.setState({ error: null })}
-              className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+              className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#2e2e2e] bg-transparent px-3 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30"
             >
               Try again
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412]"
+              className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#f4e0ad] px-3 text-xs font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40"
             >
               Reload page
             </button>
@@ -78,32 +82,4 @@ export class ErrorBoundary extends Component<Props, State> {
       </div>
     );
   }
-}
-
-// Shown in place of a list when its request FAILED, so a failure never looks
-// like "you have nothing yet". Put it at @/common/components/loadError.tsx.
-export function LoadError({
-  message = "Couldn't load this.",
-  onRetry,
-}: {
-  message?: string;
-  onRetry?: () => void;
-}) {
-  return (
-    <div
-      role="alert"
-      className="flex w-full flex-1 flex-col items-center justify-center gap-2.5 px-3 py-10 text-center"
-    >
-      <p className="text-xs text-[#b91c1c]">{message}</p>
-      {onRetry ? (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
-        >
-          Try again
-        </button>
-      ) : null}
-    </div>
-  );
 }

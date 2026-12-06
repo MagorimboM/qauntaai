@@ -2,6 +2,8 @@ import { useState } from "react";
 import { uploadFiles } from "@/modules/projects/api/api";
 import {
   fontClass,
+  modalOverlayClass,
+  modalPanelClass,
   primaryButton,
   secondaryButton,
 } from "@/modules/projects/components/projects.styles";
@@ -62,39 +64,39 @@ export function UploadModalComp({
 
   return (
     <div
-      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
+      className={`${fontClass} ${modalOverlayClass}`}
       // Don't let a stray click close the modal mid-upload
       onClick={isUploading ? undefined : closeModal}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+        className={`${modalPanelClass} max-w-xl`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex h-12 items-center border-b border-[#e4e4e7] px-4">
-          <h2 className="text-sm font-semibold text-[#18181b]">
+        <div className="flex h-12 items-center border-b border-[#2a2a2a] px-4">
+          <h2 className="text-sm font-semibold text-[#f2efe6]">
             Upload project files
           </h2>
         </div>
 
-        <div className="space-y-3 bg-[#f5f5f6] p-3.5">
+        <div className="space-y-3 bg-[#151515] p-3.5">
           <input
             title="project-file-upload"
             type="file"
             multiple
             onChange={handleFileChange}
-            className="w-full rounded-xl border border-dashed border-[#d4d4d8] bg-white p-3 text-xs text-[#52525b] file:mr-3 file:h-7 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#c2410c] file:px-3 file:text-xs file:font-medium file:text-white hover:file:bg-[#9a3412]"
+            className="w-full rounded-[2px] border border-dashed border-[#2e2e2e] bg-[#1f1f1f] p-3 text-xs text-[#a8a496] file:mr-3 file:h-7 file:cursor-pointer file:rounded-[2px] file:border-0 file:bg-[#f4e0ad] file:px-3 file:text-xs file:font-semibold file:text-[#1f1f1f] hover:file:bg-[#fff1cc]"
           />
 
           {files.length > 0 ? (
-            <div className="overflow-hidden rounded-xl border border-[#d4d4d8] bg-white">
-              <div className="flex h-8 items-center border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+            <div className="overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f]">
+              <div className="flex h-8 items-center border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
                 Selected files ({files.length})
               </div>
               <div className="max-h-48 overflow-y-auto">
                 {files.map((file) => (
                   <div
                     key={`${file.name}-${file.size}`}
-                    className="flex h-8 items-center border-b border-[#f0f0f1] px-3 text-xs text-[#27272a] last:border-b-0"
+                    className="flex h-8 items-center border-b border-[#2a2a2a] px-3 text-xs text-[#f2efe6] last:border-b-0"
                   >
                     <span className="truncate">{file.name}</span>
                   </div>
@@ -104,8 +106,8 @@ export function UploadModalComp({
           ) : null}
         </div>
 
-        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
-          <p className="min-w-0 truncate text-xs text-[#b91c1c]">{error}</p>
+        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#2a2a2a] px-4">
+          <p className="min-w-0 truncate text-xs text-[#ff8a7a]">{error}</p>
           <div className="flex shrink-0 gap-2">
             <button
               onClick={closeModal}

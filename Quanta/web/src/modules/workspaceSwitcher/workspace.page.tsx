@@ -7,16 +7,27 @@ import { CreateCompanyWorkspaceForm } from "@/modules/workspaceSwitcher/componen
 import { WorkspaceSwitcherSidebar } from "@/modules/workspaceSwitcher/components/workspaceSwitcherSidebar";
 import { ProjectRow } from "@/modules/workspaceSwitcher/components/projectRow";
 import { ToggleSwitch } from "@/modules/workspaceSwitcher/components/toggleSwitch";
+import { Pagination } from "@/modules/workspaceSwitcher/components/pagination";
 import { WorkspaceEmptyState } from "@/modules/workspaceSwitcher/components/workspaceEmptyState";
 import {
   SkeletonCompanyCard,
-  SkeletonPersonalCard,
   SkeletonProjectRow,
 } from "@/modules/workspaceSwitcher/components/workspaceSwitcherSkeleton";
 import {
   SearchIcon,
   PlusIcon,
 } from "@/modules/workspaceSwitcher/components/workspaceSwitcherIcons";
+import { splitDeadlines } from "@/modules/workspaceSwitcher/components/workspaceSwitcher.utils";
+import {
+  fontClass,
+  panelClass,
+  panelHeaderClass,
+  panelTitleClass,
+  primaryButton,
+  emptyMessage,
+  chipRed,
+  chipGold,
+} from "@/modules/workspaceSwitcher/components/workspaceSwitcher.styles";
 import type {
   CompanyWorkspace,
   PersonalWorkspace,
@@ -28,30 +39,39 @@ import {
   getAllProjects,
 } from "@/modules/workspaceSwitcher/api/api";
 
-// One of the three columns: a grey title strip over a white, scrolling body
+// How many company workspaces show on one page of the list. The list fills the
+// screen and scrolls inside its panel, so this can be generous.
+const PAGE_SIZE = 10;
+
+// TODO :: [backend] a "Continue where you left off" card (the last project the
+// person opened, with its company and time) needs a `lastOpenedProject` per
+// user from the API. Nothing records that today, so the card is left out.
+
+// A panel: a dark card with a title bar. The title bar can carry a count chip
+// or a button on its right.
 function Panel({
   title,
   meta,
   children,
-  footer,
+  label,
+  className = "",
 }: {
-  title: string;
+  title: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
-  footer?: ReactNode;
+  label?: string;
+  className?: string;
 }) {
   return (
-    <section className="flex h-full min-h-0 flex-col rounded-xl border border-[#d4d4d8] bg-white">
-      <div className="flex h-8 shrink-0 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
-        <h2>{title}</h2>
-        {meta ? <span className="font-normal text-[#71717a]">{meta}</span> : null}
+    <section
+      aria-label={label}
+      className={`${panelClass} flex flex-col ${className}`}
+    >
+      <div className={`${panelHeaderClass} shrink-0`}>
+        <h2 className={panelTitleClass}>{title}</h2>
+        {meta ? <div className="shrink-0">{meta}</div> : null}
       </div>
       {children}
-      {footer ? (
-        <div className="shrink-0 rounded-b-xl border-t border-[#e4e4e7] p-2.5">
-          {footer}
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -75,6 +95,7 @@ export function WorkspaceSwitcherPage() {
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState<number>(1);
   const [showArchived, setShowArchived] = useState(false);
   const [viewCreateCompanyWorkspaceForm, setViewCreateCompanyWorkspace] =
     useState(false);
@@ -112,16 +133,40 @@ export function WorkspaceSwitcherPage() {
     fetchAll();
   }, []);
 
+  // The companies that match the search. Archived ones are kept out of the main
+  // list and shown under the toggle instead (before, they appeared in both).
   const activeCompanies = useMemo(
     () =>
-      workspaces.filter((w) =>
-        w.name.toLowerCase().includes(search.toLowerCase()),
+      workspaces.filter(
+        (w) =>
+          !w.isArchived && w.name.toLowerCase().includes(search.toLowerCase()),
       ),
     [workspaces, search],
   );
   const archivedCompanies = useMemo(
     () => workspaces.filter((w) => w.isArchived),
     [workspaces],
+  );
+
+  // One page of the list. The page is held inside the real range, so removing
+  // companies or searching can never leave the list on an empty page.
+  const totalPages = Math.max(1, Math.ceil(activeCompanies.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visibleCompanies = activeCompanies.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  // The personal workspace is the first row of the list, hidden only when a
+  // search doesn't match its name
+  const showPersonalRow =
+    Boolean(personalWorkspace && personalWorkspace.id) &&
+    "my workspace".includes(search.trim().toLowerCase());
+
+  // The two deadline panels
+  const { overdue, upcoming, dueThisWeek } = useMemo(
+    () => splitDeadlines(allProjects),
+    [allProjects],
   );
 
   const hasNoWorkspaces =
@@ -132,20 +177,13 @@ export function WorkspaceSwitcherPage() {
     setWorkspaces((prev) => [...prev, company]);
   }
 
-  const emptyMessage = "px-3 py-10 text-center text-[11px] text-[#71717a]";
+  const listIsEmpty = visibleCompanies.length === 0 && !showPersonalRow;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b] antialiased">
+    <div
+      className={`flex min-h-screen flex-col bg-[#151515] text-sm text-[#f2efe6] antialiased lg:h-screen lg:overflow-hidden ${fontClass}`}
+    >
       <WorkspaceSwitcherSidebar />
-
-      <header className="shrink-0 px-[18px] pt-5 pb-1">
-        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#18181b]">
-          Welcome back, {userName}.
-        </h1>
-        <p className="mt-1 text-xs text-[#71717a]">
-          Select a workspace to continue.
-        </p>
-      </header>
 
       {hasNoWorkspaces ? (
         <WorkspaceEmptyState
@@ -153,77 +191,112 @@ export function WorkspaceSwitcherPage() {
           onCreateWorkspace={() => setViewCreateCompanyWorkspace(true)}
         />
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 px-[18px] pt-3.5 pb-[18px] lg:grid-cols-[5fr_4fr_4fr]">
-          {/* Panel 1: Companies */}
-          <Panel
-            title="Companies"
-            meta={
-              <span className="tabular-nums">
-                {isLoading ? "" : activeCompanies.length}
-              </span>
-            }
-            footer={
-              <button
-                onClick={() => setViewCreateCompanyWorkspace(true)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
+        <main className="flex w-full flex-1 flex-col px-7 pt-8 pb-7 lg:min-h-0">
+          <header className="shrink-0">
+            <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.02em] text-[#f2efe6]">
+              Welcome back, {userName}.
+            </h1>
+            <p className="mt-0.5 text-sm text-[#a8a496]">
+              Choose a workspace, or see what is due.
+            </p>
+          </header>
+
+          <div className="mt-6 flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row">
+            {/* Left: the workspaces to choose from */}
+            <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-[3_1_0]">
+              <Panel
+                className="lg:min-h-0 lg:flex-1"
+                title={
+                  <>
+                    Workspaces{" "}
+                    <span className="font-normal tabular-nums text-[#a8a496]">
+                      {isLoading ? "" : activeCompanies.length}
+                    </span>
+                  </>
+                }
+                meta={
+                  <button
+                    onClick={() => setViewCreateCompanyWorkspace(true)}
+                    className={primaryButton}
+                  >
+                    <PlusIcon />
+                    New workspace
+                  </button>
+                }
               >
-                <PlusIcon />
-                Create New Workspace
-              </button>
-            }
-          >
-            <div className="shrink-0 border-b border-[#f0f0f1] p-2.5">
-              <label className="flex h-7 items-center gap-[7px] rounded-lg border border-[#d4d4d8] bg-white px-[7px] text-[#a1a1aa] transition focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
-                <SearchIcon />
-                <input
-                  type="text"
-                  placeholder="Filter companies…"
-                  aria-label="Filter companies"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-[#18181b] outline-0 placeholder:text-[#a1a1aa]"
-                />
-              </label>
-            </div>
-
-            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
-              {isLoading ? (
-                <div>
-                  <SkeletonCompanyCard />
-                  <SkeletonCompanyCard />
-                  <SkeletonCompanyCard />
-                </div>
-              ) : activeCompanies.length > 0 ? (
-                <div>
-                  {activeCompanies.map((w) => (
-                    <CompanyWorkSpaceCard
-                      key={w.id}
-                      id={w.id}
-                      companyId={w.companyId}
-                      companyName={w.name}
-                      numberOfProjects={w.numberOfProjects}
-                      numberOfRecipes={w.numberOfRecipes}
-                      lastActivity={w.lastActivity}
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#2a2a2a] px-5 py-3">
+                  <label className="flex h-9 min-w-[240px] max-w-[360px] flex-1 items-center gap-2 rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-2 focus-within:ring-[#f4e0ad]/15">
+                    <SearchIcon />
+                    <input
+                      type="text"
+                      placeholder="Search workspaces"
+                      aria-label="Search workspaces"
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(1);
+                      }}
+                      className="min-w-0 flex-1 bg-transparent text-sm text-[#f2efe6] outline-0 placeholder:text-[#8a8678]"
                     />
-                  ))}
-                </div>
-              ) : (
-                <p className={emptyMessage}>
-                  {search
-                    ? `No companies match "${search}"`
-                    : "No company workspaces yet"}
-                </p>
-              )}
+                  </label>
 
-              {archivedCompanies.length > 0 && !isLoading ? (
-                <div className="border-t border-[#f0f0f1] px-3 py-2.5">
-                  <ToggleSwitch
-                    checked={showArchived}
-                    onChange={() => setShowArchived((prev) => !prev)}
-                    label={`Show archived (${archivedCompanies.length})`}
-                  />
-                  {showArchived ? (
-                    <div className="-mx-3 mt-2.5">
+                  {archivedCompanies.length > 0 && !isLoading ? (
+                    <ToggleSwitch
+                      checked={showArchived}
+                      onChange={() => setShowArchived((prev) => !prev)}
+                      label={`Show archived (${archivedCompanies.length})`}
+                    />
+                  ) : null}
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
+                <div className="divide-y divide-[#2a2a2a]">
+                  {isLoading ? (
+                    <>
+                      <SkeletonCompanyCard />
+                      <SkeletonCompanyCard />
+                      <SkeletonCompanyCard />
+                    </>
+                  ) : (
+                    <>
+                      {showPersonalRow && personalWorkspace ? (
+                        <PersonalWorkSpaceCard
+                          id={personalWorkspace.id}
+                          numberOfProjects={personalWorkspace.numberOfProjects}
+                          numberOfRecipes={personalWorkspace.numberOfRecipes}
+                          lastActivity={personalWorkspace.lastActivity}
+                        />
+                      ) : null}
+
+                      {visibleCompanies.map((w) => (
+                        <CompanyWorkSpaceCard
+                          key={w.id}
+                          id={w.id}
+                          companyId={w.companyId}
+                          companyName={w.name}
+                          numberOfProjects={w.numberOfProjects}
+                          numberOfRecipes={w.numberOfRecipes}
+                          lastActivity={w.lastActivity}
+                        />
+                      ))}
+
+                      {listIsEmpty ? (
+                        <p className={emptyMessage}>
+                          {search
+                            ? `No workspaces match "${search}"`
+                            : "No company workspaces yet"}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+
+                {showArchived && archivedCompanies.length > 0 && !isLoading ? (
+                  <div className="border-t border-[#2a2a2a]">
+                    <p className="px-5 pt-3 pb-1 text-xs text-[#a8a496]">
+                      Archived
+                    </p>
+                    <div className="divide-y divide-[#2a2a2a]">
                       {archivedCompanies.map((w) => (
                         <div key={w.id} className="opacity-60">
                           <CompanyWorkSpaceCard
@@ -237,48 +310,77 @@ export function WorkspaceSwitcherPage() {
                         </div>
                       ))}
                     </div>
-                  ) : null}
+                  </div>
+                ) : null}
                 </div>
-              ) : null}
-            </div>
-          </Panel>
 
-          {/* Panel 2: Personal */}
-          <Panel title="Personal">
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {isLoading ? (
-                <SkeletonPersonalCard />
-              ) : personalWorkspace && personalWorkspace.id ? (
-                <PersonalWorkSpaceCard
-                  id={personalWorkspace.id}
-                  numberOfProjects={personalWorkspace.numberOfProjects}
-                  numberOfRecipes={personalWorkspace.numberOfRecipes}
-                  lastActivity={personalWorkspace.lastActivity}
-                />
-              ) : (
-                <p className={emptyMessage}>No personal workspace yet.</p>
-              )}
+                {!isLoading && activeCompanies.length > 0 ? (
+                  <Pagination
+                    page={currentPage}
+                    pageSize={PAGE_SIZE}
+                    total={activeCompanies.length}
+                    onChange={setPage}
+                  />
+                ) : null}
+              </Panel>
             </div>
-          </Panel>
 
-          {/* Panel 3: All projects */}
-          <Panel title="All projects" meta="by due date">
-            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
-              {isLoading ? (
-                <>
-                  <SkeletonProjectRow />
-                  <SkeletonProjectRow />
-                  <SkeletonProjectRow />
-                  <SkeletonProjectRow />
-                </>
-              ) : allProjects.length > 0 ? (
-                allProjects.map((p) => <ProjectRow key={p.id} project={p} />)
-              ) : (
-                <p className={emptyMessage}>No active projects.</p>
-              )}
+            {/* Right: what is late, then what is coming up */}
+            <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:flex-[2_1_0]">
+              <Panel
+                title="Overdue"
+                label="Overdue projects"
+                className="lg:max-h-[45%] lg:shrink-0"
+                meta={
+                  !isLoading && overdue.length > 0 ? (
+                    <span className={chipRed}>{overdue.length} overdue</span>
+                  ) : null
+                }
+              >
+                <div className="min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
+                  {isLoading ? (
+                    <>
+                      <SkeletonProjectRow />
+                      <SkeletonProjectRow />
+                    </>
+                  ) : overdue.length > 0 ? (
+                    overdue.map((p) => (
+                      <ProjectRow key={p.id} project={p} overdue />
+                    ))
+                  ) : (
+                    <p className={emptyMessage}>Nothing is overdue.</p>
+                  )}
+                </div>
+              </Panel>
+
+              <Panel
+                title="Upcoming deadlines"
+                label="Upcoming deadlines"
+                className="lg:min-h-0 lg:flex-1"
+                meta={
+                  !isLoading && dueThisWeek > 0 ? (
+                    <span className={chipGold}>{dueThisWeek} due this week</span>
+                  ) : null
+                }
+              >
+                <div className="min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
+                  {isLoading ? (
+                    <>
+                      <SkeletonProjectRow />
+                      <SkeletonProjectRow />
+                      <SkeletonProjectRow />
+                      <SkeletonProjectRow />
+                    </>
+                  ) : upcoming.length > 0 ? (
+                    upcoming.map((p) => <ProjectRow key={p.id} project={p} />)
+                  ) : (
+                    <p className={emptyMessage}>No upcoming deadlines.</p>
+                  )}
+                </div>
+              </Panel>
             </div>
-          </Panel>
-        </div>
+          </div>
+        </main>
       )}
 
       {viewCreateCompanyWorkspaceForm ? (

@@ -4,8 +4,8 @@ import { primaryButton } from "@/modules/projects/components/projects.styles";
 import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
 
 // The projects of the current page, or a message saying why there are none.
-// `searchTerm` tells "you have no projects yet" apart from "nothing matches
-// your search".
+// `searchTerm` and `isFiltered` tell "you have no projects yet" apart from
+// "nothing matches your search or filter".
 //
 // The page owns the selected project and the "new project" form, so this is
 // only the list: `onSelect` says which card was clicked, `onCreate` is the
@@ -16,6 +16,7 @@ export function ListOfProjects({
   hasError = false,
   onRetry,
   searchTerm,
+  isFiltered = false,
   selectedId,
   onSelect,
   onCreate,
@@ -26,6 +27,8 @@ export function ListOfProjects({
   hasError?: boolean;
   onRetry?: () => void;
   searchTerm: string;
+  // a status filter other than "All" is on
+  isFiltered?: boolean;
   selectedId: string | null;
   onSelect: (projectId: string) => void;
   onCreate: () => void;
@@ -33,14 +36,17 @@ export function ListOfProjects({
   if (isLoading) {
     return (
       <div>
-        {Array.from({ length: 5 }).map((_, index) => (
+        {Array.from({ length: 6 }).map((_, index) => (
           <div
             key={index}
-            className="animate-pulse border-b border-[#f0f0f1] px-3 py-3"
+            className="flex animate-pulse items-center gap-3.5 border-b border-[#2a2a2a] px-5 py-3"
           >
-            <div className="h-3.5 w-1/3 rounded bg-[#f5f5f6]" />
-            <div className="mt-2 h-3 w-1/5 rounded bg-[#f5f5f6]" />
-            <div className="mt-2.5 h-3 w-1/4 rounded bg-[#f5f5f6]" />
+            <div className="flex-1">
+              <div className="h-3.5 w-1/3 bg-[#262626]" />
+              <div className="mt-2 h-3 w-1/5 bg-[#262626]" />
+            </div>
+            <div className="h-6 w-20 bg-[#262626]" />
+            <div className="h-3 w-24 bg-[#262626]" />
           </div>
         ))}
       </div>
@@ -52,16 +58,21 @@ export function ListOfProjects({
   }
 
   if (projects.length === 0) {
+    const narrowed = Boolean(searchTerm) || isFiltered;
     return (
       <div className="flex min-h-64 w-full flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-xs text-[#71717a]">
+        <p className="text-sm text-[#a8a496]">
           {searchTerm
             ? `No projects match "${searchTerm}".`
-            : "No projects yet."}
+            : isFiltered
+              ? "No projects with this status."
+              : "No projects yet."}
         </p>
-        <button type="button" onClick={onCreate} className={primaryButton}>
-          Create new project
-        </button>
+        {!narrowed ? (
+          <button type="button" onClick={onCreate} className={primaryButton}>
+            Create new project
+          </button>
+        ) : null}
       </div>
     );
   }

@@ -13,6 +13,7 @@ import {
   iconButton,
   inputClass,
   labelClass,
+  modalPanelClass,
   primaryButton,
   secondaryButton,
 } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
@@ -113,16 +114,16 @@ export function CreateCatalogueItemDialog({
 
   return (
     <div
-      className={`${fontClass} fixed inset-0 z-60 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
+      className={`${fontClass} fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm`}
       onClick={isSaving ? undefined : onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[420px] overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+        className={`${modalPanelClass} w-full max-w-[420px]`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#e4e4e7] px-4 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-[#2a2a2a] px-4 py-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="text-sm font-semibold text-[#18181b]">
+            <h2 className="text-sm font-semibold text-[#f2efe6]">
               Create new {kind}
             </h2>
             <p className={helpText}>
@@ -141,11 +142,11 @@ export function CreateCatalogueItemDialog({
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 bg-[#f5f5f6] p-3.5">
-          <div className="flex flex-col gap-3 rounded-xl border border-[#d4d4d8] bg-white p-3">
+        <div className="flex flex-col gap-3 bg-[#151515] p-3.5">
+          <div className="flex flex-col gap-3 border border-[#2a2a2a] bg-[#1f1f1f] p-3">
             <div className="flex flex-col gap-1">
               <label htmlFor="create-name" className={labelClass}>
-                Name<span className="ml-0.5 text-[#b91c1c]">*</span>
+                Name<span className="ml-0.5 text-[#ff8a7a]">*</span>
               </label>
               <input
                 id="create-name"
@@ -160,7 +161,7 @@ export function CreateCatalogueItemDialog({
             {isCategory ? null : (
               <div className="flex flex-col gap-1">
                 <label htmlFor="create-unit" className={labelClass}>
-                  Unit<span className="ml-0.5 text-[#b91c1c]">*</span>
+                  Unit<span className="ml-0.5 text-[#ff8a7a]">*</span>
                 </label>
                 <select
                   id="create-unit"
@@ -184,7 +185,7 @@ export function CreateCatalogueItemDialog({
             {needsLabourType ? (
               <div className="flex flex-col gap-1">
                 <label htmlFor="create-labour-type" className={labelClass}>
-                  Labour type<span className="ml-0.5 text-[#b91c1c]">*</span>
+                  Labour type<span className="ml-0.5 text-[#ff8a7a]">*</span>
                 </label>
                 <input
                   id="create-labour-type"
@@ -199,10 +200,10 @@ export function CreateCatalogueItemDialog({
           </div>
         </div>
 
-        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+        <div className="flex h-14 items-center justify-between gap-3 border-t border-[#2a2a2a] px-4">
           <p
             className={`min-w-0 truncate text-xs ${
-              errorMessage ? "text-[#b91c1c]" : "text-transparent"
+              errorMessage ? "text-[#ff8a7a]" : "text-transparent"
             }`}
           >
             {errorMessage ?? "."}

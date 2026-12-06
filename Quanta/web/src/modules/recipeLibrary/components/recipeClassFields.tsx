@@ -100,9 +100,9 @@ function NewClassFields({
     <div
       role="group"
       aria-label={`New ${text.label}`}
-      className="mt-1 flex flex-col gap-2 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-2.5"
+      className="mt-1 flex flex-col gap-2 border border-[#2a2a2a] bg-[#151515] p-2.5"
     >
-      <span className="text-[11px] font-medium text-[#52525b]">
+      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
         New {text.label}
       </span>
       <input
@@ -125,7 +125,7 @@ function NewClassFields({
         onKeyDown={handleKeyDown}
         className={inputClass}
       />
-      {error ? <p className="text-xs text-[#b91c1c]">{error}</p> : null}
+      {error ? <p className="text-xs text-[#ff8a7a]">{error}</p> : null}
       <div className="flex justify-end gap-1.5">
         <button
           type="button"
@@ -189,8 +189,8 @@ function ClassGroup({
     <div className="flex flex-col gap-1.5">
       <span className={labelClass}>
         {title}
-        {required ? <span className="ml-0.5 text-[#b91c1c]">*</span> : null}
-        {hint ? <span className="font-normal text-[#71717a]"> {hint}</span> : null}
+        {required ? <span className="ml-0.5 text-[#ff8a7a]">*</span> : null}
+        {hint ? <span className="font-normal text-[#8a8678]"> {hint}</span> : null}
       </span>
 
       {isEmpty ? (

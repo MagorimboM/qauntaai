@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { MdOutlineArrowRightAlt, MdAdd } from "react-icons/md";
+import type { ReactNode } from "react";
 import {
   getUserRecipeCategories,
   getRecipes,
@@ -12,7 +12,6 @@ import {
   createSiteClass,
 } from "@/modules/recipeLibrary/api/api";
 import { SearchBar } from "@/modules/recipeLibrary/components/searchBar";
-import { RecipeCategoryList } from "@/modules/recipeLibrary/components/recipeCategory";
 import { RecipeList } from "@/modules/recipeLibrary/components/recipeList";
 import {
   EmptyRecipeDetail,
@@ -26,14 +25,13 @@ import type {
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import { CreateRecipeModal } from "@/modules/recipeLibrary/components/createRecipeModal";
 import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";
-import { BuildingClassSelector } from "@/modules/recipeLibrary/components/buildingClassSelector";
-import { SiteClassBar } from "@/modules/recipeLibrary/components/siteClassBar";
 import {
   fontClass,
+  inputClassLarge,
+  pageFontClass,
   panelClass,
-  panelTitleClass,
-  primaryButton,
-  secondaryButton,
+  primaryButtonLarge,
+  secondaryButtonLarge,
 } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { getActiveScope } from "@/common/storage/activeScope";
 
@@ -51,7 +49,55 @@ const PAGE_SIZE = 10;
 // none by that name, the first building class is used.
 const DEFAULT_BUILDING_CLASS_NAME = "residential";
 
-// Everything that decides which recipes the middle column shows
+// AS 2870 order, least reactive to most, then problem sites. Site classes with
+// other names go after these, alphabetically.
+const SITE_CLASS_ORDER = ["a", "s", "m", "h1", "h2", "e", "p"];
+
+// "Class H1" and "H1" both sort as "h1"
+function siteClassOrder(name: string): number {
+  const code = name.trim().toLowerCase().replace(/^class\s+/, "");
+  const index = SITE_CLASS_ORDER.indexOf(code);
+  return index === -1 ? SITE_CLASS_ORDER.length : index;
+}
+
+// Up to five page numbers around the current page: 1 2 3 4 5, or 4 5 6 7 8
+function pageWindow(current: number, total: number): number[] {
+  const size = 5;
+  const end = Math.min(total, Math.max(1, current - 2) + size - 1);
+  const start = Math.max(1, end - size + 1);
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
+const pageButton =
+  "h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent";
+
+// A labelled dropdown in the list's filter bar
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex min-w-[130px] flex-1 basis-0 flex-col gap-1">
+      <span className="text-xs text-[#a8a496]">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputClassLarge} cursor-pointer`}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
+// Everything that decides which recipes the list shows
 type RecipeQuery = {
   categoryId: string;
   page: number;
@@ -62,10 +108,11 @@ type RecipeQuery = {
 };
 
 /**
- * The company's recipe library: a building class and a site class to narrow
- * by, then three columns: categories, the recipes in the chosen category
- * (searchable and paged), and the selected recipe in full with its edit,
- * archive and delete actions.
+ * The company's recipe library: look a recipe up, see what it is made of, and
+ * create or adjust recipes. The list on the left is narrowed by a search and
+ * three dropdowns (category, site class, building class) and is paged; the
+ * selected recipe is shown in full on the right with its edit, archive and
+ * delete actions.
  *
  * A recipe is what goes into ONE unit of work (a 110mm brick wall, per m²).
  * From here users create new recipes, edit them, archive the ones they no
@@ -101,14 +148,16 @@ export function RecipeLibraryPage() {
   const [loadError, setLoadError] = useState<boolean>(false);
 
   // Numbers each recipe request so a slow, older answer can't overwrite a newer
-  // one (typing a search and clicking a category in quick succession)
+  // one (typing a search and changing a filter in quick succession)
   const latestRequest = useRef<number>(0);
   // Same idea for the category counts and the class lists, which also change
-  // quickly (clicking through building classes, switching company)
+  // quickly (changing building class, switching company)
   const latestCategories = useRef<number>(0);
   const latestClassifications = useRef<number>(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const firstShown = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const lastShown = Math.min(currentPage * PAGE_SIZE, totalCount);
 
   // The query as the page currently stands. Handlers pass only what changed.
   const currentQuery: RecipeQuery = {
@@ -127,27 +176,18 @@ export function RecipeLibraryPage() {
     recipeList[0] ??
     null;
 
-  const selectedCategoryName =
-    categoryList.find((category) => category.categoryId === selectedCategoryId)
-      ?.categoryName ?? "All Categories";
+  const hasAllCategory = categoryList.some(
+    (category) => category.categoryId === ALL_CATEGORIES_ID,
+  );
 
-  const buildingClassName =
-    buildingClassList.find((item) => item.buildingClassId === buildingClassId)
-      ?.buildingClassName ?? "All buildings";
-  const siteClassName =
-    siteClassList.find((item) => item.siteClassId === siteClassId)
-      ?.siteClassName ?? "All sites";
-
-  // Live recipes per building class, for the counts on the selector
-  const buildingClassCounts = useMemo(
+  const sortedSiteClasses = useMemo(
     () =>
-      Object.fromEntries(
-        buildingClassList.map((item) => [
-          item.buildingClassId,
-          Number(item.numberOfRecipes),
-        ]),
+      [...siteClassList].sort(
+        (a, b) =>
+          siteClassOrder(a.siteClassName) - siteClassOrder(b.siteClassName) ||
+          a.siteClassName.localeCompare(b.siteClassName),
       ),
-    [buildingClassList],
+    [siteClassList],
   );
 
   // The calls the shared "Create recipe" form makes, bound to this company.
@@ -179,7 +219,7 @@ export function RecipeLibraryPage() {
       },
       createBuildingClass: async (buildingClass) => {
         const created = await createBuildingClass({ companyId, ...buildingClass });
-        // so the building class tiles at the top show it too
+        // so the building class dropdown shows it too
         setBuildingClassList((prev) => [...prev, created]);
         return {
           id: created.buildingClassId,
@@ -189,7 +229,7 @@ export function RecipeLibraryPage() {
       },
       createSiteClass: async (siteClass) => {
         const created = await createSiteClass({ companyId, ...siteClass });
-        // so the site class strip at the top shows it too
+        // so the site class dropdown shows it too
         setSiteClassList((prev) => [...prev, created]);
         return {
           id: created.siteClassId,
@@ -200,7 +240,7 @@ export function RecipeLibraryPage() {
     };
   }, [companyId]);
 
-  // The selectors' options. Returns the building class to open on.
+  // The dropdowns' options. Returns the building class to open on.
   async function loadClassifications(): Promise<string> {
     if (!companyId) return ALL_CLASSES_ID;
     const requestId = ++latestClassifications.current;
@@ -347,7 +387,7 @@ export function RecipeLibraryPage() {
   }
 
   function goToPage(page: number) {
-    if (page < 1 || page > totalPages) return;
+    if (page < 1 || page > totalPages || page === currentPage) return;
     setCurrentPage(page);
     loadRecipes({ page });
   }
@@ -392,9 +432,9 @@ export function RecipeLibraryPage() {
   if (!companyId) {
     return (
       <div
-        className={`${fontClass} flex flex-1 items-center justify-center bg-[#f5f5f6] p-4`}
+        className={`${fontClass} flex flex-1 items-center justify-center bg-[#151515] p-4`}
       >
-        <p className="text-xs text-[#71717a]">
+        <p className="text-xs text-[#a8a496]">
           Select a company workspace to see its recipes.
         </p>
       </div>
@@ -403,81 +443,107 @@ export function RecipeLibraryPage() {
 
   return (
     <div
-      className={`${fontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#f5f5f6] text-[#27272a]`}
+      className={`${pageFontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]`}
     >
-      {/* 48px top bar: title, search, actions */}
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
-        <h1 className="w-40 shrink-0 text-sm font-semibold text-[#18181b]">
-          {showArchived ? "Archived recipes" : "Recipe library"}
-        </h1>
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
+        {/* title and the actions */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em]">
+              {showArchived ? "Archived recipes" : "Recipes"}
+            </h1>
+            <p className="mt-0.5 text-[#a8a496]">
+              {showArchived
+                ? "Recipes you archived. Restore one to use it again."
+                : "Look up a recipe, see what it is made of, or build your own."}
+            </p>
+          </div>
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={toggleArchivedView}
+              className={secondaryButtonLarge}
+            >
+              {showArchived ? "Show active" : `Show archived (${archivedCount})`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowRecipeBuilder(true)}
+              className={primaryButtonLarge}
+            >
+              + Create recipe
+            </button>
+          </div>
+        </header>
 
-        <div className="mx-auto w-full max-w-md">
-          <SearchBar onSearch={handleSearch} />
-        </div>
-
-        <div className="flex shrink-0 items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={toggleArchivedView}
-            className={secondaryButton}
+        <div className="grid min-h-[560px] flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4">
+          {/* the list: search and dropdowns on top, rows, then the pages */}
+          <section
+            aria-label="Recipes"
+            className={`${panelClass} overflow-hidden`}
           >
-            {showArchived ? "Show active" : `Show archived (${archivedCount})`}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowRecipeBuilder(true)}
-            className={primaryButton}
-          >
-            <MdAdd size={14} /> Create recipe
-          </button>
-        </div>
-      </header>
+            <div className="flex shrink-0 flex-col gap-3 border-b border-[#2a2a2a] px-5 py-3.5">
+              <SearchBar onSearch={handleSearch} />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 px-[18px] py-3.5">
-        {/* Step 1 and 2: building class, then site class, in one panel */}
-        {buildingClassList.length > 0 || siteClassList.length > 0 ? (
-          <section className={`${panelClass} shrink-0`}>
-            <div className={panelTitleClass}>
-              <span>Scope</span>
-              <span className="font-normal text-[#71717a]">
-                Narrows the categories and recipes below
-              </span>
-            </div>
-            <div className="divide-y divide-[#f0f0f1]">
-              <BuildingClassSelector
-                options={buildingClassList}
-                counts={buildingClassCounts}
-                selectedId={buildingClassId}
-                onSelect={handleSelectBuildingClass}
-              />
-              <SiteClassBar
-                options={siteClassList}
-                allId={ALL_CLASSES_ID}
-                selectedId={siteClassId}
-                onSelect={handleSelectSiteClass}
-              />
-            </div>
-          </section>
-        ) : null}
+              <div
+                role="group"
+                aria-label="Filter recipes"
+                className="flex flex-wrap gap-2.5"
+              >
+                <FilterSelect
+                  label="Category"
+                  value={selectedCategoryId}
+                  onChange={handleSelectCategory}
+                >
+                  {!hasAllCategory ? (
+                    <option value={ALL_CATEGORIES_ID}>All categories</option>
+                  ) : null}
+                  {categoryList.map((category) => (
+                    <option key={category.categoryId} value={category.categoryId}>
+                      {category.categoryId === ALL_CATEGORIES_ID
+                        ? "All categories"
+                        : `${category.categoryName} (${category.numberOfRecipes})`}
+                    </option>
+                  ))}
+                </FilterSelect>
 
-        {/* Three columns (22% / 43% / 35%): categories, results, selected recipe.
-            The page scrolls if the screen is too short for all three rows. */}
-        <section className="grid min-h-[480px] flex-1 grid-cols-[minmax(0,22fr)_minmax(0,43fr)_minmax(0,35fr)] gap-3.5">
-          <RecipeCategoryList
-            categoryList={categoryList}
-            selectedCategoryId={selectedCategoryId}
-            isArchivedView={showArchived}
-            buildingClassName={buildingClassName}
-            siteClassName={siteClassName}
-            onSelectCategory={handleSelectCategory}
-          />
+                <FilterSelect
+                  label="Site class"
+                  value={siteClassId}
+                  onChange={handleSelectSiteClass}
+                >
+                  <option value={ALL_CLASSES_ID}>Any site class</option>
+                  {sortedSiteClasses.map((item) => (
+                    <option
+                      key={item.siteClassId}
+                      value={item.siteClassId}
+                      title={item.siteClassDescription || undefined}
+                    >
+                      {item.siteClassName}
+                      {item.siteClassDescription
+                        ? ` · ${item.siteClassDescription}`
+                        : ""}
+                    </option>
+                  ))}
+                </FilterSelect>
 
-          <section className={`${panelClass} overflow-hidden`}>
-            <div className={panelTitleClass}>
-              <span className="truncate">{selectedCategoryName}</span>
-              <span className="shrink-0 font-normal tabular-nums text-[#71717a]">
-                {totalCount} recipe{totalCount === 1 ? "" : "s"}
-              </span>
+                <FilterSelect
+                  label="Building class"
+                  value={buildingClassId}
+                  onChange={handleSelectBuildingClass}
+                >
+                  <option value={ALL_CLASSES_ID}>Any building class</option>
+                  {buildingClassList.map((item) => (
+                    <option
+                      key={item.buildingClassId}
+                      value={item.buildingClassId}
+                      title={item.buildingClassDescription || undefined}
+                    >
+                      {item.buildingClassName} ({item.numberOfRecipes})
+                    </option>
+                  ))}
+                </FilterSelect>
+              </div>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -493,26 +559,47 @@ export function RecipeLibraryPage() {
             </div>
 
             {totalCount > 0 ? (
-              <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#e4e4e7] bg-[#fafafa] px-3">
-                <p className="text-[11px] tabular-nums text-[#71717a]">
-                  Page {currentPage} of {totalPages}
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#2a2a2a] px-5 py-2.5">
+                <p className="text-[13px] tabular-nums text-[#a8a496]">
+                  {firstShown} to {lastShown} of {totalCount}
                 </p>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    className={`${secondaryButton} h-7`}
+                    className={pageButton}
                   >
                     Previous
                   </button>
+                  {pageWindow(currentPage, totalPages).map((page) =>
+                    page === currentPage ? (
+                      <button
+                        key={page}
+                        type="button"
+                        aria-current="page"
+                        className="h-[30px] min-w-[30px] rounded-[2px] bg-[#f4e0ad] px-2.5 text-[13px] font-semibold text-[#1f1f1f]"
+                      >
+                        {page}
+                      </button>
+                    ) : (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => goToPage(page)}
+                        className={pageButton}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
                   <button
                     type="button"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    className={`${secondaryButton} h-7`}
+                    className={pageButton}
                   >
-                    Next <MdOutlineArrowRightAlt size={14} />
+                    Next
                   </button>
                 </div>
               </div>
@@ -532,7 +619,7 @@ export function RecipeLibraryPage() {
           ) : (
             <EmptyRecipeDetail />
           )}
-        </section>
+        </div>
       </div>
 
       {showRecipeBuilder && createRecipeApi ? (

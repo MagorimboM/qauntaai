@@ -5,8 +5,10 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type CSSProperties,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { MdAdd, MdClose, MdOutlineSearch } from "react-icons/md";
 import {
   addLineItem,
@@ -28,16 +30,16 @@ import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 type Group = [categoryName: string, recipes: RecipeOption[]];
 
 const addCell =
-  "relative mx-1 my-[3px] flex min-w-0 items-center rounded-md border border-[#e4e4e7] bg-white px-1.5 text-[#a1a1aa] transition focus-within:border-[#c2410c] focus-within:ring-1 focus-within:ring-[#c2410c]";
+  "relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad]";
 
 const addInput =
-  "h-full w-full min-w-0 bg-transparent tabular-nums text-[#18181b] outline-0 placeholder:text-[#a1a1aa]";
+  "h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678]";
 
 // What the highlighted recipe is made of, per 1 unit of the recipe
 function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
   if (!recipe) {
     return (
-      <div className="grid min-h-0 place-items-center p-3.5 text-center text-[11px] text-[#71717a]">
+      <div className="grid min-h-0 place-items-center p-3.5 text-center text-xs text-[#a8a496]">
         Highlight a recipe to see what it contains.
       </div>
     );
@@ -76,34 +78,34 @@ function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
   const cols = "grid min-h-[25px] grid-cols-[1fr_62px_37px] items-center";
 
   return (
-    <div className="min-h-0 overflow-y-auto px-3.5 py-[13px] text-[11px]">
+    <div className="min-h-0 overflow-y-auto px-3.5 py-[13px] text-xs">
       <div className="mb-[11px] flex items-start justify-between gap-2 text-xs font-semibold">
         <div>{recipe.name}</div>
-        <span className="text-[10px] font-normal whitespace-nowrap text-[#71717a]">
+        <span className="text-[11px] font-normal whitespace-nowrap text-[#a8a496]">
           {recipe.category.name} · per {recipe.unit}
         </span>
       </div>
       <div
-        className={`${cols} border-y border-t-[#e4e4e7] border-b-[#f0f0f1] bg-[#fafafa] text-[10px] font-medium text-[#71717a] [&>span]:px-[5px] [&>span:not(:first-child)]:text-right`}
+        className={`${cols} border-y border-t-[#2a2a2a] border-b-[#2a2a2a] bg-[#151515] text-[11px] font-medium text-[#a8a496] [&>span]:px-[5px] [&>span:not(:first-child)]:text-right`}
       >
         <span>Component</span>
         <span>Per {recipe.unit}</span>
         <span>Unit</span>
       </div>
       {groups.length === 0 ? (
-        <div className="px-[5px] pt-2 text-[#71717a]">
+        <div className="px-[5px] pt-2 text-[#a8a496]">
           This recipe has no components yet.
         </div>
       ) : (
         groups.map((group) => (
           <div key={group.label}>
-            <div className="px-[5px] pt-2 pb-[3px] text-[10px] font-semibold text-[#52525b]">
+            <div className="px-[5px] pt-2 pb-[3px] text-[11px] font-semibold text-[#a8a496]">
               {group.label}
             </div>
             {group.rows.map((row) => (
               <div
                 key={row.id}
-                className={`${cols} border-b border-[#f0f0f1] tabular-nums [&>span]:px-[5px] [&>span:not(:first-child)]:text-right [&>span:not(:first-child)]:text-[#52525b]`}
+                className={`${cols} border-b border-[#2a2a2a] tabular-nums [&>span]:px-[5px] [&>span:not(:first-child)]:text-right [&>span:not(:first-child)]:text-[#a8a496]`}
               >
                 <span>{row.name}</span>
                 <span>{formatRate(row.quantity)}</span>
@@ -128,6 +130,7 @@ function RecipeDropdown({
   onHover,
   onSelect,
   onCreate,
+  position,
 }: {
   groups: Group[];
   flat: RecipeOption[];
@@ -139,6 +142,8 @@ function RecipeDropdown({
   onHover: (index: number) => void;
   onSelect: (recipe: RecipeOption) => void;
   onCreate: () => void;
+  // where the list sits on screen (it is fixed, so no scroll area clips it)
+  position: CSSProperties;
 }) {
   const indexOf = new Map(flat.map((recipe, index) => [recipe.id, index]));
 
@@ -149,25 +154,26 @@ function RecipeDropdown({
     return `No recipes match “${query.trim()}”.`;
   }
 
-  // Opens upward because the add row is at the bottom of the screen.
-  // mouseDown is stopped so the search input keeps focus while clicking.
+  // Fixed to the screen, above or below the add row depending on where there is
+  // room. mouseDown is stopped so the search input keeps focus while clicking.
   return (
     <div
       onMouseDown={(e) => e.preventDefault()}
-      className={`absolute bottom-[34px] -left-[5px] z-50 grid h-80 w-[720px] max-w-[calc(100vw-80px)] cursor-default grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl border border-[#e4e4e7] bg-white/90 text-[#18181b] backdrop-blur-md transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
+      style={position}
+      className={`fixed z-50 grid h-80 w-[720px] cursor-default grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-none border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
     >
-      <div className="flex min-h-0 flex-col border-r border-[#e4e4e7]">
+      <div className="flex min-h-0 flex-col border-r border-[#2a2a2a]">
         <div className="min-h-0 flex-1 overflow-y-auto p-1.5" ref={listRef}>
           {flat.length === 0 ? (
-            <div className="px-3 py-7 text-center text-[#71717a]">
+            <div className="px-3 py-7 text-center text-[#a8a496]">
               {emptyMessage()}
             </div>
           ) : (
             groups.map(([categoryName, recipes], groupIndex) => (
               <div key={categoryName}>
                 <div
-                  className={`h-6 px-2 pt-[7px] text-[10px] font-semibold text-[#71717a] ${
-                    groupIndex > 0 ? "mt-1 border-t border-[#f0f0f1]" : ""
+                  className={`h-6 px-2 pt-[7px] text-[11px] font-semibold text-[#a8a496] ${
+                    groupIndex > 0 ? "mt-1 border-t border-[#2a2a2a]" : ""
                   }`}
                 >
                   {categoryName}
@@ -182,14 +188,14 @@ function RecipeDropdown({
                       data-active={isActive}
                       onMouseEnter={() => onHover(index)}
                       onClick={() => onSelect(recipe)}
-                      className={`grid h-8 w-full cursor-pointer grid-cols-[1fr_36px] items-center rounded-lg px-2 text-left transition-colors ${
-                        isActive ? "bg-[#fff7ed]" : ""
+                      className={`grid h-8 w-full cursor-pointer grid-cols-[1fr_36px] items-center px-2 text-left transition-colors ${
+                        isActive ? "bg-[#242424] shadow-[inset_2px_0_0_#f4e0ad]" : "hover:bg-[#242424]"
                       }`}
                     >
                       <span className="truncate font-medium">
                         {recipe.name}
                       </span>
-                      <span className="text-right text-[#52525b]">
+                      <span className="text-right text-[#a8a496]">
                         {recipe.unit}
                       </span>
                     </button>
@@ -202,7 +208,7 @@ function RecipeDropdown({
         <button
           type="button"
           onClick={onCreate}
-          className="flex h-[34px] shrink-0 cursor-pointer items-center gap-1.5 border-t border-[#e4e4e7] bg-[#fafafa] px-3 text-left font-medium text-[#c2410c] hover:bg-[#fff7ed]"
+          className="flex h-[34px] shrink-0 cursor-pointer items-center gap-1.5 border-t border-[#2a2a2a] bg-[#151515] px-3 text-left font-medium text-[#f4e0ad] hover:bg-[#242424]"
         >
           <MdAdd size={14} />
           Create new recipe
@@ -251,6 +257,7 @@ export function TakeoffAddRow({
   const [showCreateRecipe, setShowCreateRecipe] = useState<boolean>(false);
 
   const rowRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const measurementRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -305,6 +312,18 @@ export function TakeoffAddRow({
   // null while the box is empty or not a number above zero
   const parsed = parseFloat(measurement);
   const validMeasurement = !Number.isNaN(parsed) && parsed > 0 ? parsed : null;
+
+  // The list is 320px tall and 720px wide. It opens below the search cell when
+  // there is room, and above it when the row is near the bottom of the screen.
+  function dropdownPosition(): CSSProperties {
+    const rect = anchorRef.current?.getBoundingClientRect();
+    if (!rect) return {};
+    const left = Math.max(8, Math.min(rect.left - 5, window.innerWidth - 728));
+    const roomBelow = window.innerHeight - rect.bottom;
+    return roomBelow >= 336
+      ? { left, top: rect.bottom + 4 }
+      : { left, bottom: window.innerHeight - rect.top + 4 };
+  }
 
   function focusSoon(ref: RefObject<HTMLInputElement | null>) {
     window.setTimeout(() => ref.current?.focus(), 0);
@@ -416,27 +435,27 @@ export function TakeoffAddRow({
         ref={rowRef}
         onBlur={handleRowBlur}
         onKeyDown={handleRowKeyDown}
-        className={`relative z-[8] ${gridCols} h-9 shrink-0 border-t border-l-2 border-t-[#fed7aa] border-l-[#c2410c] bg-[#fff7ed] tabular-nums`}
+        className={`relative z-[8] ${gridCols} h-11 shrink-0 border-t border-l-2 border-t-[#3a3a3a] border-l-[#f4e0ad] bg-[#151515] text-sm tabular-nums`}
       >
         <div
           aria-hidden="true"
-          className="flex items-center justify-center text-[17px] font-medium text-[#c2410c]"
+          className="flex items-center justify-center text-[18px] font-medium text-[#f4e0ad]"
         >
           +
         </div>
 
-        <div className={`${addCell} gap-1.5`}>
+        <div ref={anchorRef} className={`${addCell} gap-1.5`}>
           {selected ? (
             <button
               type="button"
               onClick={changeRecipe}
               title="Change recipe"
-              className="group flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-1.5 text-left font-medium text-[#18181b]"
+              className="group flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-1.5 text-left font-medium text-[#f2efe6]"
             >
               <span className="truncate">{selected.name}</span>
               <MdClose
                 size={12}
-                className="shrink-0 text-[#a1a1aa] group-hover:text-[#27272a]"
+                className="shrink-0 text-[#8a8678] group-hover:text-[#f2efe6]"
               />
             </button>
           ) : (
@@ -473,6 +492,7 @@ export function TakeoffAddRow({
                     setIsOpen(false);
                     setShowCreateRecipe(true);
                   }}
+                  position={dropdownPosition()}
                 />
               ) : null}
             </>
@@ -495,7 +515,7 @@ export function TakeoffAddRow({
           />
         </div>
 
-        <div className={`${addCell} ${selected ? "text-[#18181b]" : ""}`}>
+        <div className={`${addCell} ${selected ? "text-[#f2efe6]" : ""}`}>
           {selected ? selected.unit : "Auto"}
         </div>
 
@@ -521,25 +541,28 @@ export function TakeoffAddRow({
           />
         </div>
 
-        <div className="flex items-center justify-end pr-2 text-[10px] whitespace-nowrap text-[#71717a]">
+        <div className="flex items-center justify-end pr-2 text-[11px] whitespace-nowrap text-[#a8a496]">
           {isAdding ? "Adding…" : "Enter ↵"}
         </div>
       </div>
 
       {errorMessage ? (
-        <div className="flex h-[25px] shrink-0 items-center border-t border-[#f4f4f5] bg-white pl-[52px] text-[11px] text-[#b91c1c]">
+        <div className="flex h-[25px] shrink-0 items-center border-t border-[#2a2a2a] bg-[#1f1f1f] pl-[52px] text-xs text-[#ff8a7a]">
           {errorMessage}
         </div>
       ) : null}
 
-      {showCreateRecipe ? (
-        <CreateRecipeModal
+      {showCreateRecipe
+        ? createPortal(
+            <CreateRecipeModal
           companyId={companyId}
           projectId={projectId}
           onCreated={recipeCreated}
           onClose={() => setShowCreateRecipe(false)}
-        />
-      ) : null}
+            />,
+            document.body,
+          )
+        : null}
     </>
   );
 }

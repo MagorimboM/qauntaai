@@ -35,6 +35,9 @@ import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
  *
  * `onAdded` receives the new line exactly as the takeoff lists it, so the page
  * can show it straight away without reloading.
+ *
+ * NOTE :: RecipeResultCard, RecipePreview and AddToTakeoffForm are not restyled
+ * yet (they were not sent), so they still look light inside this dark modal.
  */
 export function AddLineItemModal({
   companyId,
@@ -165,18 +168,18 @@ export function AddLineItemModal({
   // Why the list is empty decides what the message says
   function renderResults() {
     if (isLoading) {
-      return <p className="py-10 text-center text-sm text-[#78716C]">Loading recipes…</p>;
+      return <p className="py-10 text-center text-sm text-[#a8a496]">Loading recipes…</p>;
     }
     if (recipes.length === 0) {
       return (
-        <p className="py-10 text-center text-sm text-[#78716C]">
+        <p className="py-10 text-center text-sm text-[#a8a496]">
           You have no recipes yet. Press Create recipe to make your first one.
         </p>
       );
     }
     if (visibleRecipes.length === 0) {
       return (
-        <p className="py-10 text-center text-sm text-[#78716C]">
+        <p className="py-10 text-center text-sm text-[#a8a496]">
           No recipes match your search. Try another word or clear the filter.
         </p>
       );
@@ -194,20 +197,20 @@ export function AddLineItemModal({
   return (
     <>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/30 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-['Inter',ui-sans-serif,system-ui,sans-serif] backdrop-blur-sm"
       // A stray click must not close the modal while the line is being added
       onClick={isAdding ? undefined : onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex h-160 max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#F0EDE8] bg-white text-[#1C1917] shadow-xl"
+        className="flex h-160 max-h-full w-full max-w-5xl flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6]"
       >
-        <div className="flex items-start justify-between border-b border-[#F0EDE8] px-5 py-4">
+        <div className="flex items-start justify-between border-b border-[#2a2a2a] px-5 py-4">
           <div>
-            <h1 className="text-base font-semibold text-[#1C1917]">
+            <h1 className="text-base font-semibold text-[#f2efe6]">
               Add line item
             </h1>
-            <p className="text-sm text-[#78716C]">
+            <p className="text-sm text-[#a8a496]">
               Pick a recipe, check what it contains, then enter the measurement.
             </p>
           </div>
@@ -215,16 +218,16 @@ export function AddLineItemModal({
             <button
               type="button"
               onClick={() => setShowCreateRecipe(true)}
-              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F0EDE8] bg-white px-3 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FFF4EE]"
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#2e2e2e] bg-transparent px-3 text-sm font-medium text-[#f2efe6] transition-colors hover:bg-[#262626]"
             >
-              <MdAdd size={14} className="text-[#FF6B35]" />
+              <MdAdd size={14} className="text-[#f4e0ad]" />
               Create recipe
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="cursor-pointer rounded-lg border border-[#F0EDE8] p-1.5 text-[#78716C] transition-colors hover:bg-[#FFF4EE] hover:text-[#1C1917]"
+              className="cursor-pointer rounded-[2px] border border-[#2e2e2e] p-1.5 text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6]"
             >
               <MdClose size={18} />
             </button>
@@ -233,17 +236,17 @@ export function AddLineItemModal({
 
         <div className="flex min-h-0 flex-1">
           {/* Left: search, category filter, results */}
-          <div className="flex w-95 shrink-0 flex-col border-r border-[#F0EDE8]">
+          <div className="flex w-95 shrink-0 flex-col border-r border-[#2a2a2a]">
             <div className="flex flex-col gap-2.5 p-4 pb-2.5">
-              <div className="flex h-9 items-center gap-2 rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 focus-within:border-[#FF6B35] focus-within:bg-white focus-within:ring-[3px] focus-within:ring-[#FFF4EE]">
-                <MdOutlineSearch size={18} className="text-[#78716C]" />
+              <div className="flex h-9 items-center gap-2 rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 focus-within:border-[#f4e0ad] focus-within:ring-2 focus-within:ring-[#f4e0ad]/20">
+                <MdOutlineSearch size={18} className="text-[#8a8678]" />
                 <input
                   type="text"
                   aria-label="Search recipes"
                   placeholder="Search recipes by name or description…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-[#1C1917] outline-none placeholder:text-[#78716C]"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-[#f2efe6] outline-none placeholder:text-[#8a8678]"
                 />
               </div>
 
@@ -253,10 +256,10 @@ export function AddLineItemModal({
                     key={category.id}
                     type="button"
                     onClick={() => setCategoryId(category.id)}
-                    className={`h-7 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors ${
+                    className={`h-7 cursor-pointer rounded-[2px] border bg-transparent px-3 text-xs transition-colors ${
                       categoryId === category.id
-                        ? "border-[#FF6B35] bg-[#FF6B35] text-white"
-                        : "border-[#F0EDE8] bg-white text-[#78716C] hover:border-[#FFD9C9] hover:bg-[#FFF4EE]"
+                        ? "border-[#f4e0ad] font-semibold text-[#f4e0ad]"
+                        : "border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"
                     }`}
                   >
                     {category.name}
@@ -264,7 +267,7 @@ export function AddLineItemModal({
                 ))}
               </div>
 
-              <p className="text-xs text-[#78716C]">
+              <p className="text-xs text-[#a8a496]">
                 {visibleRecipes.length}{" "}
                 {visibleRecipes.length === 1 ? "recipe" : "recipes"}
               </p>
@@ -309,11 +312,11 @@ export function AddLineItemModal({
               </form>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
-                <MdOutlineDescription size={32} className="text-[#78716C]" />
-                <p className="text-sm font-medium text-[#1C1917]">
+                <MdOutlineDescription size={32} className="text-[#8a8678]" />
+                <p className="text-sm font-medium text-[#f2efe6]">
                   Select a recipe to preview it
                 </p>
-                <p className="max-w-xs text-sm leading-relaxed text-[#78716C]">
+                <p className="max-w-xs text-sm leading-relaxed text-[#a8a496]">
                   You’ll see its description and every material, labour and
                   overhead before it goes on the takeoff.
                 </p>

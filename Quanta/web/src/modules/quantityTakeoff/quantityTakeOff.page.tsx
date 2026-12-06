@@ -13,63 +13,83 @@ import {
   type LineItemPatch,
 } from "@/modules/quantityTakeoff/components/lineItem";
 import { ConfirmDeletionModal } from "@/modules/quantityTakeoff/components/confirmDeletion";
-import { PreviewQuantitiesModal } from "@/modules/quantityTakeoff/components/previewQuantities.modal";
 import { TakeoffAddRow } from "@/modules/quantityTakeoff/components/takeoffAddRow";
+import { TakeoffSummary } from "@/modules/quantityTakeoff/components/takeOffSummary";
 import { formatQuantity } from "@/modules/quantityTakeoff/components/takeOff.utils";
 import {
-  dangerIconButton,
+  dangerButton,
   floatingShadow,
+  fontClass,
   gridCols,
   headCell,
-  iconButton,
-  primaryButton,
+  pillButton,
+  primaryButtonLarge,
+  secondaryButton,
+  toolbarButton,
 } from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { getActiveScope } from "@/common/storage/activeScope";
 import {
+  MdCheckCircleOutline,
   MdChevronRight,
-  MdOutlinePreview,
-  MdOutlineRestartAlt,
+  MdOutlineDownload,
   MdOutlineSave,
-  MdOutlineSearch,
   MdOutlineUploadFile,
+  MdOutlineVisibility,
 } from "react-icons/md";
 import { FiFolder } from "react-icons/fi";
 import { AiAssistant } from "@/modules/aiAssistant/AiAssistant";
 import { UploadModalComp } from "@/modules/projects/components/uploadModalComp";
 import { FileModalComp } from "@/modules/projects/components/fileModalComp";
 
-// TODO :: [backend] The breadcrumb shows no project name because the takeoff
-// endpoint doesn't return one. Add it to the response and show it between
-// "Projects" and "Quantity takeoff".
+// TODO :: [backend] The header row (client | building class | site class | wind
+// class | address) needs these fields on the takeoff response, or on a project
+// endpoint the page can call. Until then they are null and the field's name
+// shows dimmed in their place. When
+// they arrive, fill `projectInfo` below from the response and drop NO_PROJECT_INFO.
+// TODO :: [feature] "Download PDF": nothing builds the bill of quantities PDF
+// yet, so the button is disabled. Wire its onClick once an export exists.
+// TODO :: [feature] "Document contents": nothing reads the uploaded documents'
+// text for the user yet, so the button is disabled. Wire it up once it exists.
 // TODO :: [backend] Zones and pricing aren't in the takeoff data yet, so the
 // design's "Zone" selector and dollar totals aren't shown.
-// TODO :: [backend] Recipes have no code (e.g. MAS-014) and the line items
-// carry no recipe description, so those columns from the design are left out.
+
+type ProjectInfo = {
+  clientName: string | null;
+  buildingClass: string | null;
+  siteClass: string | null;
+  windClass: string | null;
+  address: string | null;
+};
+
+const NO_PROJECT_INFO: ProjectInfo = {
+  clientName: null,
+  buildingClass: null,
+  siteClass: null,
+  windClass: null,
+  address: null,
+};
 
 const NO_RECIPE_GROUP = "No recipe";
 
-type SheetView = "category" | "all";
+type PageView = "items" | "summary";
 
 type AddedNotice = { id: string; name: string; detail: string };
-
-const tabBase = "relative cursor-pointer px-0.5 text-xs";
-const tabActive =
-  "font-medium text-[#18181b] after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#c2410c] after:content-['']";
 
 /**
  * The quantity takeoff of one project: the heart of the product.
  *
- * One spreadsheet-style grid. Lines are grouped by their recipe's category (or
- * listed flat), and the last row of the grid adds a new line: search a recipe,
- * type the measurement, press Enter (or just move away and it saves itself).
+ * One spreadsheet-style grid. Lines are grouped by their recipe's category, and
+ * the last row of the grid adds a new line: search a recipe, type the
+ * measurement, press Enter (or just move away and it saves itself).
  *
  * Each line applies a recipe to ONE measurement (for example the brick wall
  * recipe to 114.2 m²). Open a row to see every material, labour and overhead
- * quantity that measurement works out to.
+ * quantity that measurement works out to. "Overall summary" adds those
+ * quantities up across the whole takeoff.
  *
  * Edits to existing lines live in the browser until Save, so filtering never
- * loses them. Complete takeoff saves anything unsaved, then marks the project
+ * loses them. Mark as completed saves anything unsaved, then marks the project
  * complete. New lines are saved on the server the moment they are added.
  *
  * The project's documents (view and upload) and the AI assistant also live
@@ -101,24 +121,27 @@ function TakeoffEditor({
   // ids of the line items the user is about to delete (null = no dialog open)
   const [idsToDelete, setIdsToDelete] = useState<string[] | null>(null);
   const [showStartAfresh, setShowStartAfresh] = useState<boolean>(false);
-  const [showPreview, setShowPreview] = useState<boolean>(false);
   const [showUploadModal, setShowUploadModal] = useState<boolean>(false);
   const [showDocuments, setShowDocuments] = useState<boolean>(false);
   // text of the "please wait" overlay while saving or completing (null = hidden)
   const [busyMessage, setBusyMessage] = useState<string | null>(null);
 
-  // Grid display only: nothing here is saved
-  const [view, setView] = useState<SheetView>("category");
+  // Display only: nothing here is saved
+  const [view, setView] = useState<PageView>("items");
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     () => new Set(),
   );
   // The line that was just added: its row flashes and the toast offers Undo
   const [added, setAdded] = useState<AddedNotice | null>(null);
 
+  const projectInfo: ProjectInfo = NO_PROJECT_INFO;
+
   useEffect(() => {
     async function loadLineItems() {
       try {
-        setLineItems(await getProjectBillOfQuantities({ companyId, projectId }));
+        setLineItems(
+          await getProjectBillOfQuantities({ companyId, projectId }),
+        );
       } catch {
         // apiClient already records the failure in global error state
       } finally {
@@ -177,7 +200,7 @@ function TakeoffEditor({
     setHasUnsavedChanges(true);
   }
 
-  // Returns whether the save worked, so "Complete takeoff" knows whether to go on
+  // Returns whether the save worked, so "Mark as completed" knows whether to go on
   async function saveBillOfQuants(): Promise<boolean> {
     setBusyMessage("Saving items");
     try {
@@ -238,6 +261,7 @@ function TakeoffEditor({
     const groupName = lineItem.recipe?.category.name ?? NO_RECIPE_GROUP;
     setLineItems((prev) => [...prev, lineItem]);
     setSearchTerm("");
+    setView("items");
     setCollapsedGroups((prev) => {
       if (!prev.has(groupName)) return prev;
       const next = new Set(prev);
@@ -280,7 +304,7 @@ function TakeoffEditor({
   }
 
   function renderRows() {
-    const message = "px-3 py-10 text-center text-[#71717a]";
+    const message = "px-3 py-10 text-center text-[#a8a496]";
     if (isLoading) return <p className={message}>Loading line items…</p>;
     if (lineItems.length === 0) {
       return (
@@ -310,8 +334,6 @@ function TakeoffEditor({
       );
     };
 
-    if (view === "all") return visibleItems.map(renderItem);
-
     return groups.map(([name, items]) => {
       const isOpen = !collapsedGroups.has(name);
       return (
@@ -320,15 +342,17 @@ function TakeoffEditor({
             type="button"
             onClick={() => toggleGroup(name)}
             aria-expanded={isOpen}
-            className="flex h-[30px] w-full cursor-pointer items-center border-b border-[#e4e4e7] bg-[#f5f5f6] px-2.5 text-left text-xs font-semibold text-[#27272a]"
+            className="flex h-10 w-full cursor-pointer items-center gap-2.5 border-y border-[#2a2a2a] bg-[#151515] px-5 text-left transition-colors hover:bg-[#1b1b1b]"
           >
             <MdChevronRight
-              size={14}
-              className={`mr-1.5 transition-transform ${isOpen ? "rotate-90" : ""}`}
+              size={16}
+              className={`text-[#a8a496] transition-transform ${isOpen ? "rotate-90" : ""}`}
             />
-            <span>{name}</span>
-            <span className="ml-1 font-normal text-[#71717a]">
-              · {items.length}
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#f2efe6]">
+              {name}
+            </span>
+            <span className="text-[13px] text-[#a8a496]">
+              {items.length} line item{items.length === 1 ? "" : "s"}
             </span>
           </button>
           {isOpen ? items.map(renderItem) : null}
@@ -338,199 +362,256 @@ function TakeoffEditor({
   }
 
   const count = lineItems.length;
+  // The design's order. Where the backend sends nothing yet, the field's own
+  // name stands in (dimmed) so the row keeps its shape.
+  const infoValues: { value: string | null; placeholder: string }[] = [
+    { value: projectInfo.clientName, placeholder: "Client name" },
+    { value: projectInfo.buildingClass, placeholder: "Building class" },
+    {
+      value: projectInfo.siteClass ? `Site class ${projectInfo.siteClass}` : null,
+      placeholder: "Site class",
+    },
+    {
+      value: projectInfo.windClass ? `Wind class ${projectInfo.windClass}` : null,
+      placeholder: "Wind class",
+    },
+    { value: projectInfo.address, placeholder: "Address" },
+  ];
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
-      {/* Top bar */}
-      <header className="relative z-20 flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
-        <div className="flex items-center gap-2 whitespace-nowrap text-[#71717a]">
-          {/* place icon here bruv */}
-          <span className="mr-1 size-[18px] rounded-[5px] bg-[#27272a]" />
-          <button
-            type="button"
-            onClick={() => navigate("/projects")}
-            className="cursor-pointer hover:text-[#18181b]"
-          >
-            Projects
-          </button>
-          <span className="text-[#d4d4d8]">/</span>
-          <strong className="font-medium text-[#18181b]">Quantity takeoff</strong>
-        </div>
+    <div
+      className={`${fontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]`}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
+        {/* Title, the project's details and the actions */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em]">
+              Quantity takeoff
+            </h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-medium">
+              {infoValues.map(({ value, placeholder }, index) => (
+                <span key={placeholder} className="flex items-center gap-3">
+                  {index > 0 ? (
+                    <span aria-hidden="true" className="text-[#3a3a3a]">
+                      |
+                    </span>
+                  ) : null}
+                  <span className={value ? "" : "font-normal text-[#8a8678]"}>
+                    {value ?? placeholder}
+                  </span>
+                </span>
+              ))}
+            </p>
+          </div>
 
-        <div className="flex items-center gap-3.5">
-          <span className="tabular-nums text-[#71717a]">
-            {count} item{count === 1 ? "" : "s"}
-            {hasUnsavedChanges ? " · Unsaved changes" : ""}
-          </span>
-          <div className="flex items-center gap-0.5 border-l border-[#e4e4e7] pl-2">
+          <div
+            role="toolbar"
+            aria-label="Takeoff actions"
+            className="flex flex-wrap items-center justify-end gap-2"
+          >
             <button
               type="button"
-              title="View project documents"
-              aria-label="View project documents"
-              onClick={() => setShowDocuments(true)}
-              className={iconButton}
-            >
-              <FiFolder size={16} />
-            </button>
-            <button
-              type="button"
-              title="Upload project files"
-              aria-label="Upload project files"
               onClick={() => setShowUploadModal(true)}
-              className={iconButton}
+              className={toolbarButton}
             >
-              <MdOutlineUploadFile size={16} />
+              <MdOutlineUploadFile size={16} className="text-[#a8a496]" />
+              Upload document
             </button>
             <button
               type="button"
-              title="Preview quantities"
-              aria-label="Preview quantities"
-              disabled={count === 0}
-              onClick={() => setShowPreview(true)}
-              className={iconButton}
+              onClick={() => setShowDocuments(true)}
+              className={toolbarButton}
             >
-              <MdOutlinePreview size={16} />
+              <FiFolder size={16} className="text-[#a8a496]" />
+              View documents
             </button>
             <button
               type="button"
-              title="Save"
-              aria-label="Save"
-              disabled={count === 0}
-              onClick={() => saveBillOfQuants()}
-              className={iconButton}
+              disabled
+              title="Not available yet"
+              className={toolbarButton}
             >
-              <MdOutlineSave size={16} />
+              <MdOutlineVisibility size={16} className="text-[#a8a496]" />
+              Document contents
             </button>
             <button
               type="button"
-              title="Start afresh"
-              aria-label="Start afresh"
-              disabled={count === 0}
-              onClick={() => setShowStartAfresh(true)}
-              className={dangerIconButton}
+              disabled
+              title="Not available yet"
+              className={toolbarButton}
             >
-              <MdOutlineRestartAlt size={16} />
+              <MdOutlineDownload size={16} className="text-[#a8a496]" />
+              Download PDF
+            </button>
+            <span aria-hidden="true" className="mx-1 h-6 w-px bg-[#2a2a2a]" />
+            <button
+              type="button"
+              disabled={count === 0}
+              onClick={() => completeTakeOff()}
+              className={primaryButtonLarge}
+            >
+              <MdCheckCircleOutline size={16} />
+              Mark as completed
             </button>
           </div>
-          <button
-            type="button"
-            disabled={count === 0}
-            onClick={() => completeTakeOff()}
-            className={primaryButton}
-          >
-            Complete takeoff
-          </button>
-        </div>
-      </header>
+        </header>
 
-      {/* Toolbar */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#e4e4e7] bg-white px-[18px]">
-        <div className="flex h-full items-center gap-[22px]">
-          <div className="flex h-full items-stretch gap-[18px]">
-            <button
-              type="button"
-              onClick={() => setView("category")}
-              className={`${tabBase} ${view === "category" ? tabActive : "text-[#71717a]"}`}
-            >
-              By category
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("all")}
-              className={`${tabBase} ${view === "all" ? tabActive : "text-[#71717a]"}`}
-            >
-              All items
-            </button>
-          </div>
-          <label className="flex h-7 w-[214px] items-center gap-[7px] rounded-lg border border-[#d4d4d8] bg-white px-[7px] text-[#a1a1aa] transition focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
-            <MdOutlineSearch size={14} />
+        <section
+          aria-label="Bill of quantities"
+          className="relative flex min-h-[560px] flex-1 flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f]"
+        >
+          {/* Toolbar: which view, search, expand and collapse, start afresh and save */}
+          <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#2a2a2a] px-5 py-3.5">
+            <div role="group" aria-label="View" className="flex gap-1.5">
+              <button
+                type="button"
+                aria-pressed={view === "items"}
+                onClick={() => setView("items")}
+                className={pillButton(view === "items")}
+              >
+                Line items
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "summary"}
+                onClick={() => setView("summary")}
+                className={pillButton(view === "summary")}
+              >
+                Overall summary
+              </button>
+            </div>
+
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              type="text"
-              placeholder="Filter line items"
-              aria-label="Filter line items"
-              className="min-w-0 flex-1 bg-transparent text-[#18181b] outline-0 placeholder:text-[#a1a1aa]"
+              type="search"
+              placeholder={
+                view === "items" ? "Search line items" : "Search components"
+              }
+              aria-label={
+                view === "items" ? "Search line items" : "Search components"
+              }
+              className="h-9 min-w-[220px] max-w-[340px] flex-1 rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
             />
-          </label>
-        </div>
 
-        {view === "category" ? (
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setCollapsedGroups(new Set(groups.map(([n]) => n)))}
-              className="cursor-pointer px-0.5 py-1 text-[#71717a] hover:text-[#18181b]"
-            >
-              Collapse all
-            </button>
-            <span className="h-3 w-px bg-[#e4e4e7]" />
-            <button
-              type="button"
-              onClick={() => setCollapsedGroups(new Set())}
-              className="cursor-pointer px-0.5 py-1 text-[#71717a] hover:text-[#18181b]"
-            >
-              Expand all
-            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-1.5">
+              {view === "items" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setCollapsedGroups(new Set())}
+                    className={pillButton(false)}
+                  >
+                    Expand all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedGroups(new Set(groups.map(([name]) => name)))
+                    }
+                    className={pillButton(false)}
+                  >
+                    Collapse all
+                  </button>
+                  <span
+                    aria-hidden="true"
+                    className="mx-1.5 h-5 w-px bg-[#2a2a2a]"
+                  />
+                </>
+              ) : null}
+              <button
+                type="button"
+                disabled={count === 0}
+                onClick={() => setShowStartAfresh(true)}
+                className={dangerButton}
+              >
+                Start afresh
+              </button>
+              <button
+                type="button"
+                disabled={count === 0}
+                onClick={() => saveBillOfQuants()}
+                className={secondaryButton}
+              >
+                <MdOutlineSave size={16} />
+                Save changes
+              </button>
+            </div>
           </div>
-        ) : null}
-      </div>
 
-      {/* The grid */}
-      <section className="relative flex min-h-0 flex-1 flex-col px-[18px] pt-3.5 pb-[18px]">
-        <div className="relative flex min-h-0 flex-1 flex-col rounded-xl border border-[#d4d4d8] bg-white">
-          <div
-            className={`${gridCols} z-[3] h-8 shrink-0 rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] text-[11px] font-medium text-[#52525b]`}
-          >
-            <div className={`${headCell} justify-center`}>#</div>
-            <div className={headCell}>Recipe</div>
-            <div className={`${headCell} justify-end`}>Measurement</div>
-            <div className={headCell}>Unit</div>
-            <div className={headCell}>Location</div>
-            <div className={headCell}>Notes</div>
-            <div />
-          </div>
+          {view === "items" ? (
+            <>
+              <div
+                className={`${gridCols} z-[3] h-9 shrink-0 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]`}
+              >
+                <div className={`${headCell} justify-center`}>#</div>
+                <div className={headCell}>Recipe</div>
+                <div className={`${headCell} justify-end`}>Measurement</div>
+                <div className={headCell}>Unit</div>
+                <div className={headCell}>Location</div>
+                <div className={headCell}>Notes</div>
+                <div />
+              </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
-            {renderRows()}
-          </div>
+              {/* The add row is the last row of the list: right under the last line
+                  item while the list is short, and pinned to the bottom of the
+                  panel once the list is longer than the panel. */}
+              <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
+                {renderRows()}
+                <div className="sticky bottom-0 z-[8]">
+                  <TakeoffAddRow
+                    companyId={companyId}
+                    projectId={projectId}
+                    onAdded={appendLineItem}
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <TakeoffSummary lineItems={lineItems} searchTerm={searchTerm} />
+          )}
 
-          <TakeoffAddRow
-            companyId={companyId}
-            projectId={projectId}
-            onAdded={appendLineItem}
-          />
-
-          <footer className="flex h-[30px] shrink-0 items-center justify-between rounded-b-xl border-t border-[#e4e4e7] bg-white px-3 text-[11px] tabular-nums text-[#71717a]">
-            <span>
-              {count} line item{count === 1 ? "" : "s"}
-            </span>
-            <span>Enter adds the line · Esc clears the row</span>
+          {/* Footer: what is saved */}
+          <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-[#2a2a2a] bg-[#151515] px-5 py-3">
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] tabular-nums text-[#a8a496]">
+              <span>
+                {count} line item{count === 1 ? "" : "s"}
+              </span>
+              {hasUnsavedChanges ? (
+                <span className="text-[#f4e0ad]">Unsaved changes</span>
+              ) : null}
+              {view === "items" ? (
+                <span>Enter adds the line · Esc clears the row</span>
+              ) : (
+                <span>Each total adds the same component from every line item.</span>
+              )}
+            </p>
           </footer>
-        </div>
 
-        {added ? (
-          <div
-            role="status"
-            className={`absolute bottom-2.5 left-1/2 z-20 flex h-[38px] -translate-x-1/2 items-center gap-[9px] rounded-xl border border-[#e4e4e7] bg-white/90 pr-[9px] pl-3 backdrop-blur-md transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
-          >
-            <span className="grid size-[18px] place-items-center rounded-full border border-[#d4d4d8] text-[10px] text-[#52525b]">
-              ✓
-            </span>
-            <span className="font-semibold">Line added</span>
-            <span className="pl-[3px] text-[#71717a]">
-              {added.name} · {added.detail}
-            </span>
-            <button
-              type="button"
-              onClick={() => undoAdd()}
-              className="ml-1 h-[26px] cursor-pointer border-l border-[#e4e4e7] px-2 font-medium text-[#52525b] hover:text-[#18181b]"
+          {added ? (
+            <div
+              role="status"
+              className={`absolute bottom-16 left-1/2 z-20 flex h-10 -translate-x-1/2 items-center gap-2.5 border border-[#3a3a3a] bg-[#1f1f1f] pr-2.5 pl-3 transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
             >
-              Undo
-            </button>
-          </div>
-        ) : null}
-      </section>
+              <span className="grid size-[18px] place-items-center rounded-[2px] border border-[#f4e0ad] text-[10px] text-[#f4e0ad]">
+                ✓
+              </span>
+              <span className="font-semibold">Line added</span>
+              <span className="pl-[3px] text-[#a8a496]">
+                {added.name} · {added.detail}
+              </span>
+              <button
+                type="button"
+                onClick={() => undoAdd()}
+                className="ml-1 h-[26px] cursor-pointer border-l border-[#2a2a2a] px-2 font-medium text-[#f4e0ad] hover:text-[#fff1cc]"
+              >
+                Undo
+              </button>
+            </div>
+          ) : null}
+        </section>
+      </div>
 
       {idsToDelete ? (
         <ConfirmDeletionModal
@@ -547,13 +628,6 @@ function TakeoffEditor({
           message="Are you sure you want to restart the project? All takeoff will be deleted and this action cannot be reversed."
           onConfirm={clearTakeoff}
           onClose={() => setShowStartAfresh(false)}
-        />
-      ) : null}
-
-      {showPreview ? (
-        <PreviewQuantitiesModal
-          lineItems={lineItems}
-          onClose={() => setShowPreview(false)}
         />
       ) : null}
 
@@ -574,10 +648,7 @@ function TakeoffEditor({
 
       <AiAssistant />
 
-      <LoadingModal
-        show={busyMessage !== null}
-        message={busyMessage ?? ""}
-      />
+      <LoadingModal show={busyMessage !== null} message={busyMessage ?? ""} />
     </div>
   );
 }

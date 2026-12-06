@@ -6,6 +6,8 @@ import { ViewFileModalComp } from "@/modules/projects/components/viewFileModalCo
 import {
   fontClass,
   iconButton,
+  modalOverlayClass,
+  modalPanelClass,
 } from "@/modules/projects/components/projects.styles";
 import type {
   DocumentType,
@@ -82,12 +84,10 @@ export function FileModalComp({
   if (!open) return null;
 
   return (
-    <div
-      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
-    >
-      <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
-          <h2 className="text-sm font-semibold text-[#18181b]">
+    <div className={`${fontClass} ${modalOverlayClass}`}>
+      <div className={`${modalPanelClass} flex max-h-[80vh] max-w-2xl flex-col`}>
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
+          <h2 className="text-sm font-semibold text-[#f2efe6]">
             Project documents
           </h2>
           <button
@@ -100,10 +100,10 @@ export function FileModalComp({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f5f6] p-3.5">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#151515] p-3.5">
           {files.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#71717a]">
-              <AiOutlineFile size={28} className="text-[#a1a1aa]" />
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#a8a496]">
+              <AiOutlineFile size={28} className="text-[#8a8678]" />
               <p className="text-xs">No documents found</p>
             </div>
           ) : (
@@ -116,11 +116,11 @@ export function FileModalComp({
                 return (
                   <section
                     key={group.type}
-                    className="rounded-xl border border-[#d4d4d8] bg-white"
+                    className="border border-[#2a2a2a] bg-[#1f1f1f]"
                   >
-                    <div className="flex h-8 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+                    <div className="flex h-8 items-center justify-between border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
                       <span>{group.title}</span>
-                      <span className="font-normal tabular-nums text-[#71717a]">
+                      <span className="font-normal tabular-nums text-[#8a8678]">
                         {groupFiles.length}
                       </span>
                     </div>
@@ -137,7 +137,7 @@ export function FileModalComp({
                           />
                         ))
                       ) : (
-                        <p className="px-1 py-1 text-[11px] text-[#a1a1aa]">
+                        <p className="px-1 py-1 text-[11px] text-[#8a8678]">
                           None
                         </p>
                       )}

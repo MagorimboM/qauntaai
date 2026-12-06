@@ -11,6 +11,7 @@ import { ConfirmDeletionModal } from "@/modules/settings/components/confirmDelet
 import { LoadError } from "@/common/components/loadError";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 import {
+  PanelCenter,
   SettingsPanel,
   settingsInput,
   settingsPrimaryButton,
@@ -126,41 +127,42 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
     setMembers((prev) => prev.filter((item) => item.id !== member.id));
   }
 
-  const emptyText = "px-3.5 py-6 text-[11px] text-[#71717a]";
-
   return (
     <SettingsPanel
       icon={<AiOutlineTeam size={14} />}
       title="Team members"
       meta={isLoading ? "" : members.length}
+      className="h-full min-h-[320px]"
     >
       {isLoading ? (
-        <p className={emptyText}>Loading team…</p>
+        <PanelCenter>Loading team…</PanelCenter>
       ) : hasLoadError ? (
-        <LoadError
-          message="Couldn't load the team members."
-          onRetry={() => setAttempt((count) => count + 1)}
-        />
+        <div className="flex flex-1 items-center justify-center">
+          <LoadError
+            message="Couldn't load the team members."
+            onRetry={() => setAttempt((count) => count + 1)}
+          />
+        </div>
       ) : members.length > 0 ? (
-        <ul className="flex flex-col">
+        <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {members.map((member) => (
             <li
               key={member.id}
-              className="group flex items-center gap-2.5 border-b border-[#f0f0f1] px-3 py-2 transition-colors hover:bg-[#fafafa]"
+              className="group flex items-center gap-3 border-b border-[#2a2a2a] px-5 py-3 transition-colors hover:bg-[#242424]"
             >
-              <span className="grid size-8 shrink-0 select-none place-items-center rounded-lg border border-[#e4e4e7] bg-[#f5f5f6] text-[10px] font-semibold uppercase text-[#52525b]">
+              <span className="grid size-9 shrink-0 select-none place-items-center rounded-[2px] border border-[#2e2e2e] bg-[#151515] text-xs font-semibold uppercase text-[#f4e0ad]">
                 {(member.name[0] ?? "") + (member.lastName[0] ?? "")}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 truncate text-xs font-medium text-[#18181b]">
+                <p className="flex items-center gap-2 truncate text-sm font-medium text-[#f2efe6]">
                   {member.name} {member.lastName}
                   {member.position ? (
-                    <span className="rounded-md bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-medium text-[#52525b]">
+                    <span className="rounded-[2px] border border-[#2e2e2e] px-1.5 py-0.5 text-[11px] font-medium text-[#a8a496]">
                       {member.position}
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-0.5 truncate text-[11px] tabular-nums text-[#71717a]">
+                <p className="mt-0.5 truncate text-xs tabular-nums text-[#a8a496]">
                   {member.email}
                   {member.phoneNumber ? ` · ${member.phoneNumber}` : ""}
                 </p>
@@ -169,7 +171,7 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
                 onClick={() => setMemberToDelete(member)}
                 aria-label={`Remove ${member.name} ${member.lastName}`}
                 title="Remove team member"
-                className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] opacity-0 transition hover:bg-[#fef2f2] hover:text-[#b91c1c] focus-visible:opacity-100 group-hover:opacity-100"
+                className="grid size-8 cursor-pointer place-items-center rounded-[2px] text-[#8a8678] opacity-0 transition hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a] focus-visible:opacity-100 group-hover:opacity-100"
               >
                 <FiTrash2 size={14} />
               </button>
@@ -177,14 +179,12 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
           ))}
         </ul>
       ) : (
-        <p className={`${emptyText} border-b border-[#f0f0f1]`}>
-          No team members yet.
-        </p>
+        <PanelCenter>No team members yet.</PanelCenter>
       )}
 
       {showForm ? (
-        <div className="flex flex-col gap-3 rounded-b-xl bg-[#fafafa] p-3">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex shrink-0 flex-col gap-3 border-t border-[#2a2a2a] bg-[#151515] p-5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <input
               placeholder="First name"
               aria-label="First name"
@@ -220,13 +220,13 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               aria-label="Position"
               value={newMember.position}
               onChange={(e) => updateField("position", e.target.value)}
-              className={`${settingsInput} lg:col-span-2`}
+              className={`${settingsInput} sm:col-span-2`}
             />
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <p
-              className="min-w-0 truncate text-[11px] text-[#b91c1c]"
+              className="min-w-0 truncate text-xs text-[#ff8a7a]"
               role={errorMessage ? "alert" : undefined}
             >
               {errorMessage}
@@ -252,9 +252,9 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          className="flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-b-xl bg-[#fafafa] px-3 text-left text-xs font-medium text-[#c2410c] transition-colors hover:bg-[#fff7ed]"
+          className="flex h-11 w-full shrink-0 cursor-pointer items-center gap-2 border-t border-[#2a2a2a] bg-[#151515] px-5 text-left text-sm font-medium text-[#f4e0ad] transition-colors hover:bg-[#262626]"
         >
-          <span className="text-sm leading-none">+</span>
+          <span className="text-base leading-none">+</span>
           Add new team member
         </button>
       )}

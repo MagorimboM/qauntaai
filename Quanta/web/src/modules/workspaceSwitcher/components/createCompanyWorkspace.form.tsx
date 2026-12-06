@@ -5,6 +5,10 @@ import flags from "react-phone-number-input/flags";
 import { postNewWorkspace } from "@/modules/workspaceSwitcher/api/api";
 import { CreatingWorkspaceModal } from "@/modules/workspaceSwitcher/components/creatingWorkspace.modal";
 import {
+  primaryButton,
+  secondaryButton,
+} from "@/modules/workspaceSwitcher/components/workspaceSwitcher.styles";
+import {
   validateCompanyWorkspace,
   type CompanyWorkspaceField,
 } from "@/modules/workspaceSwitcher/contracts/createCompanyWorkspace.schema";
@@ -12,14 +16,14 @@ import {
 // The most a policy PDF can weigh (the backend has the same limit)
 const MAX_POLICY_BYTES = 10 * 1024 * 1024;
 
-// Shared look for every field in this form: compact, grey borders, and the
-// accent ring on focus (red once the field has an error)
-const labelClass = "mb-1 block text-[11px] font-medium text-[#52525b]";
+// Shared look for every field in this form: dark inputs with a hairline border,
+// and the gold ring on focus (red once the field has an error)
+const labelClass = "mb-1 block text-[13px] text-[#a8a496]";
 function inputClass(hasError: boolean) {
-  return `h-8 w-full rounded-lg border bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] focus:ring-2 ${
+  return `h-9 w-full rounded-[2px] border bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8678] focus:ring-2 ${
     hasError
-      ? "border-[#b91c1c] focus:border-[#b91c1c] focus:ring-[#b91c1c]/10"
-      : "border-[#d4d4d8] focus:border-[#c2410c] focus:ring-[#c2410c]/10"
+      ? "border-[#ff8a7a] focus:border-[#ff8a7a] focus:ring-[#ff8a7a]/15"
+      : "border-[#2e2e2e] focus:border-[#f4e0ad] focus:ring-[#f4e0ad]/15"
   }`;
 }
 
@@ -27,11 +31,11 @@ function inputClass(hasError: boolean) {
 // "Choose file" button is reached with Tailwind's file: variant.
 function fileInputClass(hasError: boolean) {
   return [
-    "block w-full cursor-pointer overflow-hidden rounded-lg border bg-white text-xs text-[#52525b] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2",
+    "block w-full cursor-pointer overflow-hidden rounded-[2px] border bg-[#151515] text-sm text-[#a8a496] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2",
     hasError
-      ? "border-[#b91c1c] focus:ring-[#b91c1c]/10"
-      : "border-[#d4d4d8] focus:border-[#c2410c] focus:ring-[#c2410c]/10",
-    "file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:border-r file:border-[#d4d4d8] file:bg-[#fafafa] file:px-3 file:text-xs file:font-medium file:text-[#27272a] hover:file:bg-[#f4f4f5]",
+      ? "border-[#ff8a7a] focus:ring-[#ff8a7a]/15"
+      : "border-[#2e2e2e] focus:border-[#f4e0ad] focus:ring-[#f4e0ad]/15",
+    "file:mr-3 file:h-9 file:cursor-pointer file:border-0 file:border-r file:border-[#2e2e2e] file:bg-[#262626] file:px-3 file:text-sm file:font-medium file:text-[#f2efe6] hover:file:bg-[#2e2e2e]",
   ].join(" ");
 }
 
@@ -46,22 +50,22 @@ function fileInputClass(hasError: boolean) {
 // It matches the other inputs, and its border turns red when the number is wrong.
 function phoneInputClass(hasError: boolean) {
   return [
-    "flex h-8 w-full items-center gap-2 rounded-lg border bg-white px-2.5 transition-[border-color,box-shadow] duration-150 focus-within:ring-2",
+    "flex h-9 w-full items-center gap-2 rounded-[2px] border bg-[#151515] px-3 transition-[border-color,box-shadow] duration-150 focus-within:ring-2",
     hasError
-      ? "border-[#b91c1c] focus-within:border-[#b91c1c] focus-within:ring-[#b91c1c]/10"
-      : "border-[#d4d4d8] focus-within:border-[#c2410c] focus-within:ring-[#c2410c]/10",
+      ? "border-[#ff8a7a] focus-within:border-[#ff8a7a] focus-within:ring-[#ff8a7a]/15"
+      : "border-[#2e2e2e] focus-within:border-[#f4e0ad] focus-within:ring-[#f4e0ad]/15",
     "[&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:shrink-0 [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:gap-1.5",
     "[&_.PhoneInputCountrySelect]:absolute [&_.PhoneInputCountrySelect]:inset-0 [&_.PhoneInputCountrySelect]:z-10 [&_.PhoneInputCountrySelect]:cursor-pointer [&_.PhoneInputCountrySelect]:opacity-0",
-    "[&_.PhoneInputCountryIcon]:h-3.5 [&_.PhoneInputCountryIcon]:w-5 [&_.PhoneInputCountryIcon]:overflow-hidden [&_.PhoneInputCountryIcon]:rounded-[2px] [&_.PhoneInputCountryIcon]:shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
+    "[&_.PhoneInputCountryIcon]:h-3.5 [&_.PhoneInputCountryIcon]:w-5 [&_.PhoneInputCountryIcon]:overflow-hidden [&_.PhoneInputCountryIcon]:rounded-[2px] [&_.PhoneInputCountryIcon]:shadow-[0_0_0_1px_rgba(255,255,255,0.18)]",
     "[&_.PhoneInputCountryIcon_svg]:block [&_.PhoneInputCountryIcon_svg]:h-full [&_.PhoneInputCountryIcon_svg]:w-full",
-    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#71717a]",
-    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-xs [&_.PhoneInputInput]:text-[#18181b] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#a1a1aa]",
+    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#a8a496]",
+    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-[#f2efe6] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#8a8678]",
   ].join(" ");
 }
 
 function FieldError({ message }: { message?: string | null }) {
   if (!message) return null;
-  return <p className="mt-1 text-[11px] text-[#b91c1c]">{message}</p>;
+  return <p className="mt-1 text-[13px] text-[#ff8a7a]">{message}</p>;
 }
 
 // TODO :: create modal component showing success in creating workspace
@@ -202,7 +206,7 @@ export function CreateCompanyWorkspaceForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          {required ? <span className="ml-0.5 text-[#b91c1c]">*</span> : null}
+          {required ? <span className="ml-0.5 text-[#ff8a7a]">*</span> : null}
         </label>
         <input
           id={title}
@@ -231,7 +235,7 @@ export function CreateCompanyWorkspaceForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          {required ? <span className="ml-0.5 text-[#b91c1c]">*</span> : null}
+          {required ? <span className="ml-0.5 text-[#ff8a7a]">*</span> : null}
         </label>
         <PhoneInput
           id={title}
@@ -255,22 +259,22 @@ export function CreateCompanyWorkspaceForm({
     <>
       <div
         title="background"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-sm tracking-[-0.01em]"
         onClick={onClose}
       >
         <div
           title="create-workspace-form"
           onClick={(e) => e.stopPropagation()}
-          className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#e4e4e7] bg-white text-[#18181b] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+          className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-none border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
         >
-          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-5">
-            <h1 className="text-sm font-semibold tracking-[-0.01em] text-[#18181b]">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-5">
+            <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-[#f2efe6]">
               Create company workspace
             </h1>
             <button
               onClick={onClose}
               aria-label="Close"
-              className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
+              className="grid size-8 cursor-pointer place-items-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40"
             >
               <MdClose size={16} />
             </button>
@@ -317,14 +321,14 @@ export function CreateCompanyWorkspaceForm({
                 aria-invalid={policyFileError !== null}
                 className={fileInputClass(policyFileError !== null)}
               />
-              <p className="mt-1 text-[11px] text-[#71717a]">
+              <p className="mt-1 text-[13px] text-[#a8a496]">
                 Optional. A PDF up to 10 MB.
               </p>
               <FieldError message={policyFileError} />
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-[#f0f0f1] pt-4">
-              <p className="text-[11px] font-medium text-[#52525b]">
+            <div className="flex flex-col gap-3 border-t border-[#2a2a2a] pt-4">
+              <p className="text-[13px] font-medium text-[#f2efe6]">
                 Primary contact
               </p>
               {textField("contactName", "Contact Name", "company-contact-name")}
@@ -348,21 +352,18 @@ export function CreateCompanyWorkspaceForm({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] bg-[#fafafa] px-5 py-3">
-            <p className="min-w-0 truncate text-[11px] text-[#b91c1c]" role="alert">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#2a2a2a] bg-[#1a1a1a] px-5 py-3">
+            <p className="min-w-0 truncate text-[13px] text-[#ff8a7a]" role="alert">
               {submitError}
             </p>
             <div className="flex shrink-0 gap-2">
-              <button
-                onClick={onClose}
-                className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
-              >
+              <button onClick={onClose} className={secondaryButton}>
                 Cancel
               </button>
               <button
                 onClick={() => submitForm()}
                 disabled={showCreatingWorkspaceModal}
-                className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-50"
+                className={primaryButton}
               >
                 Create workspace
               </button>

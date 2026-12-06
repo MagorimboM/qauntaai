@@ -1,12 +1,16 @@
-import { MdOutlineLayers, MdOutlineSearch } from "react-icons/md";
+import { MdOutlineSearch } from "react-icons/md";
 import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
+import { getRecipeClassNames } from "@/modules/recipeLibrary/contracts/recipeClassNames";
 import { LoadError } from "@/common/components/loadError";
-import { badgeClass } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 
 // The recipes of the current page as selectable rows, a placeholder while they
 // load, or a message when there are none. Clicking a row only selects it; the
 // detail panel beside the list shows it and holds its edit, archive and delete
 // actions.
+//
+// Each row: the name and "per m² · 6 components" on the left; the category and
+// its site and building classes on the right. The classes show once the backend
+// sends them (see recipeClassNames.ts).
 export function RecipeList({
   recipeList,
   isLoading,
@@ -28,14 +32,16 @@ export function RecipeList({
   if (isLoading) {
     return (
       <div>
-        {Array.from({ length: 5 }).map((_, index) => (
+        {Array.from({ length: 6 }).map((_, index) => (
           <div
             key={index}
-            className="animate-pulse border-b border-[#f0f0f1] px-3 py-3"
+            className="flex animate-pulse items-center gap-3.5 border-b border-[#2a2a2a] px-5 py-3"
           >
-            <div className="h-3.5 w-2/3 rounded bg-[#f5f5f6]" />
-            <div className="mt-2 h-3 w-5/6 rounded bg-[#f5f5f6]" />
-            <div className="mt-2.5 h-3 w-1/4 rounded bg-[#f5f5f6]" />
+            <div className="flex-1">
+              <div className="h-3.5 w-2/3 bg-[#262626]" />
+              <div className="mt-2 h-3 w-1/3 bg-[#262626]" />
+            </div>
+            <div className="h-8 w-28 bg-[#262626]" />
           </div>
         ))}
       </div>
@@ -49,14 +55,14 @@ export function RecipeList({
   if (recipeList.length === 0) {
     return (
       <div className="flex h-52 flex-col items-center justify-center text-center">
-        <MdOutlineSearch size={20} className="text-[#a1a1aa]" />
-        <p className="mt-2 text-xs font-medium text-[#27272a]">
+        <MdOutlineSearch size={20} className="text-[#8a8678]" />
+        <p className="mt-2 text-sm font-medium text-[#f2efe6]">
           {isArchivedView ? "No archived recipes" : "No matching recipes"}
         </p>
-        <p className="mt-0.5 text-[11px] text-[#71717a]">
+        <p className="mt-0.5 text-xs text-[#a8a496]">
           {isArchivedView
             ? "Recipes you archive appear here."
-            : "Try a different search term or category."}
+            : "Try a different search term or filter."}
         </p>
       </div>
     );
@@ -67,44 +73,50 @@ export function RecipeList({
       {recipeList.map((recipe) => {
         const active = recipe.recipeId === selectedRecipeId;
         const count = recipe.recipeMaterials.length;
+        const { building, site } = getRecipeClassNames(recipe);
+        const classLine = [
+          site.length > 0 ? `Site ${site.join(", ")}` : "",
+          building.length > 0 ? `Class ${building.join(", ")}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
         return (
           <button
             key={recipe.recipeId}
             type="button"
             onClick={() => onSelectRecipe(recipe.recipeId)}
             aria-pressed={active}
-            className={`block w-full cursor-pointer border-b border-l-2 border-b-[#f0f0f1] px-3 py-2.5 text-left transition-colors ${
+            className={`flex w-full cursor-pointer items-center gap-3.5 border-b border-l-2 border-b-[#2a2a2a] px-5 py-3 text-left outline-none transition-colors focus-visible:bg-[#242424] ${
               active
-                ? "border-l-[#c2410c] bg-[#fff7ed]"
-                : "border-l-transparent hover:bg-[#fafafa]"
+                ? "border-l-[#f4e0ad] bg-[#242424]"
+                : "border-l-transparent hover:bg-[#242424]"
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <h3
-                className={`min-w-0 text-xs font-medium leading-snug ${
-                  active ? "text-[#c2410c]" : "text-[#18181b]"
-                }`}
-              >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-[#f2efe6]">
                 {recipe.recipeName}
-              </h3>
-              <span className={`${badgeClass} shrink-0 bg-white`}>
-                {recipe.recipeUnit}
               </span>
-            </div>
-
-            {recipe.recipeDescription ? (
-              <p className="mt-1 truncate text-[11px] text-[#71717a]">
-                {recipe.recipeDescription}
-              </p>
-            ) : null}
-
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[#71717a]">
-              <span className="truncate">{recipe.categoryName}</span>
-              <span className="flex shrink-0 items-center gap-1 tabular-nums">
-                <MdOutlineLayers size={13} className="text-[#a1a1aa]" />
-                {count} component{count === 1 ? "" : "s"}
+              <span className="block truncate text-[13px] text-[#a8a496]">
+                per {recipe.recipeUnit} · {count} component
+                {count === 1 ? "" : "s"}
               </span>
-            </div>
+            </span>
+
+            <span className="min-w-[132px] max-w-[45%] shrink-0 text-right">
+              <span className="block truncate text-[13px] font-medium text-[#f2efe6]">
+                {recipe.categoryName}
+              </span>
+              {classLine ? (
+                <span className="block truncate text-[13px] text-[#a8a496]">
+                  {classLine}
+                </span>
+              ) : null}
+            </span>
+
+            <span aria-hidden="true" className="text-base text-[#f4e0ad]">
+              &rsaquo;
+            </span>
           </button>
         );
       })}

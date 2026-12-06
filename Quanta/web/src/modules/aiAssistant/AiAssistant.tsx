@@ -84,19 +84,19 @@ export function AiAssistant() {
     <>
       {chatOpen && (
         <div
-          className={`${fontClass} absolute bottom-5 right-5 z-30 flex h-[540px] w-[380px] flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]`}
+          className={`${fontClass} absolute bottom-5 right-5 z-30 flex h-[540px] w-[380px] flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] shadow-[0_24px_60px_rgba(0,0,0,0.6)]`}
         >
           {/* Header */}
-          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-3.5">
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-[#18181b] text-white">
+              <span className="flex size-7 items-center justify-center rounded-[2px] border border-[#2e2e2e] bg-[#151515] text-[#f4e0ad]">
                 <Sparkles className="size-3.5" />
               </span>
               <div className="leading-tight">
-                <div className="text-xs font-semibold text-[#18181b]">
+                <div className="text-xs font-semibold text-[#f2efe6]">
                   AI assistant
                 </div>
-                <div className="text-[11px] text-[#71717a]">
+                <div className="text-[11px] text-[#a8a496]">
                   Reads your uploaded documents
                 </div>
               </div>
@@ -104,16 +104,16 @@ export function AiAssistant() {
             <button
               onClick={() => setChatOpen(false)}
               aria-label="Close assistant"
-              className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6]"
             >
               <X className="size-4" />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-2.5 overflow-auto bg-[#f5f5f6] p-3.5">
+          <div className="flex-1 space-y-2.5 overflow-auto bg-[#151515] p-3.5">
             {chatMessages.length === 0 && !typeIndicator ? (
-              <p className="px-6 py-10 text-center text-[11px] leading-relaxed text-[#71717a]">
+              <p className="px-6 py-10 text-center text-[11px] leading-relaxed text-[#8a8678]">
                 Ask about your specs, drawings and company policies, for example
                 "what concrete strength does the spec call for?"
               </p>
@@ -125,15 +125,15 @@ export function AiAssistant() {
                 className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 {msg.role === "assistant" && (
-                  <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-[#e4e4e7] bg-white text-[#52525b]">
+                  <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[2px] border border-[#2e2e2e] bg-[#1f1f1f] text-[#f4e0ad]">
                     <Sparkles className="size-3" />
                   </span>
                 )}
                 <div
-                  className={`max-w-[80%] whitespace-pre-wrap rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                  className={`max-w-[80%] whitespace-pre-wrap rounded-[2px] px-3 py-2 text-xs leading-relaxed ${
                     msg.role === "user"
-                      ? "rounded-br-sm border border-[#fed7aa] bg-[#fff7ed] text-[#27272a]"
-                      : "rounded-bl-sm border border-[#e4e4e7] bg-white text-[#27272a]"
+                      ? "border border-[#2e2e2e] bg-[#242424] text-[#f2efe6]"
+                      : "border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6]"
                   }`}
                 >
                   {msg.content}
@@ -142,16 +142,16 @@ export function AiAssistant() {
             ))}
             {typeIndicator && (
               <div className="flex justify-start">
-                <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-[#e4e4e7] bg-white text-[#52525b]">
+                <span className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[2px] border border-[#2e2e2e] bg-[#1f1f1f] text-[#f4e0ad]">
                   <Sparkles className="size-3" />
                 </span>
                 <div
-                  className="flex items-center gap-1 rounded-xl rounded-bl-sm border border-[#e4e4e7] bg-white px-3 py-2.5"
+                  className="flex items-center gap-1 rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-3 py-2.5"
                   aria-label="Assistant is typing"
                 >
-                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa]" />
-                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa] [animation-delay:150ms]" />
-                  <span className="size-1 animate-pulse rounded-full bg-[#a1a1aa] [animation-delay:300ms]" />
+                  <span className="size-1 animate-pulse rounded-full bg-[#8a8678]" />
+                  <span className="size-1 animate-pulse rounded-full bg-[#8a8678] [animation-delay:150ms]" />
+                  <span className="size-1 animate-pulse rounded-full bg-[#8a8678] [animation-delay:300ms]" />
                 </div>
               </div>
             )}
@@ -159,7 +159,7 @@ export function AiAssistant() {
           </div>
 
           {/* Input */}
-          <div className="shrink-0 border-t border-[#e4e4e7] bg-white p-2.5">
+          <div className="shrink-0 border-t border-[#2a2a2a] bg-[#1f1f1f] p-2.5">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -169,13 +169,13 @@ export function AiAssistant() {
                   if (e.key === "Enter") submitMessage();
                 }}
                 placeholder="Ask about your documents…"
-                className="h-8 flex-1 rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] outline-none transition-colors placeholder:text-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
+                className="h-8 flex-1 rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none transition-colors placeholder:text-[#8a8678] focus:border-[#f4e0ad]"
               />
               <button
                 onClick={() => submitMessage()}
                 disabled={!canSend}
                 aria-label="Send message"
-                className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#c2410c] text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Send className="size-3.5" />
               </button>
@@ -184,14 +184,19 @@ export function AiAssistant() {
         </div>
       )}
 
-      {/* Floating open button */}
+      {/* Floating open button, with a label that says what it is for */}
       {!chatOpen && (
         <button
           onClick={() => setChatOpen(true)}
-          aria-label="Open assistant"
-          className="absolute bottom-5 right-5 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full bg-[#18181b] text-white shadow-[0_12px_30px_rgba(24,24,27,0.25)] transition-colors hover:bg-[#27272a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40"
+          aria-label="Ask your assistant about your uploaded building spec"
+          className={`${fontClass} group absolute bottom-24 right-14 z-20 flex cursor-pointer items-center gap-2.5 focus-visible:outline-none`}
         >
-          <Sparkles className="size-4" />
+          <span className="rounded-[2px] border border-[#2e2e2e] bg-[#1f1f1f] px-3 py-2 text-xs font-medium text-[#f2efe6] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-colors group-hover:border-[#f4e0ad]">
+            Ask your assistant about your uploaded building spec
+          </span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f4e0ad] text-[#1f1f1f] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-colors group-hover:bg-[#fff1cc] group-focus-visible:ring-2 group-focus-visible:ring-[#f4e0ad]/40">
+            <Sparkles className="size-4" />
+          </span>
         </button>
       )}
     </>

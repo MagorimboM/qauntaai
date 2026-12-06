@@ -37,32 +37,32 @@ export function GlobalErrorComp({ children }: { children: ReactNode }) {
 
       {globalErrorMessage != null ? (
         // z-60: above every other modal (the shadcn dialogs sit at z-50)
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#18181b]/30 p-4 font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] backdrop-blur-sm">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] backdrop-blur-sm">
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="global-error-title"
             aria-describedby="global-error-message"
-            className="flex w-full max-w-md items-start gap-3 rounded-xl border border-[#d4d4d8] bg-white p-4 text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+            className="flex w-full max-w-md items-start gap-3 rounded-[10px] border border-[#2a2a2a] bg-[#1f1f1f] p-4 text-[#f2efe6]"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#fef2f2] text-[#b91c1c]">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#ff8a7a]/10 text-[#ff8a7a]">
               <AlertCircle className="size-4" />
             </span>
 
             <div className="min-w-0 flex-1">
               <h2
                 id="global-error-title"
-                className="text-xs font-semibold text-[#18181b]"
+                className="text-xs font-semibold text-[#f2efe6]"
               >
                 {globalErrorMessage.type}
-                <span className="font-normal text-[#71717a]">
+                <span className="font-normal text-[#a8a496]">
                   {" "}
                   — {globalErrorMessage.code}
                 </span>
               </h2>
               <p
                 id="global-error-message"
-                className="mt-1 text-xs leading-relaxed text-[#52525b]"
+                className="mt-1 text-xs leading-relaxed text-[#a8a496]"
               >
                 {globalErrorMessage.message}
               </p>
@@ -72,7 +72,7 @@ export function GlobalErrorComp({ children }: { children: ReactNode }) {
               ref={okButtonRef}
               type="button"
               onClick={() => clearGlobalError()}
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-lg border border-[#2e2e2e] bg-transparent px-3 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30"
             >
               OK
             </button>

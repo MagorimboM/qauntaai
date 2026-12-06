@@ -37,7 +37,7 @@ export function WorksSpaceShell({ children }: { children: ReactNode }) {
   }, []);
   console.log(companyInformation.name);
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#151515] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-[#f2efe6]">
       <SideBarComp />
       <main className="flex h-full w-full flex-1 flex-col">
         <div className="flex min-h-0 flex-1">{children}</div>

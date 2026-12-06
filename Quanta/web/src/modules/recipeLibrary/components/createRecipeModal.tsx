@@ -29,14 +29,16 @@ import {
   iconButton,
   inputClass,
   labelClass,
+  modalPanelClass,
   primaryButton,
   secondaryButton,
+  stripClass,
   textareaClass,
 } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
-// A white panel with a grey title strip, one per group of fields
+// A dark panel with a title strip, one per group of fields
 function Section({
   title,
   className = "",
@@ -48,11 +50,9 @@ function Section({
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-xl border border-[#d4d4d8] bg-white ${className}`}
+      className={`flex min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] ${className}`}
     >
-      <div className="flex h-8 shrink-0 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
-        {title}
-      </div>
+      <div className={stripClass}>{title}</div>
       {children}
     </section>
   );
@@ -357,19 +357,19 @@ export function CreateRecipeModal<TCreated>({
   return (
     <>
       <div
-        className={`${fontClass} fixed inset-0 z-55 flex items-center justify-center bg-[#18181b]/30 p-2 backdrop-blur-sm`}
+        className={`${fontClass} fixed inset-0 z-55 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm`}
         onClick={isSaving ? undefined : onClose}
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+          className={`${modalPanelClass} flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col`}
         >
-          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e4e4e7] px-4">
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#2a2a2a] px-4">
             <div className="flex min-w-0 items-baseline gap-3">
-              <h1 className="text-sm font-semibold text-[#18181b]">
+              <h1 className="text-sm font-semibold text-[#f2efe6]">
                 Create recipe
               </h1>
-              <p className="truncate text-[11px] text-[#71717a]">
+              <p className="truncate text-[11px] text-[#a8a496]">
                 Describe what 1 unit of this work needs. Quantities are per 1 unit.
               </p>
             </div>
@@ -383,14 +383,14 @@ export function CreateRecipeModal<TCreated>({
             </button>
           </div>
 
-          <div className="flex min-h-0 flex-1 gap-3.5 bg-[#f5f5f6] p-3.5">
+          <div className="flex min-h-0 flex-1 gap-3.5 bg-[#151515] p-3.5">
             {/* Left: the recipe's own details, and where it applies */}
             <div className="flex w-[400px] shrink-0 flex-col gap-3.5 overflow-y-auto">
               <Section title="Recipe details">
                 <div className="flex flex-col gap-3 p-3">
                   <div className="flex flex-col gap-1">
                     <label htmlFor="recipe-name" className={labelClass}>
-                      Name<span className="ml-0.5 text-[#b91c1c]">*</span>
+                      Name<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <input
                       id="recipe-name"
@@ -404,7 +404,7 @@ export function CreateRecipeModal<TCreated>({
 
                   <div className="flex flex-col gap-1">
                     <label htmlFor="recipe-category" className={labelClass}>
-                      Category<span className="ml-0.5 text-[#b91c1c]">*</span>
+                      Category<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <select
                       id="recipe-category"
@@ -422,7 +422,7 @@ export function CreateRecipeModal<TCreated>({
                     <button
                       type="button"
                       onClick={openCreateCategory}
-                      className="flex cursor-pointer items-center gap-1 self-start py-0.5 text-[11px] font-medium text-[#c2410c] hover:text-[#9a3412] hover:underline"
+                      className="flex cursor-pointer items-center gap-1 self-start py-0.5 text-[11px] font-medium text-[#f4e0ad] hover:text-[#fff1cc] hover:underline"
                     >
                       <MdAdd size={12} />
                       Create new category
@@ -431,7 +431,7 @@ export function CreateRecipeModal<TCreated>({
 
                   <div className="flex flex-col gap-1">
                     <label htmlFor="recipe-unit" className={labelClass}>
-                      Per (unit)<span className="ml-0.5 text-[#b91c1c]">*</span>
+                      Per (unit)<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <input
                       id="recipe-unit"
@@ -504,10 +504,10 @@ export function CreateRecipeModal<TCreated>({
             </Section>
           </div>
 
-          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#2a2a2a] px-4">
             <p
               className={`min-w-0 truncate text-xs ${
-                errorMessage ? "text-[#b91c1c]" : "text-[#71717a]"
+                errorMessage ? "text-[#ff8a7a]" : "text-[#a8a496]"
               }`}
             >
               {errorMessage ??

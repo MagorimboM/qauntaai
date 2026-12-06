@@ -1,34 +1,44 @@
 import type { ReactNode } from "react";
 
-// The shell every settings section sits in: a white panel with a grey title
+// Inter at the same size as the page text on Projects and Recipes
+export const settingsFont =
+  "font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em]";
+
+// The shell every settings section sits in: a dark square panel with a title
 // strip (icon, title, optional count) and an optional footer bar for actions.
+// It stretches to the height it is given, and its body fills what is left, so
+// empty states can sit in the middle of the panel.
 export function SettingsPanel({
   icon,
   title,
   meta,
   children,
   footer,
+  className = "",
 }: {
   icon: ReactNode;
   title: string;
   meta?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="flex w-full flex-col rounded-xl border border-[#d4d4d8] bg-white">
-      <div className="flex h-8 shrink-0 items-center justify-between rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
-        <h2 className="flex items-center gap-1.5">
-          <span className="text-[#71717a]">{icon}</span>
+    <section
+      className={`flex w-full flex-col border border-[#2a2a2a] bg-[#1f1f1f] ${className}`}
+    >
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-5 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
+        <h2 className="flex items-center gap-2">
+          <span className="text-[#f4e0ad]">{icon}</span>
           {title}
         </h2>
         {meta ? (
-          <span className="font-normal tabular-nums text-[#71717a]">{meta}</span>
+          <span className="font-normal tabular-nums text-[#a8a496]">{meta}</span>
         ) : null}
       </div>
-      {children}
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       {footer ? (
-        <div className="rounded-b-xl border-t border-[#e4e4e7] bg-[#fafafa] px-3 py-2.5">
+        <div className="shrink-0 border-t border-[#2a2a2a] bg-[#151515] px-5 py-3">
           {footer}
         </div>
       ) : null}
@@ -36,13 +46,22 @@ export function SettingsPanel({
   );
 }
 
-// Shared look for the settings inputs: compact, grey border, accent ring on focus
-export const settingsLabel = "mb-1 block text-[11px] font-medium text-[#52525b]";
-export const settingsInput =
-  "h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10";
+// A message sitting in the middle of a panel's body (loading, empty)
+export function PanelCenter({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-10 text-center text-sm text-[#a8a496]">
+      {children}
+    </div>
+  );
+}
 
-// Shared buttons for the panel footers
+// Shared look for the settings inputs: dark, square, gold edge on focus
+export const settingsLabel = "mb-1.5 block text-xs font-medium text-[#a8a496]";
+export const settingsInput =
+  "h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20";
+
+// Shared buttons for the panel footers: gold fill is the one main action
 export const settingsSecondaryButton =
-  "inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-9 cursor-pointer items-center rounded-[2px] border border-[#3a3a3a] bg-transparent px-4 text-sm font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
 export const settingsPrimaryButton =
-  "inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-9 cursor-pointer items-center rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#f4e0ad]";

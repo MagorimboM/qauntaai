@@ -29,15 +29,15 @@ export function SearchBar({
   }, []);
 
   return (
-    <label className="flex h-8 w-full items-center gap-2 rounded-lg border border-[#d4d4d8] bg-white px-2.5 transition-colors focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c]/10">
-      <FiSearch size={14} className="shrink-0 text-[#a1a1aa]" />
+    <label className="flex h-9 w-full items-center gap-2 rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 transition-colors focus-within:border-[#f4e0ad] focus-within:ring-2 focus-within:ring-[#f4e0ad]/20">
+      <FiSearch size={15} className="shrink-0 text-[#8a8678]" />
       <input
         value={userInput}
         onChange={(e) => handleChange(e.target.value)}
         type="text"
         aria-label="Search recipes"
-        placeholder="Search recipes by name or description…"
-        className="w-full bg-transparent text-xs text-[#27272a] outline-none placeholder:text-[#a1a1aa]"
+        placeholder="Search by name or description"
+        className="w-full bg-transparent text-sm text-[#f2efe6] outline-none placeholder:text-[#8a8678]"
       />
     </label>
   );

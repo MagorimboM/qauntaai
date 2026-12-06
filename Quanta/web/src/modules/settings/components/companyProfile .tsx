@@ -8,6 +8,7 @@ import type { CompanyProfileFields } from "@/modules/settings/contracts/settings
 import type { CompanyProfileDetails } from "@/modules/settings/contracts/settings.response.contracts";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 import {
+  PanelCenter,
   SettingsPanel,
   settingsInput,
   settingsLabel,
@@ -127,8 +128,8 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
         form ? (
           <div className="flex items-center justify-between gap-3">
             <p
-              className={`min-w-0 truncate text-[11px] ${
-                errorMessage ? "text-[#b91c1c]" : "text-[#71717a]"
+              className={`min-w-0 truncate text-xs ${
+                errorMessage ? "text-[#ff8a7a]" : "text-[#a8a496]"
               }`}
               role={errorMessage ? "alert" : undefined}
             >
@@ -160,7 +161,7 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
       }
     >
       {form ? (
-        <div className="grid grid-cols-1 gap-x-3 gap-y-3.5 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           {FIELDS.map(({ key, label, type, wide }) => (
             <div key={key} className={wide ? "sm:col-span-2" : ""}>
               <label htmlFor={`company-${key}`} className={settingsLabel}>
@@ -177,9 +178,7 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
           ))}
         </div>
       ) : (
-        <p className="px-3.5 py-6 text-[11px] text-[#71717a]">
-          Loading company details…
-        </p>
+        <PanelCenter>Loading company details…</PanelCenter>
       )}
     </SettingsPanel>
   );

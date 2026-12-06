@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { MdAdd } from "react-icons/md";
 import { SearchBarComp } from "@/modules/projects/components/searchBarComp";
 import { ListOfProjects } from "@/modules/projects/components/listOfProjects";
 import { ProjectDetailCard } from "@/modules/projects/components/projectDetailCard";
 import { NewProjectForm } from "@/modules/projects/components/newProject.form";
 import {
-  fontClass,
+  pageFontClass,
   panelClass,
-  panelTitleClass,
-  primaryButton,
-  secondaryButton,
+  primaryButtonLarge,
 } from "@/modules/projects/components/projects.styles";
 import { getListOfProjects } from "@/modules/projects/api/api";
 import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
@@ -17,10 +14,32 @@ import { getActiveScope } from "@/common/storage/activeScope";
 
 const PAGE_SIZE = 10;
 
+// TODO :: [backend] The list endpoint must accept `status` ("in_progress" or
+// "completed") and filter on it, and GetListOfProjectsRequest needs
+// `status?: string` (and api.ts must pass it as a param). Confirm these values
+// match what the database stores. Until then the pills have no effect.
+type StatusFilter = "all" | "in_progress" | "completed";
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "in_progress", label: "In progress" },
+  { value: "completed", label: "Completed" },
+];
+
+// Up to five page numbers around the current page: 1 2 3 4 5, or 4 5 6 7 8
+function pageWindow(current: number, total: number): number[] {
+  const size = 5;
+  const end = Math.min(total, Math.max(1, current - 2) + size - 1);
+  const start = Math.max(1, end - size + 1);
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
+const pageButton =
+  "h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent";
+
 /**
  * The list of the company's projects, each one a quantity takeoff. The user
- * can search them, page through them, select one to see its details, and open
- * its takeoff.
+ * can search them, filter by status, page through them, select one to see its
+ * details, and open its bill of quantities.
  *
  * The page is about one company, so a personal workspace (no company) shows a
  * message instead. TODO :: [backend] personal projects (no company), then drop it.
@@ -35,6 +54,7 @@ export function ProjectsPage() {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -49,6 +69,8 @@ export function ProjectsPage() {
   const latestRequest = useRef<number>(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const firstShown = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const lastShown = Math.min(currentPage * PAGE_SIZE, totalCount);
 
   // Until one is clicked (or if the selected one is no longer on this page),
   // the first project on the page is the selected one
@@ -57,7 +79,11 @@ export function ProjectsPage() {
     projects[0] ??
     null;
 
-  async function loadProjects(term: string, page: number) {
+  async function loadProjects(
+    term: string,
+    page: number,
+    status: StatusFilter,
+  ) {
     if (!companyId) return;
     const requestId = ++latestRequest.current;
     setIsLoading(true);
@@ -68,6 +94,7 @@ export function ProjectsPage() {
         term,
         page,
         limit: PAGE_SIZE,
+        status: status === "all" ? undefined : status,
       });
       if (requestId !== latestRequest.current) return;
       setProjects(response.projects);
@@ -81,15 +108,16 @@ export function ProjectsPage() {
   }
 
   // A different company starts from a clean slate: nothing of the previous
-  // company's list, selection, search or page is kept
+  // company's list, selection, search, filter or page is kept
   useEffect(() => {
     setProjects([]);
     setSelectedId(null);
     setSearchTerm("");
+    setStatusFilter("all");
     setCurrentPage(1);
     setTotalCount(0);
     setSearchKey((key) => key + 1);
-    loadProjects("", 1);
+    loadProjects("", 1, "all");
     // Runs only when the company changes; loadProjects is a fresh closure on
     // that render, so it already sees the new companyId.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,32 +127,41 @@ export function ProjectsPage() {
   function handleSearch(term: string) {
     setSearchTerm(term);
     setCurrentPage(1);
-    loadProjects(term, 1);
+    loadProjects(term, 1, statusFilter);
+  }
+
+  // So does a new filter
+  function handleStatusFilter(status: StatusFilter) {
+    if (status === statusFilter) return;
+    setStatusFilter(status);
+    setCurrentPage(1);
+    loadProjects(searchTerm, 1, status);
   }
 
   function goToPage(page: number) {
-    if (page < 1 || page > totalPages) return;
+    if (page < 1 || page > totalPages || page === currentPage) return;
     setCurrentPage(page);
-    loadProjects(searchTerm, page);
+    loadProjects(searchTerm, page, statusFilter);
   }
 
   // A project was just created. It may belong on any page (or not match the
-  // current search), so go back to the first page of the full list, reload it,
-  // and select the new project.
+  // current search or filter), so go back to the first page of the full list,
+  // reload it, and select the new project.
   function handleProjectCreated(project: ProjectSummary) {
     setSearchTerm("");
     setSearchKey((key) => key + 1);
+    setStatusFilter("all");
     setCurrentPage(1);
     setSelectedId(project.id);
-    loadProjects("", 1);
+    loadProjects("", 1, "all");
   }
 
   if (!companyId) {
     return (
       <div
-        className={`${fontClass} flex flex-1 items-center justify-center bg-[#f5f5f6] p-4`}
+        className={`${pageFontClass} flex flex-1 items-center justify-center bg-[#151515] p-4`}
       >
-        <p className="text-xs text-[#71717a]">
+        <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its projects.
         </p>
       </div>
@@ -133,80 +170,133 @@ export function ProjectsPage() {
 
   return (
     <div
-      className={`${fontClass} flex h-full w-full flex-col bg-[#f5f5f6] text-[#27272a]`}
+      className={`${pageFontClass} flex h-full w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]`}
     >
-      {/* 48px top bar: title, search, new project */}
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
-        <h1 className="w-40 shrink-0 text-sm font-semibold text-[#18181b]">
-          Projects
-        </h1>
-
-        <div className="mx-auto w-full max-w-md">
-          <SearchBarComp key={searchKey} onSearch={handleSearch} />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowNewProjectForm(true)}
-          className={`${primaryButton} shrink-0`}
-        >
-          <MdAdd size={14} />
-          New project
-        </button>
-      </header>
-
-      <main className="grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1.86fr)_minmax(320px,1fr)] gap-3.5 px-[18px] py-3.5">
-        <section className={`${panelClass} overflow-hidden`}>
-          <div className={panelTitleClass}>
-            <span>Active projects</span>
-            <span className="font-normal tabular-nums text-[#71717a]">
-              {totalCount} project{totalCount === 1 ? "" : "s"}
-            </span>
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
+        {/* title and the one primary action */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em]">
+              Projects
+            </h1>
+            <p className="mt-0.5 text-[#a8a496]">
+              Find a project, check its details, then open its bill of
+              quantities.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowNewProjectForm(true)}
+            className={primaryButtonLarge}
+          >
+            + New project
+          </button>
+        </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <ListOfProjects
-              projects={projects}
-              isLoading={isLoading}
-              hasError={loadError}
-              onRetry={() => loadProjects(searchTerm, currentPage)}
-              searchTerm={searchTerm}
-              selectedId={selectedProject?.id ?? null}
-              onSelect={setSelectedId}
-              onCreate={() => setShowNewProjectForm(true)}
-            />
-          </div>
+        <div className="grid min-h-[560px] flex-1 grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] gap-4">
+          {/* the list: search and filter on top, rows, then the pages */}
+          <section
+            aria-label="Projects"
+            className={`${panelClass} overflow-hidden`}
+          >
+            <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#2a2a2a] px-5 py-3.5">
+              <div className="min-w-[220px] max-w-[340px] flex-1">
+                <SearchBarComp key={searchKey} onSearch={handleSearch} />
+              </div>
 
-          {totalCount > 0 ? (
-            <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#e4e4e7] bg-[#fafafa] px-3">
-              <p className="text-[11px] tabular-nums text-[#71717a]">
-                Page {currentPage} of {totalPages} — {totalCount} project
-                {totalCount === 1 ? "" : "s"}
-              </p>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => goToPage(currentPage - 1)}
-                  disabled={currentPage <= 1}
-                  className={`${secondaryButton} h-7`}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToPage(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
-                  className={`${secondaryButton} h-7`}
-                >
-                  Next
-                </button>
+              <div
+                role="group"
+                aria-label="Filter by status"
+                className="ml-auto flex gap-1.5"
+              >
+                {STATUS_FILTERS.map((filter) => {
+                  const on = filter.value === statusFilter;
+                  return (
+                    <button
+                      key={filter.value}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => handleStatusFilter(filter.value)}
+                      className={`h-[30px] cursor-pointer rounded-[2px] border bg-transparent px-3 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none ${
+                        on
+                          ? "border-[#f4e0ad] font-semibold text-[#f4e0ad]"
+                          : "border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          ) : null}
-        </section>
 
-        <ProjectDetailCard project={selectedProject} />
-      </main>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <ListOfProjects
+                projects={projects}
+                isLoading={isLoading}
+                hasError={loadError}
+                onRetry={() =>
+                  loadProjects(searchTerm, currentPage, statusFilter)
+                }
+                searchTerm={searchTerm}
+                isFiltered={statusFilter !== "all"}
+                selectedId={selectedProject?.id ?? null}
+                onSelect={setSelectedId}
+                onCreate={() => setShowNewProjectForm(true)}
+              />
+            </div>
+
+            {totalCount > 0 ? (
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#2a2a2a] px-5 py-2.5">
+                <p className="text-[13px] tabular-nums text-[#a8a496]">
+                  {firstShown} to {lastShown} of {totalCount}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                    className={pageButton}
+                  >
+                    Previous
+                  </button>
+                  {pageWindow(currentPage, totalPages).map((page) =>
+                    page === currentPage ? (
+                      <button
+                        key={page}
+                        type="button"
+                        aria-current="page"
+                        className="h-[30px] min-w-[30px] rounded-[2px] bg-[#f4e0ad] px-2.5 text-[13px] font-semibold text-[#1f1f1f]"
+                      >
+                        {page}
+                      </button>
+                    ) : (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => goToPage(page)}
+                        className={pageButton}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage >= totalPages}
+                    className={pageButton}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          <ProjectDetailCard project={selectedProject} />
+        </div>
+      </div>
 
       {showNewProjectForm ? (
         <NewProjectForm

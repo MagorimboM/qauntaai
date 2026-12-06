@@ -14,15 +14,15 @@ export function LoadingModal({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-100 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 font-['Inter',ui-sans-serif,system-ui,sans-serif] backdrop-blur-sm"
     >
-      <div className="flex flex-col items-center gap-4 rounded-lg border bg-card p-6 shadow-lg">
+      <div className="flex flex-col items-center gap-4 rounded-[10px] border border-[#2a2a2a] bg-[#1f1f1f] p-6">
         <div className="flex items-center gap-1.5">
-          <span className="h-2 w-2 animate-bounce rounded-full bg-foreground [animation-delay:-0.3s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-foreground [animation-delay:-0.15s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-foreground" />
+          <span className="size-2 animate-bounce rounded-full bg-[#f4e0ad] [animation-delay:-0.3s]" />
+          <span className="size-2 animate-bounce rounded-full bg-[#f4e0ad] [animation-delay:-0.15s]" />
+          <span className="size-2 animate-bounce rounded-full bg-[#f4e0ad]" />
         </div>
-        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-xs text-[#a8a496]">{message}</p>
       </div>
     </div>
   );

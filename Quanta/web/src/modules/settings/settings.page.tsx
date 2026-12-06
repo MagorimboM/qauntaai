@@ -1,6 +1,7 @@
 import { CompanyProfile } from "@/modules/settings/components/companyProfile ";
 import { CompanyTeamMembers } from "@/modules/settings/components/companyTeamMembersList";
 import { CompanyStandardsComplianceDocs } from "@/modules/settings/components/companyStandardsCompliantsDocs";
+import { settingsFont } from "@/modules/settings/components/settingsPanel";
 import { getActiveScope } from "@/common/storage/activeScope";
 
 /**
@@ -11,6 +12,10 @@ import { getActiveScope } from "@/common/storage/activeScope";
  * user confirms it in that section, and a problem in one section never blocks
  * the others.
  *
+ * Laid out like Projects and Recipes: a title row, then the sections filling
+ * the page in a full-width column. The company details run full width; the team
+ * and the documents sit side by side below and share the height left.
+ *
  * Settings belong to a company, so a personal workspace (no company) shows a
  * message instead. TODO :: [backend] personal settings, then drop it.
  */
@@ -19,8 +24,10 @@ export function SettingsPage() {
 
   if (!companyId) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#f5f5f6] p-4">
-        <p className="text-xs text-[#71717a]">
+      <div
+        className={`${settingsFont} flex flex-1 items-center justify-center bg-[#151515] p-4`}
+      >
+        <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its settings.
         </p>
       </div>
@@ -28,20 +35,26 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#f5f5f6] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b]">
-      <header className="relative z-20 flex h-12 shrink-0 items-center gap-3 border-b border-[#e4e4e7] bg-white/80 px-[18px] backdrop-blur-md">
-        <h1 className="text-sm font-semibold tracking-[-0.01em]">Settings</h1>
-        <span className="h-3 w-px bg-[#e4e4e7]" />
-        <p className="text-[#71717a]">
-          Manage your company workspace configuration
-        </p>
-      </header>
+    <div
+      className={`${settingsFont} flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]`}
+    >
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-6 px-7 pb-7 pt-8">
+        <header>
+          <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.02em]">
+            Settings
+          </h1>
+          <p className="mt-0.5 text-[#a8a496]">
+            Manage your company workspace configuration.
+          </p>
+        </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[18px] py-3.5 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
-        <main className="flex w-full flex-col gap-3.5">
+        <main className="flex min-h-0 flex-1 flex-col gap-4">
           <CompanyProfile companyId={companyId} />
-          <CompanyTeamMembers companyId={companyId} />
-          <CompanyStandardsComplianceDocs companyId={companyId} />
+
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+            <CompanyTeamMembers companyId={companyId} />
+            <CompanyStandardsComplianceDocs companyId={companyId} />
+          </div>
         </main>
       </div>
     </div>

@@ -6,8 +6,14 @@ export type KPIInformationResponse = {
   completionRate: number;
 };
 
-// Only what a project card needs. Dates arrive as ISO strings over JSON,
+// Only what a project row needs. Dates arrive as ISO strings over JSON,
 // not Date objects.
+//
+// TODO :: [backend] `dueDate` is new and OPTIONAL. The Overdue and Upcoming
+// deadlines panels read it. Until the recent-projects endpoint returns it (an
+// ISO date string, or null when no due date is set), those panels show a
+// "no due dates" message. Once it is returned for every project, make it
+// `dueDate: string | null`.
 export type RecentProject = {
   id: string;
   companyId: string | null;
@@ -15,6 +21,7 @@ export type RecentProject = {
   type: string;
   status: string;
   updatedAt: string;
+  dueDate?: string | null;
 };
 
 export type RecentProjectsResponse = RecentProject[];

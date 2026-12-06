@@ -39,6 +39,8 @@ export function SideBarComp({}) {
 
   function toggleSidebar() {
     setIsCollapsed((prev) => !prev);
+    // the workspace menu only exists in the wide sidebar
+    setDropDownListModal(false);
   }
   function gotToWorkSpaces() {
     localStorage.removeItem("workspaceId");
@@ -48,71 +50,42 @@ export function SideBarComp({}) {
   }
   return (
     <aside
-      className={`flex h-screen shrink-0 flex-col border-r border-[#e4e4e7] bg-white font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#18181b] transition-[width] duration-300 ${
+      className={`flex h-screen shrink-0 flex-col border-r border-[#2a2a2a] bg-[#151515] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] text-[#f2efe6] transition-[width] duration-300 ${
         isCollapsed ? "w-14" : "w-56"
       }`}
     >
-      {/* Header */}
-      <div
-        className={`flex h-12 shrink-0 items-center border-b border-[#e4e4e7] px-2.5 ${
-          isCollapsed ? "justify-center" : "justify-between"
-        }`}
-      >
-        {!isCollapsed && (
-          <div className="flex items-center gap-2 pl-1.5">
-            <span className="size-[18px] rounded-[5px] bg-[#27272a]" />
-            <span className="text-sm font-semibold tracking-[-0.01em]">
-              Quanta
-            </span>
-          </div>
-        )}
-
-        <button
-          onClick={() => toggleSidebar()}
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="grid size-7 cursor-pointer place-items-center rounded-lg text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b]"
-        >
-          {isCollapsed ? (
-            <MdOutlineChevronRight size={18} />
-          ) : (
-            <MdOutlineChevronLeft size={18} />
-          )}
-        </button>
-      </div>
-
-      {/* Workspace Selector */}
-      <div className="relative border-b border-[#f0f0f1] p-2">
+      {/* Workspace selector: the top of the sidebar, now that the title row is gone */}
+      <div className="relative flex h-14 shrink-0 items-center border-b border-[#2a2a2a] px-2">
         <button
           onClick={() => toggleDropdown()}
           aria-label="Switch workspace"
           title="Switch workspace"
-          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f4f4f5] ${
+          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[2px] p-1.5 transition-colors hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${
             isCollapsed ? "justify-center" : ""
           }`}
         >
-          <div className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#27272a] text-xs font-semibold text-white">
+          <div className="grid size-7 shrink-0 place-items-center rounded-[2px] bg-[#f4e0ad] text-xs font-semibold text-[#1f1f1f]">
             Q
           </div>
 
           {!isCollapsed && (
             <div className="min-w-0 text-left leading-tight">
-              <div className="truncate text-xs font-medium text-[#18181b]">
+              <div className="truncate text-xs font-medium text-[#f2efe6]">
                 Quanta
               </div>
-              <div className="truncate text-[11px] text-[#71717a]">
+              <div className="truncate text-[11px] text-[#a8a496]">
                 Main Workspace
               </div>
             </div>
           )}
         </button>
         {dropDownListModal && !isCollapsed && (
-          <div className="absolute inset-x-2 z-10 mt-1.5 rounded-xl border border-[#e4e4e7] bg-white p-1 shadow-[0_12px_30px_rgba(24,24,27,0.12)]">
+          <div className="absolute inset-x-2 top-full z-10 mt-1 rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] p-1">
             <button
               onClick={() => {
                 gotToWorkSpaces();
               }}
-              className="flex h-8 w-full cursor-pointer items-center rounded-lg px-2 text-left text-xs font-medium text-[#27272a] transition-colors hover:bg-[#fff7ed] hover:text-[#c2410c]"
+              className="flex h-8 w-full cursor-pointer items-center rounded-[2px] px-2 text-left text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] hover:text-[#f4e0ad]"
             >
               View all workspaces
             </button>
@@ -129,12 +102,12 @@ export function SideBarComp({}) {
             title={isCollapsed ? option.name : undefined}
             aria-label={option.name}
             className={({ isActive }) =>
-              `flex h-8 items-center gap-2.5 rounded-lg text-xs font-medium transition-colors ${
+              `flex h-8 items-center gap-2.5 rounded-[2px] text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${
                 isCollapsed ? "justify-center" : "px-2.5"
               } ${
                 isActive
-                  ? "bg-[#fff7ed] text-[#c2410c]"
-                  : "text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b]"
+                  ? "bg-[#242424] text-[#f4e0ad]"
+                  : "text-[#a8a496] hover:bg-[#242424] hover:text-[#f2efe6]"
               }`
             }
           >
@@ -144,6 +117,25 @@ export function SideBarComp({}) {
           </NavLink>
         ))}
       </nav>
+
+      {/* Collapse control: pinned to the bottom, out of the way of the navigation */}
+      <div className="mt-auto border-t border-[#2a2a2a] p-2">
+        <button
+          onClick={() => toggleSidebar()}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className={`flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-[2px] text-xs font-medium text-[#a8a496] transition-colors hover:bg-[#242424] hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${
+            isCollapsed ? "justify-center" : "px-2.5"
+          }`}
+        >
+          {isCollapsed ? (
+            <MdOutlineChevronRight size={18} />
+          ) : (
+            <MdOutlineChevronLeft size={18} />
+          )}
+          {!isCollapsed && <span>Collapse</span>}
+        </button>
+      </div>
     </aside>
   );
 }

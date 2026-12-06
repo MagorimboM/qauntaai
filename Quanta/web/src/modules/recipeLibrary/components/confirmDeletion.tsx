@@ -65,24 +65,24 @@ export function ConfirmDeletionModal({
         {/* The dialog renders in a portal outside the page, so it carries the
             font itself */}
         <AlertDialogContent
-          className={`${fontClass} gap-4 rounded-xl border border-[#d4d4d8] bg-white p-5 text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)] sm:max-w-sm`}
+          className={`${fontClass} gap-4 rounded-none border border-[#2a2a2a] bg-[#1f1f1f] p-5 text-[#f2efe6] ring-0 sm:max-w-sm`}
         >
           <AlertDialogHeader className="gap-1.5 text-left">
-            <AlertDialogTitle className="text-sm font-semibold text-[#18181b]">
+            <AlertDialogTitle className="text-sm font-semibold text-[#f2efe6]">
               {header}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs leading-relaxed text-[#52525b]">
+            <AlertDialogDescription className="text-xs leading-relaxed text-[#a8a496]">
               {message}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {errorMessage ? (
-            <p className="rounded-lg bg-[#fef2f2] px-2.5 py-2 text-xs text-[#b91c1c]">
+            <p className="rounded-[2px] border border-[#ff8a7a]/40 bg-[#ff8a7a]/10 px-2.5 py-2 text-xs text-[#ff8a7a]">
               {errorMessage}
             </p>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel
-              className="h-8 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+              className="h-8 cursor-pointer rounded-[2px] border border-[#2e2e2e] bg-transparent px-3 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] hover:text-[#f2efe6]"
               onClick={onClose}
             >
               Cancel
@@ -93,7 +93,7 @@ export function ConfirmDeletionModal({
                 e.preventDefault();
                 confirm();
               }}
-              className="h-8 cursor-pointer rounded-lg bg-[#b91c1c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#991b1b]"
+              className="h-8 cursor-pointer rounded-[2px] border border-[#ff8a7a] bg-transparent px-3 text-xs font-semibold text-[#ff8a7a] transition-colors hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
             >
               Confirm
             </AlertDialogAction>

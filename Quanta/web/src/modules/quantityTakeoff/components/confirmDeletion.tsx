@@ -9,23 +9,27 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { LoadingModal } from "@/modules/quantityTakeoff/components/loadingModal";
+import { fontClass } from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
+import { LoadingModal } from "@/common/components/loadingModal";
 
 /**
  * "Are you sure?" before anything is deleted. It only asks and reports: what
- * actually happens on Confirm is `onConfirm`, supplied by the page (delete a
- * line item, or clear the whole takeoff). While that runs a "Deleting" overlay
- * shows. If `onConfirm` throws, the dialog stays open with an error so the
- * person can try again; if it finishes, the dialog closes itself.
+ * actually happens on Confirm is `onConfirm`, supplied by the screen that
+ * opened it. While that runs, a "working" overlay shows. If `onConfirm` throws,
+ * the dialog stays open and shows the error's message (so the reason, such as
+ * "this recipe is used by a takeoff", reaches the person); if it finishes, the
+ * dialog closes itself.
  */
 export function ConfirmDeletionModal({
   header,
   message,
+  workingMessage = "Deleting items",
   onConfirm,
   onClose,
 }: {
   header: string;
   message: string;
+  workingMessage?: string;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -39,8 +43,12 @@ export function ConfirmDeletionModal({
     try {
       await onConfirm();
       onClose();
-    } catch {
-      setErrorMessage("That didn't work. Please try again.");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "That didn't work. Please try again.",
+      );
     } finally {
       setIsWorking(false);
     }
@@ -54,21 +62,27 @@ export function ConfirmDeletionModal({
           if (!open) onClose();
         }}
       >
-        <AlertDialogContent className="gap-5 rounded-2xl border border-[#F0EDE8] bg-white p-6 shadow-xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-semibold tracking-tight text-[#1C1917]">
+        {/* The dialog renders in a portal outside the page, so it carries the
+            font itself */}
+        <AlertDialogContent
+          className={`${fontClass} gap-4 rounded-none border border-[#2a2a2a] bg-[#1f1f1f] p-5 text-[#f2efe6] ring-0 sm:max-w-sm`}
+        >
+          <AlertDialogHeader className="gap-1.5 text-left">
+            <AlertDialogTitle className="text-sm font-semibold text-[#f2efe6]">
               {header}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-[#78716C]">
+            <AlertDialogDescription className="text-xs leading-relaxed text-[#a8a496]">
               {message}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {errorMessage ? (
-            <p className="text-sm text-red-600">{errorMessage}</p>
+            <p className="rounded-[2px] border border-[#ff8a7a]/40 bg-[#ff8a7a]/10 px-2.5 py-2 text-xs text-[#ff8a7a]">
+              {errorMessage}
+            </p>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel
-              className="cursor-pointer rounded-lg border border-[#F0EDE8] bg-white text-[#1C1917] transition-colors hover:border-[#FFD9C9] hover:bg-[#FFF4EE]"
+              className="h-8 cursor-pointer rounded-[2px] border border-[#2e2e2e] bg-transparent px-3 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] hover:text-[#f2efe6]"
               onClick={onClose}
             >
               Cancel
@@ -79,7 +93,7 @@ export function ConfirmDeletionModal({
                 e.preventDefault();
                 confirm();
               }}
-              className="cursor-pointer rounded-lg bg-red-600 text-white transition-colors hover:bg-red-700"
+              className="h-8 cursor-pointer rounded-[2px] border border-[#ff8a7a] bg-transparent px-3 text-xs font-semibold text-[#ff8a7a] transition-colors hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
             >
               Confirm
             </AlertDialogAction>
@@ -87,7 +101,7 @@ export function ConfirmDeletionModal({
         </AlertDialogContent>
       </AlertDialog>
 
-      <LoadingModal show={isWorking} message="Deleting items" />
+      <LoadingModal show={isWorking} message={workingMessage} />
     </>
   );
 }

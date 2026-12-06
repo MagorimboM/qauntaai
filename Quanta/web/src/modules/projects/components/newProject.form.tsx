@@ -15,20 +15,22 @@ import {
   fontClass,
   iconButton,
   labelClass,
+  modalOverlayClass,
+  modalPanelClass,
   primaryButton,
   secondaryButton,
 } from "@/modules/projects/components/projects.styles";
 
 // Shared classes so every input and section looks the same.
 function inputClass(hasError: boolean) {
-  return `h-8 w-full rounded-lg border bg-white px-2.5 text-xs text-[#27272a] placeholder:text-[#a1a1aa] focus:outline-none focus:ring-2 ${
+  return `h-8 w-full rounded-[2px] border bg-[#151515] px-2.5 text-xs text-[#f2efe6] placeholder:text-[#8a8678] focus:outline-none focus:ring-2 ${
     hasError
-      ? "border-[#b91c1c] focus:border-[#b91c1c] focus:ring-[#b91c1c]/10"
-      : "border-[#d4d4d8] focus:border-[#c2410c] focus:ring-[#c2410c]/10"
+      ? "border-[#ff8a7a] focus:border-[#ff8a7a] focus:ring-[#ff8a7a]/20"
+      : "border-[#2e2e2e] focus:border-[#f4e0ad] focus:ring-[#f4e0ad]/20"
   }`;
 }
 
-// A white panel with a grey title strip; the fields go in the grid inside
+// A dark panel with a title strip; the fields go in the grid inside
 function FormSection({
   title,
   children,
@@ -37,8 +39,8 @@ function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-xl border border-[#d4d4d8] bg-white">
-      <div className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+    <section className="flex flex-col border border-[#2a2a2a] bg-[#1f1f1f]">
+      <div className="flex h-8 items-center border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
         {title}
       </div>
       <div className="grid grid-cols-3 gap-3 p-3">{children}</div>
@@ -57,22 +59,22 @@ function FormSection({
 // It matches the other inputs, and its border turns red when the number is wrong.
 function phoneInputClass(hasError: boolean) {
   return [
-    "flex h-8 w-full items-center gap-2 rounded-lg border bg-white px-2.5 transition-colors focus-within:ring-2",
+    "flex h-8 w-full items-center gap-2 rounded-[2px] border bg-[#151515] px-2.5 transition-colors focus-within:ring-2",
     hasError
-      ? "border-[#b91c1c] focus-within:border-[#b91c1c] focus-within:ring-[#b91c1c]/10"
-      : "border-[#d4d4d8] focus-within:border-[#c2410c] focus-within:ring-[#c2410c]/10",
+      ? "border-[#ff8a7a] focus-within:border-[#ff8a7a] focus-within:ring-[#ff8a7a]/20"
+      : "border-[#2e2e2e] focus-within:border-[#f4e0ad] focus-within:ring-[#f4e0ad]/20",
     "[&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:shrink-0 [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:gap-1.5",
     "[&_.PhoneInputCountrySelect]:absolute [&_.PhoneInputCountrySelect]:inset-0 [&_.PhoneInputCountrySelect]:z-10 [&_.PhoneInputCountrySelect]:cursor-pointer [&_.PhoneInputCountrySelect]:opacity-0",
-    "[&_.PhoneInputCountryIcon]:h-3.5 [&_.PhoneInputCountryIcon]:w-5 [&_.PhoneInputCountryIcon]:overflow-hidden [&_.PhoneInputCountryIcon]:rounded-[2px] [&_.PhoneInputCountryIcon]:shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
+    "[&_.PhoneInputCountryIcon]:h-3.5 [&_.PhoneInputCountryIcon]:w-5 [&_.PhoneInputCountryIcon]:overflow-hidden [&_.PhoneInputCountryIcon]:rounded-[1px] [&_.PhoneInputCountryIcon]:shadow-[0_0_0_1px_rgba(255,255,255,0.15)]",
     "[&_.PhoneInputCountryIcon_svg]:block [&_.PhoneInputCountryIcon_svg]:h-full [&_.PhoneInputCountryIcon_svg]:w-full",
-    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#71717a]",
-    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-xs [&_.PhoneInputInput]:text-[#27272a] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#a1a1aa]",
+    "[&_.PhoneInputCountrySelectArrow]:-mt-0.5 [&_.PhoneInputCountrySelectArrow]:size-1.5 [&_.PhoneInputCountrySelectArrow]:rotate-45 [&_.PhoneInputCountrySelectArrow]:border-b-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-r-[1.5px] [&_.PhoneInputCountrySelectArrow]:border-[#a8a496]",
+    "[&_.PhoneInputInput]:h-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-xs [&_.PhoneInputInput]:text-[#f2efe6] [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:placeholder:text-[#8a8678]",
   ].join(" ");
 }
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-[11px] text-[#b91c1c]">{message}</p>;
+  return <p className="mt-1 text-[11px] text-[#ff8a7a]">{message}</p>;
 }
 
 /**
@@ -82,6 +84,10 @@ function FieldError({ message }: { message?: string }) {
  * A field's error shows once the user has left it, or for every field once they
  * try to submit, so nothing flashes red while they are still typing. The errors
  * then update as they type.
+ *
+ * TODO :: [feature] The design also has site class, wind class, building class
+ * and an optional due date. They are not on the request contract or the schema
+ * yet, so they are not here. Add them there first, then a field each.
  */
 export function NewProjectForm({
   onClose,
@@ -170,7 +176,7 @@ export function NewProjectForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          <span className="ml-0.5 text-[#b91c1c]">*</span>
+          <span className="ml-0.5 text-[#ff8a7a]">*</span>
         </label>
         <input
           id={title}
@@ -202,7 +208,7 @@ export function NewProjectForm({
       <div>
         <label htmlFor={title} className={labelClass}>
           {label}
-          <span className="ml-0.5 text-[#b91c1c]">*</span>
+          <span className="ml-0.5 text-[#ff8a7a]">*</span>
         </label>
         <PhoneInput
           id={title}
@@ -225,7 +231,7 @@ export function NewProjectForm({
   return (
     <div
       title="new-project-form"
-      className={`${fontClass} fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-4 backdrop-blur-sm`}
+      className={`${fontClass} ${modalOverlayClass}`}
     >
       <form
         // Zod does the checking, so the browser's own "fill in this field"
@@ -235,10 +241,10 @@ export function NewProjectForm({
           e.preventDefault();
           submitNewProjectForm();
         }}
-        className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#d4d4d8] bg-white text-[#27272a] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
+        className={`${modalPanelClass} flex max-h-full max-w-4xl flex-col`}
       >
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-4">
-          <h1 className="text-sm font-semibold text-[#18181b]">New project</h1>
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
+          <h1 className="text-sm font-semibold text-[#f2efe6]">New project</h1>
           <button
             type="button"
             onClick={onClose}
@@ -249,7 +255,7 @@ export function NewProjectForm({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[#f5f5f6] p-3.5">
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[#151515] p-3.5">
           <div title="project-details">
             <FormSection title="Project details">
               {textField("projectName", "Name", "project-name")}
@@ -295,8 +301,8 @@ export function NewProjectForm({
           </div>
         </div>
 
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#e4e4e7] px-4">
-          <p className="min-w-0 truncate text-xs text-[#b91c1c]" role="alert">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#2a2a2a] px-4">
+          <p className="min-w-0 truncate text-xs text-[#ff8a7a]" role="alert">
             {submitError}
           </p>
           <div className="flex shrink-0 gap-2">
