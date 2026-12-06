@@ -10,6 +10,7 @@ export type GetListOfProjectsRequest = {
   term?: string;
   page: number;
   limit: number;
+  status:string|undefined
 };
 
 // Every document the user may see for a project
