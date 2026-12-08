@@ -435,11 +435,13 @@ function TakeoffEditor({
               <MdOutlineVisibility size={16} className="text-[#a8a496]" />
               Document contents
             </button>
+
+            {/* ! TODO :: if line items.length is greater than 0 then dont disable */}
             <button
               type="button"
-              disabled
               title="Not available yet"
               className={toolbarButton}
+              disabled = {lineItems.length == 0 }
             >
               <MdOutlineDownload size={16} className="text-[#a8a496]" />
               Download PDF

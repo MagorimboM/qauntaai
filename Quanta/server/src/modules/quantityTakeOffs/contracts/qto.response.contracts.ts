@@ -1,27 +1,64 @@
+// A category, site class, wind class or building class as the screens show it
+export type CategoryRef = {
+  id: string;
+  name: string;
+  description: string | null;
+};
+
+// A site class, building class or wind class
+export type ClassRef = { id: string; name: string; description: string };
+
+// A cost centre: its code, an optional sub code, and its name and description
+export type CostCenterRef = {
+  id: string;
+  code: string;
+  subCode: string | null;
+  name: string;
+  description: string | null;
+};
+
+// A material, labour item or overhead as a recipe or takeoff shows it: who owns
+// it, its category, its site class (null = general purpose) and its one cost
+// centre, each with the ids and the names behind them.
+export type ComponentRef = {
+  id: string;
+  name: string;
+  companyId: string;
+  categoryId: string;
+  siteClassId: string | null;
+  costCenterId: string;
+  siteClass: ClassRef | null;
+  costCenter: CostCenterRef;
+};
+
 // A recipe with everything needed to show its components and calculate their
 // totals: each component's quantity is the amount needed per 1 unit of the recipe.
 export type RecipeDetail = {
   id: string;
+  companyId: string;
   name: string;
   unit: string;
-  category: { id: string; name: string };
+  category: CategoryRef;
+  siteClasses: ClassRef[];
+  buildingClasses: ClassRef[];
+  windClasses: ClassRef[];
   recipeMaterials: {
     id: string;
     quantity: number;
     unit: string;
-    material: { id: string; name: string };
+    material: ComponentRef;
   }[];
   recipeLabour: {
     id: string;
     quantity: number;
     unit: string;
-    labour: { id: string; name: string };
+    labour: ComponentRef;
   }[];
   recipeOverheads: {
     id: string;
     quantity: number;
     unit: string;
-    overhead: { id: string; name: string };
+    overhead: ComponentRef;
   }[];
 };
 
@@ -29,6 +66,7 @@ export type RecipeDetail = {
 // `description` holds the location ("North, south and west wall").
 export type GetBillOfQuantsResponse = {
   id: string;
+  companyId: string;
   description: string;
   measurement: number;
   unit: string;
@@ -64,18 +102,20 @@ export type DeleteProjectBillOfQuantsResponse = {
 
 // ---- Create recipe ----
 
-export type CatalogueCategory = { id: string; name: string };
+export type CatalogueCategory = CategoryRef;
 
 // A material, labour or overhead as the recipe form lists it
-export type CatalogueItem = {
-  id: string;
-  name: string;
+export type CatalogueItem = ComponentRef & {
   unit: string;
-  categoryId: string;
 };
 
+// Everything the recipe form needs, including the lists for its dropdowns
 export type GetRecipeCatalogueResponse = {
   categories: CatalogueCategory[];
+  costCenters: CostCenterRef[];
+  siteClasses: ClassRef[];
+  buildingClasses: ClassRef[];
+  windClasses: ClassRef[];
   materials: CatalogueItem[];
   labour: CatalogueItem[];
   overheads: CatalogueItem[];

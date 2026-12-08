@@ -71,36 +71,67 @@ export type BuildingClassItem = {
   numberOfRecipes: number;
 };
 
+// A wind class (AS 4055, for example N2), with how many of the company's live
+// recipes are linked to it
+export type WindClassItem = {
+  windClassId: string;
+  windClassName: string;
+  windClassDescription: string;
+  numberOfRecipes: number;
+};
+
 // A newly added site class. It has no recipes yet.
 export type CreateSiteClassResponse = SiteClassItem;
 
 // A newly added building class. It has no recipes yet.
 export type CreateBuildingClassResponse = BuildingClassItem;
 
-// The options for the two selectors at the top of the library
+// A newly added wind class. It has no recipes yet.
+export type CreateWindClassResponse = WindClassItem;
+
+// The options for the selectors at the top of the library and the Create
+// recipe form
 export type GetRecipeClassificationsResponse = {
   siteClass: SiteClassItem[];
   buildingClass: BuildingClassItem[];
+  windClass: WindClassItem[];
 };
 
 export type CatalogueCategory = { id: string; name: string };
 
-// A material, labour or overhead as the recipe form lists it
+// A cost centre as the recipe form lists it: "3100.10 Masonry" is code 3100,
+// sub code 10, name Masonry
+export type CostCenterItem = {
+  id: string;
+  code: string;
+  subCode: string | null;
+  name: string;
+  description: string | null;
+};
+
+// A material, labour or overhead as the recipe form lists it. `siteClassId` is
+// null for a general-purpose item.
 export type CatalogueItem = {
   id: string;
   name: string;
   unit: string;
   categoryId: string;
+  costCenterId: string;
+  siteClassId: string | null;
 };
 
 export type GetRecipeCatalogueResponse = {
   categories: CatalogueCategory[];
+  costCenters: CostCenterItem[];
   materials: CatalogueItem[];
   labour: CatalogueItem[];
   overheads: CatalogueItem[];
 };
 
 export type CreateCatalogueItemResponse = CatalogueItem;
+
+// A newly added cost centre
+export type CreateCostCenterResponse = CostCenterItem;
 
 export type CreateCategoryResponse = CatalogueCategory;
 

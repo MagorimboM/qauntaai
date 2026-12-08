@@ -10,9 +10,11 @@ import type {
   UpdateRecipeRequest,
   CreateCatalogueItemInput,
   CreateCategoryInput,
+  CreateCostCenterInput,
   CreateRecipeInput,
   CreateSiteClassInput,
   CreateBuildingClassInput,
+  CreateWindClassInput,
   CreateClassInput,
   RecipeComponentInput,
 } from '@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts';
@@ -26,14 +28,16 @@ import type {
   GetRecipeCatalogueResponse,
   CreateCatalogueItemResponse,
   CreateCategoryResponse,
+  CreateCostCenterResponse,
   CreateSiteClassResponse,
   CreateBuildingClassResponse,
+  CreateWindClassResponse,
 } from '@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts';
 
 // The most recipes one request may return, however large a limit is asked for
 const MAX_PAGE_SIZE = 50;
 
-// The longest a site class or building class name may be. It is shown on a
+// The longest a site, building or wind class name may be. It is shown on a
 // small chip.
 const MAX_CLASS_NAME = 40;
 
@@ -72,8 +76,8 @@ function classIdOrAll(value: string | undefined): string {
   return isNonEmptyText(value) ? value.trim() : ALL_CLASSES_ID;
 }
 
-// The building or site classes a new recipe suits: optional, but if sent it
-// must be a list of ids. The repository checks they are the user's own.
+// The building, site or wind classes a new recipe suits: a list of ids. The
+// repository checks they are the user's own.
 function assertValidClassIds(ids: unknown, label: string) {
   if (ids === undefined) return;
   if (!Array.isArray(ids) || !ids.every(isNonEmptyText)) {
@@ -85,7 +89,8 @@ function assertValidClassIds(ids: unknown, label: string) {
 // quantityTakeOffs/qto.service.ts, which also creates recipes) say the same
 // thing twice. Move them to one shared file once both are settled.
 
-// A catalogue item needs a name, the unit it is counted in and a category.
+// A catalogue item needs a name, the unit it is counted in, a category and a
+// cost centre. The site class is optional (empty = general purpose).
 // Labour also has a type; the other kinds don't.
 function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   if (!['material', 'labour', 'overhead'].includes(item?.kind)) {
@@ -99,6 +104,12 @@ function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   }
   if (!isNonEmptyText(item.categoryId)) {
     throw new BadRequestException('A category is required');
+  }
+  if (!isNonEmptyText(item.costCenterId)) {
+    throw new BadRequestException('A cost centre is required');
+  }
+  if (item.siteClassId != null && !isNonEmptyText(item.siteClassId)) {
+    throw new BadRequestException('The site class must be an id or empty');
   }
   if (item.kind === 'labour' && !isNonEmptyText(item.labourType)) {
     throw new BadRequestException('A labour type is required');
@@ -152,6 +163,7 @@ function assertValidNewRecipe(recipe: CreateRecipeInput) {
   }
   assertValidClassIds(recipe.buildingClassIds, 'building class');
   assertValidClassIds(recipe.siteClassIds, 'site class');
+  assertValidClassIds(recipe.windClassIds, 'wind class');
 }
 
 // Every method first checks the company really belongs to the caller. The
@@ -163,7 +175,7 @@ export class RecipeLibraryService {
     private readonly accessService: AccessService,
   ) {}
 
-  // The options for the building class and site class selectors
+  // The options for the building class, site class and wind class selectors
   async getRecipeClassifications(request: {
     clerkId: string;
     companyId: string;
@@ -211,7 +223,8 @@ export class RecipeLibraryService {
     });
   }
 
-  // The new item is filed under one of the company's own categories
+  // The new item is filed under one of the company's own categories and cost
+  // centres (the repository checks the cost centre and any site class)
   async createCatalogueItem(request: {
     clerkId: string;
     companyId: string;
@@ -237,6 +250,8 @@ export class RecipeLibraryService {
       name: request.item.name.trim(),
       unit: request.item.unit.trim(),
       categoryId: request.item.categoryId,
+      costCenterId: request.item.costCenterId,
+      siteClassId: request.item.siteClassId ?? null,
       labourType:
         request.item.kind === 'labour' ? request.item.labourType!.trim() : null,
     });
@@ -293,6 +308,71 @@ export class RecipeLibraryService {
     }
 
     return await this.recipeLibraryRepository.createBuildingClass({
+      userId,
+      name,
+      description,
+    });
+  }
+
+  // Adds a cost centre. The code plus sub code must be new for the company
+  // (ignoring case).
+  async createCostCenter(request: {
+    clerkId: string;
+    companyId: string;
+    costCenter: CreateCostCenterInput;
+  }): Promise<CreateCostCenterResponse> {
+    const { code, subCode, name, description } = request.costCenter;
+    if (!isNonEmptyText(code) || !isNonEmptyText(name)) {
+      throw new BadRequestException('A code and a name are required');
+    }
+    const userId = await this.accessService.requireCompanyAccess(
+      request.clerkId,
+      request.companyId,
+    );
+
+    if (
+      await this.recipeLibraryRepository.costCenterExists(
+        request.companyId,
+        userId,
+        code,
+        subCode,
+      )
+    ) {
+      throw new ConflictException(
+        'A cost centre with this code and sub code already exists',
+      );
+    }
+
+    return await this.recipeLibraryRepository.createCostCenter({
+      companyId: request.companyId,
+      userId,
+      code,
+      subCode,
+      name,
+      description,
+    });
+  }
+
+  // Adds a wind class from the Create recipe form, the same way as the other
+  // two: a short name that none of the user's wind classes already uses
+  // (ignoring case), and a description.
+  async createWindClass(request: {
+    clerkId: string;
+    companyId: string;
+    windClass: CreateWindClassInput;
+  }): Promise<CreateWindClassResponse> {
+    const { name, description } = cleanClassInput(request.windClass, 'wind class');
+
+    const userId = await this.accessService.requireCompanyAccess(
+      request.clerkId,
+      request.companyId,
+    );
+
+    if (await this.recipeLibraryRepository.windClassNameExists(userId, name)) {
+      throw new ConflictException('A wind class with this name already exists');
+    }
+
+    return await this.recipeLibraryRepository.createWindClass({
       userId,
       name,
       description,
@@ -371,6 +451,7 @@ export class RecipeLibraryService {
       overheads: recipe.overheads,
       buildingClassIds: recipe.buildingClassIds ?? [],
       siteClassIds: recipe.siteClassIds ?? [],
+      windClassIds: recipe.windClassIds ?? [],
     });
   }
 

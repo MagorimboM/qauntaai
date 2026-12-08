@@ -115,6 +115,7 @@ export async function getRecipeCatalogue(
 }
 
 // Adds a material, labour or overhead that was missing from the catalogue.
+// It must say which cost centre it belongs to; the site class is optional.
 export async function createCatalogueItem(
   request: CreateCatalogueItemRequest,
 ): Promise<CreateCatalogueItemResponse> {
@@ -125,6 +126,8 @@ export async function createCatalogueItem(
       name: request.name,
       unit: request.unit,
       categoryId: request.categoryId,
+      costCenterId: request.costCenterId,
+      siteClassId: request.siteClassId,
       labourType: request.labourType,
     },
   );
@@ -141,8 +144,8 @@ export async function createCategory(
   return response.data;
 }
 
-// Creates a recipe with its components and returns it in the shape the
-// "Add line item" picker lists recipes.
+// Creates a recipe with its components and the site, building and wind classes
+// it is for, and returns it in the shape the "Add line item" picker lists recipes.
 export async function createRecipe(
   request: CreateRecipeRequest,
 ): Promise<CreateRecipeResponse> {
@@ -153,6 +156,9 @@ export async function createRecipe(
       categoryId: request.categoryId,
       unit: request.unit,
       description: request.description,
+      siteClassIds: request.siteClassIds,
+      buildingClassIds: request.buildingClassIds,
+      windClassIds: request.windClassIds,
       materials: request.materials,
       labour: request.labour,
       overheads: request.overheads,

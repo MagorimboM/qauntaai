@@ -24,8 +24,8 @@ function toggle(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((each) => each !== id) : [...ids, id];
 }
 
-// The words that change between the two kinds of class
-type ClassKind = "building" | "site";
+// The words that change between the three kinds of class
+type ClassKind = "building" | "site" | "wind";
 const KIND_TEXT: Record<
   ClassKind,
   { label: string; namePlaceholder: string; descriptionPlaceholder: string }
@@ -40,10 +40,15 @@ const KIND_TEXT: Record<
     namePlaceholder: "Name, e.g. Class M-D",
     descriptionPlaceholder: "Short description, e.g. Deep movement",
   },
+  wind: {
+    label: "wind class",
+    namePlaceholder: "Name, e.g. N2",
+    descriptionPlaceholder: "Short description, e.g. 40 m/s",
+  },
 };
 
 /**
- * The two small fields for adding a building class or a site class. They are
+ * The two small fields for adding a building, site or wind class. They are
  * plain fields, not a <form>, so pressing Enter saves only the class and not
  * the whole recipe. Escape closes them.
  */
@@ -148,7 +153,7 @@ function NewClassFields({
 }
 
 /**
- * One group of chips (building classes or site classes) with its "Add" chip.
+ * One group of chips (building, site or wind classes) with its "Add" chip.
  * When the user has none yet, it says so and offers to add the first one.
  */
 function ClassGroup({
@@ -241,7 +246,8 @@ function ClassGroup({
 
 /**
  * "Where it applies" in the Create recipe form: the building classes (at least
- * one) and site classes (optional) the new recipe suits. Click a chip to
+ * one), site classes (at least one) and wind classes (at least one) the new
+ * recipe suits. Click a chip to
  * choose it, and click it again to clear it.
  *
  * Each group has an "Add" chip when the screen can create that kind of class.
@@ -252,27 +258,37 @@ function ClassGroup({
 export function RecipeClassFields({
   buildingClasses,
   siteClasses,
+  windClasses,
   buildingClassIds,
   siteClassIds,
+  windClassIds,
   isLoading,
   onChangeBuildingClassIds,
   onChangeSiteClassIds,
+  onChangeWindClassIds,
   onCreateBuildingClass,
   onBuildingClassCreated,
   onCreateSiteClass,
   onSiteClassCreated,
+  onCreateWindClass,
+  onWindClassCreated,
 }: {
   buildingClasses: RecipeClassOption[];
   siteClasses: RecipeClassOption[];
+  windClasses: RecipeClassOption[];
   buildingClassIds: string[];
   siteClassIds: string[];
+  windClassIds: string[];
   isLoading: boolean;
   onChangeBuildingClassIds: (ids: string[]) => void;
   onChangeSiteClassIds: (ids: string[]) => void;
+  onChangeWindClassIds: (ids: string[]) => void;
   onCreateBuildingClass?: (newClass: NewRecipeClass) => Promise<RecipeClassOption>;
   onBuildingClassCreated: (created: RecipeClassOption) => void;
   onCreateSiteClass?: (newClass: NewRecipeClass) => Promise<RecipeClassOption>;
   onSiteClassCreated: (created: RecipeClassOption) => void;
+  onCreateWindClass?: (newClass: NewRecipeClass) => Promise<RecipeClassOption>;
+  onWindClassCreated: (created: RecipeClassOption) => void;
 }) {
   if (isLoading) {
     return <p className={helpText}>Loading classes…</p>;
@@ -294,14 +310,24 @@ export function RecipeClassFields({
       <ClassGroup
         kind="site"
         title="Site classes"
-        hint="(empty = any site)"
-        required={false}
+        required
         options={siteClasses}
         selectedIds={siteClassIds}
         onChangeSelectedIds={onChangeSiteClassIds}
         onCreate={onCreateSiteClass}
         onCreated={onSiteClassCreated}
         startAdding={false}
+      />
+      <ClassGroup
+        kind="wind"
+        title="Wind classes"
+        required
+        options={windClasses}
+        selectedIds={windClassIds}
+        onChangeSelectedIds={onChangeWindClassIds}
+        onCreate={onCreateWindClass}
+        onCreated={onWindClassCreated}
+        startAdding={windClasses.length === 0}
       />
     </div>
   );

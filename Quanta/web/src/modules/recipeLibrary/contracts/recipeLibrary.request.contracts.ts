@@ -4,8 +4,8 @@
 // buildingClassId / siteClassId: a class's id, or "all" (or left out) for
 // every class.
 
-// The site classes and building classes for the two selectors at the top of
-// the library
+// The site classes, building classes and wind classes for the selectors at the
+// top of the library and the Create recipe form
 export type GetRecipeClassificationsRequest = {
   companyId: string;
 };
@@ -67,8 +67,21 @@ export type CreateCatalogueItemRequest = {
   name: string;
   unit: string;
   categoryId: string;
+  // Every item belongs to one cost centre
+  costCenterId: string;
+  // null = general purpose (any site class)
+  siteClassId: string | null;
   // Only labour has a type; null for materials and overheads
   labourType: string | null;
+};
+
+// A cost centre the user is adding: code 3100, sub code 10, name Masonry
+export type CreateCostCenterRequest = {
+  companyId: string;
+  code: string;
+  subCode: string | null;
+  name: string;
+  description: string | null;
 };
 
 export type CreateCategoryRequest = {
@@ -98,8 +111,16 @@ export type CreateSiteClassRequest = {
   description: string;
 };
 
-// buildingClassIds / siteClassIds: the classes the recipe suits, chosen in the
-// Create recipe form.
+// A wind class the user is adding, for example "N2". The description is shown
+// on hover, so keep it short.
+export type CreateWindClassRequest = {
+  companyId: string;
+  name: string;
+  description: string;
+};
+
+// buildingClassIds / siteClassIds / windClassIds: the classes the recipe suits,
+// chosen in the Create recipe form. At least one of each.
 export type CreateRecipeRequest = {
   companyId: string;
   name: string;
@@ -110,6 +131,7 @@ export type CreateRecipeRequest = {
   materials: RecipeComponentRequest[];
   labour: RecipeComponentRequest[];
   overheads: RecipeComponentRequest[];
-  buildingClassIds?: string[];
-  siteClassIds?: string[];
+  buildingClassIds: string[];
+  siteClassIds: string[];
+  windClassIds: string[];
 };

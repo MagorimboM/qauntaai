@@ -4,6 +4,8 @@ import { createCatalogueItem, createCategory } from "@/modules/quantityTakeoff/a
 import type {
   CatalogueCategory,
   CatalogueItem,
+  ClassRef,
+  CostCenterRef,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import type { CatalogueKind } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.request";
 import type { CreateKind } from "@/modules/quantityTakeoff/components/recipeComponents";
@@ -25,14 +27,26 @@ type CreateFormState = {
   name: string;
   unit: string;
   labourType: string;
+  costCenterId: string;
+  // "" = general purpose (no particular site class)
+  siteClassId: string;
 };
+
+// "3100.10 Masonry": the code, the sub code when there is one, and the name
+function costCenterLabel(costCenter: CostCenterRef) {
+  const code = costCenter.subCode
+    ? `${costCenter.code}.${costCenter.subCode}`
+    : costCenter.code;
+  return `${code} ${costCenter.name}`;
+}
 
 // The small second form: creates a material, labour, overhead or category that
 // was missing from the catalogue. It saves straight away and hands the new row
 // back, so the recipe can use it without reloading the catalogue.
 //
 // A catalogue item must belong to a category, so it is filed under the
-// category already chosen on the recipe, and the form says so.
+// category already chosen on the recipe, and the form says so. It must also
+// belong to exactly one cost centre, chosen here. The site class is optional.
 export function CreateCatalogueItemDialog({
   companyId,
   projectId,
@@ -40,6 +54,8 @@ export function CreateCatalogueItemDialog({
   initialName,
   categoryId,
   categoryName,
+  costCenters,
+  siteClasses,
   onCreatedItem,
   onCreatedCategory,
   onClose,
@@ -51,6 +67,9 @@ export function CreateCatalogueItemDialog({
   initialName: string;
   categoryId: string;
   categoryName: string;
+  // The company's cost centres and the site classes, for the two dropdowns
+  costCenters: CostCenterRef[];
+  siteClasses: ClassRef[];
   onCreatedItem: (kind: CatalogueKind, item: CatalogueItem) => void;
   onCreatedCategory: (category: CatalogueCategory) => void;
   onClose: () => void;
@@ -59,6 +78,8 @@ export function CreateCatalogueItemDialog({
     name: initialName,
     unit: "",
     labourType: "",
+    costCenterId: "",
+    siteClassId: "",
   });
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -74,7 +95,7 @@ export function CreateCatalogueItemDialog({
   const needsLabourType = kind === "labour";
   const canSave =
     form.name.trim() !== "" &&
-    (isCategory || form.unit !== "") &&
+    (isCategory || (form.unit !== "" && form.costCenterId !== "")) &&
     (!needsLabourType || form.labourType.trim() !== "") &&
     !isSaving;
 
@@ -99,6 +120,8 @@ export function CreateCatalogueItemDialog({
           name: form.name.trim(),
           unit: form.unit,
           categoryId,
+          costCenterId: form.costCenterId,
+          siteClassId: form.siteClassId === "" ? null : form.siteClassId,
           labourType: kind === "labour" ? form.labourType.trim() : null,
         });
         onCreatedItem(kind, created);
@@ -179,6 +202,48 @@ export function CreateCatalogueItemDialog({
               <p className="text-xs leading-relaxed text-[#78716C]">
                 The unit this is counted in, such as bricks in Nr or hours in hr.
               </p>
+            </div>
+          )}
+
+          {isCategory ? null : (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="create-cost-center" className="text-xs font-medium text-[#1C1917]">
+                Cost centre<span className="ml-0.5 text-red-600">*</span>
+              </label>
+              <select
+                id="create-cost-center"
+                value={form.costCenterId}
+                onChange={(e) => updateField("costCenterId", e.target.value)}
+                className={inputClass}
+              >
+                <option value="">Select a cost centre</option>
+                {costCenters.map((costCenter) => (
+                  <option key={costCenter.id} value={costCenter.id}>
+                    {costCenterLabel(costCenter)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {isCategory ? null : (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="create-site-class" className="text-xs font-medium text-[#1C1917]">
+                Site class
+              </label>
+              <select
+                id="create-site-class"
+                value={form.siteClassId}
+                onChange={(e) => updateField("siteClassId", e.target.value)}
+                className={inputClass}
+              >
+                <option value="">General purpose</option>
+                {siteClasses.map((siteClass) => (
+                  <option key={siteClass.id} value={siteClass.id}>
+                    {siteClass.name}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 

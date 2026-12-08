@@ -1,5 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { prisma } from '@/core/database/postgres';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { prisma } from "@/core/database/postgres";
 import type {
   UserRecipeCategoriesRequest,
   GetRecipesRequest,
@@ -8,10 +8,12 @@ import type {
   GetRecipeClassificationsRequest,
   CreateCatalogueItemRecord,
   CreateCategoryRecord,
+  CreateCostCenterRecord,
   CreateRecipeRecord,
   CreateSiteClassRecord,
   CreateBuildingClassRecord,
-} from '@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts';
+  CreateWindClassRecord,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts";
 import type {
   Recipe,
   UserRecipeCategoriesResponse,
@@ -21,13 +23,15 @@ import type {
   GetRecipeCatalogueResponse,
   CreateCatalogueItemResponse,
   CreateCategoryResponse,
+  CreateCostCenterResponse,
   CreateSiteClassResponse,
   CreateBuildingClassResponse,
-} from '@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts';
+  CreateWindClassResponse,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // The pseudo-ids that mean "every category / site class / building class"
-const ALL_CATEGORIES_ID = 'all';
-const ALL_CLASSES_ID = 'all';
+const ALL_CATEGORIES_ID = "all";
+const ALL_CLASSES_ID = "all";
 
 // What a recipe card needs. Materials are listed alphabetically so the lines
 // never shuffle between loads.
@@ -39,7 +43,7 @@ const RECIPE_SELECT = {
   categoryId: true,
   category: { select: { name: true } },
   recipeMaterials: {
-    orderBy: { material: { name: 'asc' as const } },
+    orderBy: { material: { name: "asc" as const } },
     select: {
       id: true,
       quantity: true,
@@ -55,6 +59,18 @@ const CATALOGUE_ITEM_SELECT = {
   name: true,
   unit: true,
   categoryId: true,
+  costCenterId: true,
+  siteClassId: true,
+} as const;
+
+// What a cost centre looks like in the recipe form: "3100.10 Masonry" is code
+// 3100, sub code 10, name Masonry
+const COST_CENTER_SELECT = {
+  id: true,
+  code: true,
+  subCode: true,
+  name: true,
+  description: true,
 } as const;
 
 // The catalogue rows a company can build recipes from: the user's own rows for
@@ -106,9 +122,9 @@ function toRecipe(row: RecipeRow): Recipe {
     categoryName: row.category.name,
     recipeId: row.id,
     recipeName: row.name,
-    recipeDescription: row.description ?? '',
+    recipeDescription: row.description ?? "",
     // Only Advanced recipes have no unit, and they can't be built yet
-    recipeUnit: row.unit ?? '',
+    recipeUnit: row.unit ?? "",
     recipeMaterials: row.recipeMaterials.map((line) => ({
       id: line.id,
       name: line.material.name,
@@ -139,9 +155,9 @@ export class RecipeLibraryRepository {
       userId: request.userId,
       isArchived: false,
     };
-    const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
+    const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
 
-    const [siteClasses, buildingClasses] = await Promise.all([
+    const [siteClasses, buildingClasses, windClasses] = await Promise.all([
       prisma.siteClasses.findMany({
         where: { userId: request.userId },
         orderBy,
@@ -168,6 +184,18 @@ export class RecipeLibraryRepository {
           },
         },
       }),
+      prisma.windClasses.findMany({
+        where: { userId: request.userId },
+        orderBy,
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          _count: {
+            select: { recipeWindClasses: { where: { recipe: liveRecipe } } },
+          },
+        },
+      }),
     ]);
 
     return {
@@ -183,13 +211,19 @@ export class RecipeLibraryRepository {
         buildingClassDescription: buildingClass.description,
         numberOfRecipes: buildingClass._count.recipeBuildingClasses,
       })),
+      windClass: windClasses.map((windClass) => ({
+        windClassId: windClass.id,
+        windClassName: windClass.name,
+        windClassDescription: windClass.description,
+        numberOfRecipes: windClass._count.recipeWindClasses,
+      })),
     };
   }
 
   // True if the user already has a site class with this name (ignoring case)
   async siteClassNameExists(userId: string, name: string): Promise<boolean> {
     const count = await prisma.siteClasses.count({
-      where: { userId, name: { equals: name, mode: 'insensitive' } },
+      where: { userId, name: { equals: name, mode: "insensitive" } },
     });
     return count > 0;
   }
@@ -216,9 +250,12 @@ export class RecipeLibraryRepository {
   }
 
   // True if the user already has a building class with this name (ignoring case)
-  async buildingClassNameExists(userId: string, name: string): Promise<boolean> {
+  async buildingClassNameExists(
+    userId: string,
+    name: string,
+  ): Promise<boolean> {
     const count = await prisma.buildingClasses.count({
-      where: { userId, name: { equals: name, mode: 'insensitive' } },
+      where: { userId, name: { equals: name, mode: "insensitive" } },
     });
     return count > 0;
   }
@@ -244,6 +281,35 @@ export class RecipeLibraryRepository {
     };
   }
 
+  // True if the user already has a wind class with this name (ignoring case)
+  async windClassNameExists(userId: string, name: string): Promise<boolean> {
+    const count = await prisma.windClasses.count({
+      where: { userId, name: { equals: name, mode: 'insensitive' } },
+    });
+    return count > 0;
+  }
+
+  // Adds a wind class the user was missing. The service has already checked the
+  // name is new for them. A new class has no recipes yet.
+  async createWindClass(
+    record: CreateWindClassRecord,
+  ): Promise<CreateWindClassResponse> {
+    const created = await prisma.windClasses.create({
+      data: {
+        userId: record.userId,
+        name: record.name,
+        description: record.description,
+      },
+      select: { id: true, name: true, description: true },
+    });
+    return {
+      windClassId: created.id,
+      windClassName: created.name,
+      windClassDescription: created.description,
+      numberOfRecipes: 0,
+    };
+  }
+
   // The company's categories, preceded by an "All" entry. Each carries the
   // number of live recipes in it for the chosen building class and site class;
   // archived recipes aren't counted, so a count always matches what the list
@@ -263,7 +329,7 @@ export class RecipeLibraryRepository {
       }),
       prisma.categories.findMany({
         where: { companyId: request.companyId, userId: request.userId },
-        orderBy: { name: 'asc' },
+        orderBy: { name: "asc" },
         select: {
           id: true,
           name: true,
@@ -272,7 +338,7 @@ export class RecipeLibraryRepository {
       }),
     ]);
 
-    const companyName = company?.name ?? '';
+    const companyName = company?.name ?? "";
     const totalRecipeCount = categories.reduce(
       (sum, category) => sum + category._count.recipes,
       0,
@@ -286,7 +352,7 @@ export class RecipeLibraryRepository {
           companyId: request.companyId,
           companyName,
           categoryId: ALL_CATEGORIES_ID,
-          categoryName: 'All',
+          categoryName: "All",
           numberOfRecipes: totalRecipeCount,
         },
         ...categories.map((category) => ({
@@ -319,12 +385,12 @@ export class RecipeLibraryRepository {
         ? {
             OR: [
               {
-                name: { contains: request.term, mode: 'insensitive' as const },
+                name: { contains: request.term, mode: "insensitive" as const },
               },
               {
                 description: {
                   contains: request.term,
-                  mode: 'insensitive' as const,
+                  mode: "insensitive" as const,
                 },
               },
             ],
@@ -336,7 +402,7 @@ export class RecipeLibraryRepository {
     const [rows, totalCount, archivedCount] = await Promise.all([
       prisma.recipes.findMany({
         where,
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        orderBy: [{ name: "asc" }, { id: "asc" }],
         skip: (request.page - 1) * request.limit,
         take: request.limit,
         select: RECIPE_SELECT,
@@ -397,7 +463,7 @@ export class RecipeLibraryRepository {
         companyId,
         userId,
         isArchived: false,
-        name: { equals: name, mode: 'insensitive' },
+        name: { equals: name, mode: "insensitive" },
         ...(excludeRecipeId ? { NOT: { id: excludeRecipeId } } : {}),
       },
     });
@@ -414,54 +480,82 @@ export class RecipeLibraryRepository {
     request: GetRecipeCatalogueRequest,
   ): Promise<GetRecipeCatalogueResponse> {
     const scope = catalogueScope(request.companyId, request.userId);
-    const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
+    const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
 
-    const [categories, materials, labour, overheads] = await Promise.all([
-      prisma.categories.findMany({
-        where: { companyId: request.companyId, userId: request.userId },
-        orderBy,
-        select: { id: true, name: true },
-      }),
-      prisma.materials.findMany({
-        where: scope,
-        orderBy,
-        select: CATALOGUE_ITEM_SELECT,
-      }),
-      prisma.labour.findMany({
-        where: scope,
-        orderBy,
-        select: CATALOGUE_ITEM_SELECT,
-      }),
-      prisma.overheads.findMany({
-        where: scope,
-        orderBy,
-        select: CATALOGUE_ITEM_SELECT,
-      }),
-    ]);
+    const [categories, costCenters, materials, labour, overheads] =
+      await Promise.all([
+        prisma.categories.findMany({
+          where: { companyId: request.companyId, userId: request.userId },
+          orderBy,
+          select: { id: true, name: true },
+        }),
+        prisma.costCenters.findMany({
+          where: { companyId: request.companyId, userId: request.userId },
+          orderBy: [{ code: "asc" }, { subCode: "asc" }],
+          select: COST_CENTER_SELECT,
+        }),
+        prisma.materials.findMany({
+          where: scope,
+          orderBy,
+          select: CATALOGUE_ITEM_SELECT,
+        }),
+        prisma.labour.findMany({
+          where: scope,
+          orderBy,
+          select: CATALOGUE_ITEM_SELECT,
+        }),
+        prisma.overheads.findMany({
+          where: scope,
+          orderBy,
+          select: CATALOGUE_ITEM_SELECT,
+        }),
+      ]);
 
-    return { categories, materials, labour, overheads };
+    return { categories, costCenters, materials, labour, overheads };
   }
 
   // Adds a material, labour or overhead that was missing. The service has already
-  // checked the category is one of the company's.
+  // checked the category is one of the company's. The cost centre must be one of
+  // the company's too, and the site class (optional) one of the user's.
   async createCatalogueItem(
     record: CreateCatalogueItemRecord,
   ): Promise<CreateCatalogueItemResponse> {
+    const ownCostCenter = await prisma.costCenters.count({
+      where: {
+        id: record.costCenterId,
+        companyId: record.companyId,
+        userId: record.userId,
+      },
+    });
+    if (ownCostCenter === 0) {
+      throw new NotFoundException("That cost centre was not found");
+    }
+    if (record.siteClassId) {
+      const ownSiteClass = await prisma.siteClasses.count({
+        where: { id: record.siteClassId, userId: record.userId },
+      });
+      if (ownSiteClass === 0) {
+        throw new NotFoundException("That site class was not found");
+      }
+    }
+
     const data = {
       userId: record.userId,
       companyId: record.companyId,
       categoryId: record.categoryId,
+      costCenterId: record.costCenterId,
+      siteClassId: record.siteClassId ?? null,
       name: record.name,
       unit: record.unit,
     };
 
-    if (record.kind === 'material') {
+    if (record.kind === "material") {
       return await prisma.materials.create({
         data,
         select: CATALOGUE_ITEM_SELECT,
       });
     }
-    if (record.kind === 'labour') {
+    if (record.kind === "labour") {
       return await prisma.labour.create({
         data: { ...data, labourType: record.labourType! },
         select: CATALOGUE_ITEM_SELECT,
@@ -470,6 +564,45 @@ export class RecipeLibraryRepository {
     return await prisma.overheads.create({
       data,
       select: CATALOGUE_ITEM_SELECT,
+    });
+  }
+
+  // True if the company already has a cost centre with this code and sub code
+  // (ignoring case). Checked here because the database's unique rule can't see
+  // two rows with no sub code as the same.
+  async costCenterExists(
+    companyId: string,
+    userId: string,
+    code: string,
+    subCode: string | null,
+  ): Promise<boolean> {
+    const count = await prisma.costCenters.count({
+      where: {
+        companyId,
+        userId,
+        code: { equals: code, mode: 'insensitive' },
+        subCode:
+          subCode === null ? null : { equals: subCode, mode: 'insensitive' },
+      },
+    });
+    return count > 0;
+  }
+
+  // Adds a cost centre the company was missing. The service has already checked
+  // the code is new for the company.
+  async createCostCenter(
+    record: CreateCostCenterRecord,
+  ): Promise<CreateCostCenterResponse> {
+    return await prisma.costCenters.create({
+      data: {
+        userId: record.userId,
+        companyId: record.companyId,
+        code: record.code,
+        subCode: record.subCode,
+        name: record.name,
+        description: record.description,
+      },
+      select: COST_CENTER_SELECT,
     });
   }
 
@@ -496,7 +629,7 @@ export class RecipeLibraryRepository {
       where: {
         companyId,
         userId,
-        name: { equals: name, mode: 'insensitive' },
+        name: { equals: name, mode: "insensitive" },
       },
     });
     return count > 0;
@@ -509,7 +642,8 @@ export class RecipeLibraryRepository {
   // its unit from its catalogue item (a brick is counted in Nr wherever it is
   // used), which is why the browser never sends one.
   //
-  // The recipe is also linked to the building classes and site classes it suits.
+  // The recipe is also linked to the building classes, site classes and wind
+  // classes it suits.
   // Each must be one of the user's own; without a link it won't show when the
   // library is narrowed to that class.
   async createRecipe(record: CreateRecipeRecord): Promise<Recipe> {
@@ -517,6 +651,7 @@ export class RecipeLibraryRepository {
       const scope = catalogueScope(record.companyId, record.userId);
       const buildingClassIds = unique(record.buildingClassIds);
       const siteClassIds = unique(record.siteClassIds);
+      const windClassIds = unique(record.windClassIds);
 
       const materialUnits = await tx.materials.findMany({
         where: { id: { in: record.materials.map((c) => c.itemId) }, ...scope },
@@ -536,14 +671,24 @@ export class RecipeLibraryRepository {
       });
       if (ownBuildingClasses !== buildingClassIds.length) {
         throw new NotFoundException(
-          'A building class in this recipe was not found',
+          "A building class in this recipe was not found",
         );
       }
       const ownSiteClasses = await tx.siteClasses.count({
         where: { id: { in: siteClassIds }, userId: record.userId },
       });
       if (ownSiteClasses !== siteClassIds.length) {
-        throw new NotFoundException('A site class in this recipe was not found');
+        throw new NotFoundException(
+          "A site class in this recipe was not found",
+        );
+      }
+      const ownWindClasses = await tx.windClasses.count({
+        where: { id: { in: windClassIds }, userId: record.userId },
+      });
+      if (ownWindClasses !== windClassIds.length) {
+        throw new NotFoundException(
+          "A wind class in this recipe was not found",
+        );
       }
 
       const unitOf = (rows: { id: string; unit: string }[], label: string) => {
@@ -558,13 +703,12 @@ export class RecipeLibraryRepository {
           return unit;
         };
       };
-      const materialUnit = unitOf(materialUnits, 'material');
-      const labourUnit = unitOf(labourUnits, 'labour');
-      const overheadUnit = unitOf(overheadUnits, 'overhead');
+      const materialUnit = unitOf(materialUnits, "material");
+      const labourUnit = unitOf(labourUnits, "labour");
+      const overheadUnit = unitOf(overheadUnits, "overhead");
 
       // Every recipe uses the Rate-based form until the form chooser exists.
       // Needs the Rate-based form type and a form of that type to be seeded.
-
 
       const row = await tx.recipes.create({
         data: {
@@ -608,6 +752,12 @@ export class RecipeLibraryRepository {
             create: siteClassIds.map((siteClassId) => ({
               userId: record.userId,
               siteClassId,
+            })),
+          },
+          recipeWindClasses: {
+            create: windClassIds.map((windClassId) => ({
+              userId: record.userId,
+              windClassId,
             })),
           },
         },

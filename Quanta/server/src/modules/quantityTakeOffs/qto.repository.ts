@@ -25,6 +25,9 @@ import type {
   CreateCatalogueItemResponse,
   CreateCategoryResponse,
   CreateRecipeResponse,
+  CategoryRef,
+  ClassRef,
+  ComponentRef,
   UpdateLineItemsResponse,
   UpdateProjectStatusResponse,
   DeletedLineItemsResponse,
@@ -37,20 +40,68 @@ function visibleTo(companyId: string) {
   return { OR: [{ companyId }] };
 }
 
+// Site, building and wind classes are owned by a user, but a company's data is
+// shared by the company, so a class is usable by a company when its owner is
+// the company's owner.
+function classesOfCompany(companyId: string) {
+  return { user: { companies: { some: { id: companyId } } } };
+}
+
+const categorySelect = { id: true, name: true, description: true } as const;
+
+const classSelect = { id: true, name: true, description: true } as const;
+
+const costCenterSelect = {
+  id: true,
+  code: true,
+  subCode: true,
+  name: true,
+  description: true,
+} as const;
+
+// What a material, labour item or overhead carries on every screen: who owns it,
+// its category, site class and cost centre (ids and the names behind them).
+const componentSelect = {
+  id: true,
+  name: true,
+  companyId: true,
+  categoryId: true,
+  siteClassId: true,
+  costCenterId: true,
+  siteClass: { select: classSelect },
+  costCenter: { select: costCenterSelect },
+} as const;
+
+// A catalogue row is a component plus its unit
+const catalogueItemSelect = { ...componentSelect, unit: true } as const;
+
 // The one place that decides what a recipe looks like in the picker, so a recipe
 // that was just created is shaped exactly like one that was loaded.
 const recipeOptionSelect = {
   id: true,
+  companyId: true,
   name: true,
   unit: true,
   description: true,
-  category: { select: { id: true, name: true } },
+  category: { select: categorySelect },
+  recipeSiteClasses: {
+    select: { siteClass: { select: classSelect } },
+    orderBy: { siteClass: { name: 'asc' } },
+  },
+  recipeBuildingClasses: {
+    select: { buildingClass: { select: classSelect } },
+    orderBy: { buildingClass: { name: 'asc' } },
+  },
+  recipeWindClasses: {
+    select: { windClass: { select: classSelect } },
+    orderBy: { windClass: { name: 'asc' } },
+  },
   recipeMaterials: {
     select: {
       id: true,
       quantity: true,
       unit: true,
-      material: { select: { id: true, name: true } },
+      material: { select: componentSelect },
     },
   },
   recipeLabour: {
@@ -58,7 +109,7 @@ const recipeOptionSelect = {
       id: true,
       quantity: true,
       unit: true,
-      labour: { select: { id: true, name: true } },
+      labour: { select: componentSelect },
     },
   },
   recipeOverheads: {
@@ -66,7 +117,7 @@ const recipeOptionSelect = {
       id: true,
       quantity: true,
       unit: true,
-      overhead: { select: { id: true, name: true } },
+      overhead: { select: componentSelect },
     },
   },
 } as const;
@@ -75,14 +126,18 @@ const recipeOptionSelect = {
 // and no per-unit rates (a formula gives the quantities), so those can be null.
 type RecipeRowForDetail = {
   id: string;
+  companyId: string;
   name: string;
   unit: string | null;
-  category: { id: string; name: string };
+  category: CategoryRef;
+  recipeSiteClasses: { siteClass: ClassRef }[];
+  recipeBuildingClasses: { buildingClass: ClassRef }[];
+  recipeWindClasses: { windClass: ClassRef }[];
   recipeMaterials: {
     id: string;
     quantity: number | null;
     unit: string;
-    material: { id: string; name: string };
+    material: ComponentRef;
   }[];
   recipeLabour: RecipeDetail['recipeLabour'];
   recipeOverheads: RecipeDetail['recipeOverheads'];
@@ -90,13 +145,20 @@ type RecipeRowForDetail = {
 
 // Turns a stored recipe into the shape the screens use. Only Advanced recipes
 // have a null unit or rate, and they can't be built yet, so a null becomes
-// '' / 0 here. Revisit when Advanced recipes arrive.
+// '' / 0 here. Revisit when Advanced recipes arrive. The class links become
+// plain lists of classes.
 function toRecipeDetail(row: RecipeRowForDetail): RecipeDetail {
   return {
     id: row.id,
+    companyId: row.companyId,
     name: row.name,
     unit: row.unit ?? '',
     category: row.category,
+    siteClasses: row.recipeSiteClasses.map((link) => link.siteClass),
+    buildingClasses: row.recipeBuildingClasses.map(
+      (link) => link.buildingClass,
+    ),
+    windClasses: row.recipeWindClasses.map((link) => link.windClass),
     recipeMaterials: row.recipeMaterials.map((line) => ({
       id: line.id,
       quantity: line.quantity ?? 0,
@@ -114,12 +176,17 @@ function toRecipeOption(
   return { ...toRecipeDetail(row), description: row.description };
 }
 
-const catalogueItemSelect = {
-  id: true,
-  name: true,
-  unit: true,
-  categoryId: true,
-} as const;
+// Throws when any of the wanted ids was not found among the rows that were read
+function assertAllFound(
+  found: { id: string }[],
+  wantedIds: string[],
+  label: string,
+) {
+  const foundIds = new Set(found.map((row) => row.id));
+  if (wantedIds.some((id) => !foundIds.has(id))) {
+    throw new NotFoundException(`A ${label} was not found`);
+  }
+}
 
 // Every method here assumes the caller was already checked to own the project
 // (see AccessService), so queries only need to stay inside its company and project.
@@ -154,42 +221,12 @@ export class QuantityTakeOffsRepository {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
         id: true,
+        companyId: true,
         description: true,
         measurement: true,
         unit: true,
         notes: true,
-        recipe: {
-          select: {
-            id: true,
-            name: true,
-            unit: true,
-            category: { select: { id: true, name: true } },
-            recipeMaterials: {
-              select: {
-                id: true,
-                quantity: true,
-                unit: true,
-                material: { select: { id: true, name: true } },
-              },
-            },
-            recipeLabour: {
-              select: {
-                id: true,
-                quantity: true,
-                unit: true,
-                labour: { select: { id: true, name: true } },
-              },
-            },
-            recipeOverheads: {
-              select: {
-                id: true,
-                quantity: true,
-                unit: true,
-                overhead: { select: { id: true, name: true } },
-              },
-            },
-          },
-        },
+        recipe: { select: recipeOptionSelect },
       },
     });
 
@@ -227,38 +264,71 @@ export class QuantityTakeOffsRepository {
     const where = visibleTo(request.companyId);
     const orderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
 
-    const [categories, materials, labour, overheads] = await Promise.all([
+    const classWhere = classesOfCompany(request.companyId);
+    const classOrderBy = [{ name: 'asc' as const }, { id: 'asc' as const }];
+
+    const [
+      categories,
+      costCenters,
+      siteClasses,
+      buildingClasses,
+      windClasses,
+      materials,
+      labour,
+      overheads,
+    ] = await Promise.all([
       prisma.categories.findMany({
-        where: {
-          companyId: request.companyId,
-        },
+        where: { companyId: request.companyId },
         orderBy,
-        select: { id: true, name: true },
+        select: categorySelect,
+      }),
+      prisma.costCenters.findMany({
+        where: { companyId: request.companyId },
+        orderBy: [{ code: 'asc' }, { subCode: 'asc' }, { id: 'asc' }],
+        select: costCenterSelect,
+      }),
+      prisma.siteClasses.findMany({
+        where: classWhere,
+        orderBy: classOrderBy,
+        select: classSelect,
+      }),
+      prisma.buildingClasses.findMany({
+        where: classWhere,
+        orderBy: classOrderBy,
+        select: classSelect,
+      }),
+      prisma.windClasses.findMany({
+        where: classWhere,
+        orderBy: classOrderBy,
+        select: classSelect,
       }),
       prisma.materials.findMany({
-        where: {
-          companyId: request.companyId,
-        },
+        where: { companyId: request.companyId },
         orderBy,
         select: catalogueItemSelect,
       }),
       prisma.labour.findMany({
-        where: {
-          companyId: request.companyId,
-        },
+        where: { companyId: request.companyId },
         orderBy,
         select: catalogueItemSelect,
       }),
       prisma.overheads.findMany({
-        where: {
-          companyId: request.companyId,
-        },
+        where: { companyId: request.companyId },
         orderBy,
         select: catalogueItemSelect,
       }),
     ]);
 
-    return { categories, materials, labour, overheads };
+    return {
+      categories,
+      costCenters,
+      siteClasses,
+      buildingClasses,
+      windClasses,
+      materials,
+      labour,
+      overheads,
+    };
   }
 
   // Adds a material, labour or overhead that was missing. The category must be
@@ -275,10 +345,37 @@ export class QuantityTakeOffsRepository {
       throw new NotFoundException('Category not found');
     }
 
+    // Every item has exactly one cost centre, and it must be this company's
+    const costCenter = await prisma.costCenters.findFirst({
+      where: { id: request.costCenterId, companyId: request.companyId },
+      select: { id: true },
+    });
+    if (!costCenter) {
+      throw new NotFoundException('Cost centre not found');
+    }
+
+    // The site class is optional (none = general purpose)
+    let siteClassId: string | null = null;
+    if (request.siteClassId) {
+      const siteClass = await prisma.siteClasses.findFirst({
+        where: {
+          id: request.siteClassId,
+          ...classesOfCompany(request.companyId),
+        },
+        select: { id: true },
+      });
+      if (!siteClass) {
+        throw new NotFoundException('Site class not found');
+      }
+      siteClassId = siteClass.id;
+    }
+
     const data = {
       userId: request.userId,
       companyId: request.companyId,
       categoryId: category.id,
+      costCenterId: costCenter.id,
+      siteClassId,
       name: request.name,
       unit: request.unit,
     };
@@ -310,7 +407,7 @@ export class QuantityTakeOffsRepository {
         companyId: request.companyId,
         name: request.name,
       },
-      select: { id: true, name: true },
+      select: categorySelect,
     });
   }
 
@@ -333,6 +430,38 @@ export class QuantityTakeOffsRepository {
       if (!category) {
         throw new NotFoundException('Category not found');
       }
+
+      // The classes the recipe is for. Site, building and wind classes are all
+      // required on a new recipe; each id must be a class this company can use.
+      const classWhere = classesOfCompany(request.companyId);
+      const siteClassIds = request.siteClassIds ?? [];
+      const buildingClassIds = request.buildingClassIds ?? [];
+      const windClassIds = request.windClassIds ?? [];
+
+      assertAllFound(
+        await tx.siteClasses.findMany({
+          where: { id: { in: siteClassIds }, ...classWhere },
+          select: { id: true },
+        }),
+        siteClassIds,
+        'site class',
+      );
+      assertAllFound(
+        await tx.buildingClasses.findMany({
+          where: { id: { in: buildingClassIds }, ...classWhere },
+          select: { id: true },
+        }),
+        buildingClassIds,
+        'building class',
+      );
+      assertAllFound(
+        await tx.windClasses.findMany({
+          where: { id: { in: windClassIds }, ...classWhere },
+          select: { id: true },
+        }),
+        windClassIds,
+        'wind class',
+      );
 
       const materialUnits = await tx.materials.findMany({
         where: {
@@ -372,7 +501,6 @@ export class QuantityTakeOffsRepository {
       // Every recipe uses the Rate-based form until the form chooser exists.
       // Needs the Rate-based form type and a form of that type to be seeded.
 
-
       const created = await tx.recipes.create({
         data: {
           userId: request.userId,
@@ -381,6 +509,24 @@ export class QuantityTakeOffsRepository {
           name: request.name,
           description: request.description,
           unit: request.unit,
+          recipeSiteClasses: {
+            create: siteClassIds.map((siteClassId) => ({
+              userId: request.userId,
+              siteClassId,
+            })),
+          },
+          recipeBuildingClasses: {
+            create: buildingClassIds.map((buildingClassId) => ({
+              userId: request.userId,
+              buildingClassId,
+            })),
+          },
+          recipeWindClasses: {
+            create: windClassIds.map((windClassId) => ({
+              userId: request.userId,
+              windClassId,
+            })),
+          },
           recipeMaterials: {
             create: request.materials.map((c) => ({
               userId: request.userId,

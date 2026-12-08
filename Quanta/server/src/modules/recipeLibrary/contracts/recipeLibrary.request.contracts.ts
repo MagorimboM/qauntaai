@@ -4,8 +4,10 @@ import type {
   createBuildingClassSchema,
   createCatalogueItemSchema,
   createCategorySchema,
+  createCostCenterSchema,
   createRecipeSchema,
   createSiteClassSchema,
+  createWindClassSchema,
   getRecipesQuerySchema,
   recipeCategoriesQuerySchema,
   updateRecipeSchema,
@@ -62,8 +64,8 @@ export type GetRecipesRequest = {
   limit: number;
 };
 
-// What the repository needs to list the user's site classes and building
-// classes, with the company's recipe count for each
+// What the repository needs to list the user's site classes, building classes
+// and wind classes, with the company's recipe count for each
 export type GetRecipeClassificationsRequest = {
   companyId: string;
   userId: string;
@@ -88,7 +90,8 @@ export type GetRecipeCatalogueRequest = {
   userId: string;
 };
 
-// The body of POST .../recipe-library/catalogue-items. `labourType` only
+// The body of POST .../recipe-library/catalogue-items. `costCenterId` is
+// required. `siteClassId` is null for a general-purpose item. `labourType` only
 // applies to labour and is null for the others.
 export type CreateCatalogueItemInput = z.output<typeof createCatalogueItemSchema>;
 
@@ -97,11 +100,13 @@ export type CreateCatalogueItemRecord = CreateCatalogueItemInput & {
   userId: string;
 };
 
-// The body of POST .../recipe-library/site-classes and .../building-classes.
+// The body of POST .../recipe-library/site-classes, .../building-classes and
+// .../wind-classes.
 // The description is shown after the name or on hover in the library, so it is
 // kept short.
 export type CreateSiteClassInput = z.output<typeof createSiteClassSchema>;
 export type CreateBuildingClassInput = z.output<typeof createBuildingClassSchema>;
+export type CreateWindClassInput = z.output<typeof createWindClassSchema>;
 export type CreateClassInput = CreateSiteClassInput;
 
 // What the repository stores once the name has been checked as new for the user
@@ -111,6 +116,16 @@ export type CreateClassRecord = CreateClassInput & {
 
 export type CreateSiteClassRecord = CreateClassRecord;
 export type CreateBuildingClassRecord = CreateClassRecord;
+export type CreateWindClassRecord = CreateClassRecord;
+
+// The body of POST .../recipe-library/cost-centers. `subCode` and `description`
+// are null when blank.
+export type CreateCostCenterInput = z.output<typeof createCostCenterSchema>;
+
+export type CreateCostCenterRecord = CreateCostCenterInput & {
+  companyId: string;
+  userId: string;
+};
 
 // The body of POST .../recipe-library/categories
 export type CreateCategoryInput = z.output<typeof createCategorySchema>;
@@ -126,8 +141,8 @@ export type RecipeComponentInput = CreateRecipeInput['materials'][number];
 
 // The body of POST .../recipe-library/recipes
 //
-// buildingClassIds / siteClassIds: the classes the recipe suits. Optional; a
-// recipe with none only shows when the library is set to "all" for that class.
+// buildingClassIds / siteClassIds / windClassIds: the classes the recipe suits.
+// Each needs at least one id.
 // Repeated ids have already been dropped. `description` is null when blank.
 export type CreateRecipeInput = z.output<typeof createRecipeSchema>;
 
@@ -146,10 +161,23 @@ export type CatalogueItem = {
   name: string;
   unit: string;
   categoryId: string;
+  costCenterId: string;
+  siteClassId: string | null;
+};
+
+// A cost centre as the recipe form lists it: "3100.10 Masonry" is code 3100,
+// sub code 10, name Masonry
+export type CostCenterItem = {
+  id: string;
+  code: string;
+  subCode: string | null;
+  name: string;
+  description: string | null;
 };
 
 export type GetRecipeCatalogueResponse = {
   categories: CatalogueCategory[];
+  costCenters: CostCenterItem[];
   materials: CatalogueItem[];
   labour: CatalogueItem[];
   overheads: CatalogueItem[];

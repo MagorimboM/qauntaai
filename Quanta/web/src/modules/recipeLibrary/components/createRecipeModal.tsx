@@ -5,6 +5,7 @@ import type {
   CatalogueCategory,
   CatalogueItem,
   CatalogueKind,
+  CostCenterOption,
   CreateRecipeApi,
   RecipeCatalogue,
   RecipeClassOption,
@@ -86,9 +87,10 @@ const SECTION_OF_KIND: Record<CatalogueKind, ComponentSection> = {
  * it, so the screen can show it straight away.
  *
  * When the `api` can load classes, the form also asks where the recipe applies:
- * at least one building class, and any site classes. `initialBuildingClassIds`
- * and `initialSiteClassIds` start those choices (the library passes the classes
- * it is showing). Any that are no longer offered are dropped.
+ * at least one building class, one site class and one wind class, all required.
+ * `initialBuildingClassIds`, `initialSiteClassIds` and `initialWindClassIds`
+ * start those choices (the library passes the classes it is showing). Any that
+ * are no longer offered are dropped.
  */
 export function CreateRecipeModal<TCreated>({
   api,
@@ -96,17 +98,20 @@ export function CreateRecipeModal<TCreated>({
   onClose,
   initialBuildingClassIds = [],
   initialSiteClassIds = [],
+  initialWindClassIds = [],
 }: {
   api: CreateRecipeApi<TCreated>;
   onCreated: (recipe: TCreated) => void;
   onClose: () => void;
   initialBuildingClassIds?: string[];
   initialSiteClassIds?: string[];
+  initialWindClassIds?: string[];
 }) {
   // The "Where it applies" section only shows when the screen supplies classes
   const offersClasses = api.loadClasses !== undefined;
   const [catalogue, setCatalogue] = useState<RecipeCatalogue>({
     categories: [],
+    costCenters: [],
     materials: [],
     labour: [],
     overheads: [],
@@ -129,6 +134,8 @@ export function CreateRecipeModal<TCreated>({
   const [siteClasses, setSiteClasses] = useState<RecipeClassOption[]>([]);
   const [buildingClassIds, setBuildingClassIds] = useState<string[]>([]);
   const [siteClassIds, setSiteClassIds] = useState<string[]>([]);
+  const [windClasses, setWindClasses] = useState<RecipeClassOption[]>([]);
+  const [windClassIds, setWindClassIds] = useState<string[]>([]);
   const [isLoadingClasses, setIsLoadingClasses] = useState<boolean>(offersClasses);
 
   const [section, setSection] = useState<ComponentSection>("materials");
@@ -165,10 +172,14 @@ export function CreateRecipeModal<TCreated>({
         if (cancelled) return;
         setBuildingClasses(classes.buildingClasses);
         setSiteClasses(classes.siteClasses);
+        const windOptions = classes.windClasses ?? [];
+        setWindClasses(windOptions);
         const buildingIds = new Set(classes.buildingClasses.map((c) => c.id));
         const siteIds = new Set(classes.siteClasses.map((c) => c.id));
+        const windIds = new Set(windOptions.map((c) => c.id));
         setBuildingClassIds(initialBuildingClassIds.filter((id) => buildingIds.has(id)));
         setSiteClassIds(initialSiteClassIds.filter((id) => siteIds.has(id)));
+        setWindClassIds(initialWindClassIds.filter((id) => windIds.has(id)));
       } catch {
         // apiClient already reports the failure; the class lists stay empty
       } finally {
@@ -193,6 +204,12 @@ export function CreateRecipeModal<TCreated>({
   function siteClassCreated(created: RecipeClassOption) {
     setSiteClasses((prev) => [...prev, created]);
     setSiteClassIds((prev) => [...prev, created.id]);
+  }
+
+  // A wind class added from the form: list it and choose it
+  function windClassCreated(created: RecipeClassOption) {
+    setWindClasses((prev) => [...prev, created]);
+    setWindClassIds((prev) => [...prev, created.id]);
   }
 
   function updateField<K extends keyof RecipeFormState>(
@@ -264,6 +281,14 @@ export function CreateRecipeModal<TCreated>({
   }
 
   // A just-created category is chosen for the recipe straight away
+  // A cost centre added from the dialog: list it so the dialog can pick it
+  function costCenterCreated(costCenter: CostCenterOption) {
+    setCatalogue((prev) => ({
+      ...prev,
+      costCenters: [...prev.costCenters, costCenter],
+    }));
+  }
+
   function categoryCreated(category: CatalogueCategory) {
     setCatalogue((prev) => ({
       ...prev,
@@ -304,9 +329,14 @@ export function CreateRecipeModal<TCreated>({
       return !Number.isNaN(quantity) && quantity > 0;
     }),
   );
-  // With classes on offer, the recipe needs at least one building class, or it
-  // would never show in the library (which is always narrowed to one)
-  const classesValid = !offersClasses || buildingClassIds.length > 0;
+  // With classes on offer, the recipe needs at least one building class (or it
+  // would never show in the library, which is always narrowed to one), one site
+  // class and one wind class
+  const classesValid =
+    !offersClasses ||
+    (buildingClassIds.length > 0 &&
+      siteClassIds.length > 0 &&
+      windClassIds.length > 0);
   const canSave =
     form.name.trim() !== "" &&
     form.categoryId !== "" &&
@@ -339,6 +369,7 @@ export function CreateRecipeModal<TCreated>({
         overheads: toRequest("overheads"),
         buildingClassIds: offersClasses ? buildingClassIds : [],
         siteClassIds: offersClasses ? siteClassIds : [],
+        windClassIds: offersClasses ? windClassIds : [],
       });
       onCreated(created);
       onClose();
@@ -464,15 +495,20 @@ export function CreateRecipeModal<TCreated>({
                     <RecipeClassFields
                       buildingClasses={buildingClasses}
                       siteClasses={siteClasses}
+                      windClasses={windClasses}
                       buildingClassIds={buildingClassIds}
                       siteClassIds={siteClassIds}
+                      windClassIds={windClassIds}
                       isLoading={isLoadingClasses}
                       onChangeBuildingClassIds={setBuildingClassIds}
                       onChangeSiteClassIds={setSiteClassIds}
+                      onChangeWindClassIds={setWindClassIds}
                       onCreateBuildingClass={api.createBuildingClass}
                       onBuildingClassCreated={buildingClassCreated}
                       onCreateSiteClass={api.createSiteClass}
                       onSiteClassCreated={siteClassCreated}
+                      onCreateWindClass={api.createWindClass}
+                      onWindClassCreated={windClassCreated}
                     />
                   </div>
                 </Section>
@@ -514,7 +550,7 @@ export function CreateRecipeModal<TCreated>({
                 (isLoading
                   ? "Loading your catalogue…"
                   : !classesValid && !isLoadingClasses
-                    ? "Choose at least one building class."
+                    ? "Choose at least one building class, site class and wind class."
                     : COMPONENT_SECTIONS.map(
                       (key) => `${addedCounts[key]} ${SECTION_LABEL[key].toLowerCase()}`,
                     ).join(" · "))}
@@ -547,6 +583,9 @@ export function CreateRecipeModal<TCreated>({
           initialName={createDialog.name}
           categoryId={form.categoryId}
           categoryName={categoryName}
+          costCenters={catalogue.costCenters}
+          siteClasses={siteClasses}
+          onCreatedCostCenter={costCenterCreated}
           onCreatedItem={itemCreated}
           onCreatedCategory={categoryCreated}
           onClose={() => setCreateDialog(null)}

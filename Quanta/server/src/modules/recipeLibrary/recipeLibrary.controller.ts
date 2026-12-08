@@ -16,8 +16,10 @@ import {
   createBuildingClassSchema,
   createCatalogueItemSchema,
   createCategorySchema,
+  createCostCenterSchema,
   createRecipeSchema,
   createSiteClassSchema,
+  createWindClassSchema,
   getRecipesQuerySchema,
   recipeCategoriesQuerySchema,
   updateRecipeSchema,
@@ -27,9 +29,11 @@ import type {
   ArchiveRecipeBody,
   CreateRecipeInput,
   CreateCategoryInput,
+  CreateCostCenterInput,
   CreateCatalogueItemInput,
   CreateSiteClassInput,
   CreateBuildingClassInput,
+  CreateWindClassInput,
   RecipeCategoriesQuery,
   GetRecipesQuery,
 } from '@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts';
@@ -42,9 +46,11 @@ import type {
   DeleteRecipeResponse,
   GetRecipeCatalogueResponse,
   CreateCategoryResponse,
+  CreateCostCenterResponse,
   CreateCatalogueItemResponse,
   CreateSiteClassResponse,
   CreateBuildingClassResponse,
+  CreateWindClassResponse,
 } from '@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts';
 
 // The company's recipe library. Every route runs behind the global
@@ -58,8 +64,9 @@ import type {
 export class RecipeLibraryController {
   constructor(private readonly recipeLibraryService: RecipeLibraryService) {}
 
-  // The user's site classes and building classes, for the two selectors at the
-  // top of the library, each with the company's live recipe count
+  // The user's site classes, building classes and wind classes, for the
+  // selectors at the top of the library and the Create recipe form, each with
+  // the company's live recipe count
   @Get('classifications')
   async getRecipeClassifications(
     @ClerkUserId() clerkId: string,
@@ -99,6 +106,21 @@ export class RecipeLibraryController {
       clerkId,
       companyId,
       buildingClass: body,
+    });
+  }
+
+  // Adds a wind class from the Create recipe form   body: { name, description }
+  // Refused (409) if the user already has one with that name.
+  @Post('wind-classes')
+  async createWindClass(
+    @ClerkUserId() clerkId: string,
+    @Param('companyId') companyId: string,
+    @Body(new ZodValidationPipe(createWindClassSchema)) body: CreateWindClassInput,
+  ): Promise<CreateWindClassResponse> {
+    return await this.recipeLibraryService.createWindClass({
+      clerkId,
+      companyId,
+      windClass: body,
     });
   }
 
@@ -200,7 +222,8 @@ export class RecipeLibraryController {
   }
 
   // Adds a material, labour or overhead that was missing from the catalogue
-  //   body: { kind, name, unit, categoryId, labourType }
+  //   body: { kind, name, unit, categoryId, costCenterId, siteClassId?,
+  //           labourType }
   @Post('catalogue-items')
   async createCatalogueItem(
     @ClerkUserId() clerkId: string,
@@ -212,6 +235,22 @@ export class RecipeLibraryController {
       clerkId,
       companyId,
       item: body,
+    });
+  }
+
+  // Adds a cost centre   body: { code, subCode?, name, description? }
+  // Refused (409) if the company already has that code and sub code.
+  @Post('cost-centers')
+  async createCostCenter(
+    @ClerkUserId() clerkId: string,
+    @Param('companyId') companyId: string,
+    @Body(new ZodValidationPipe(createCostCenterSchema))
+    body: CreateCostCenterInput,
+  ): Promise<CreateCostCenterResponse> {
+    return await this.recipeLibraryService.createCostCenter({
+      clerkId,
+      companyId,
+      costCenter: body,
     });
   }
 
@@ -231,7 +270,7 @@ export class RecipeLibraryController {
 
   // Creates a recipe with its components and returns it as the library shows it
   //   body: { name, categoryId, unit, description, materials, labour, overheads,
-  //           buildingClassIds?, siteClassIds? }
+  //           buildingClassIds, siteClassIds, windClassIds }
   @Post('recipes')
   async createRecipe(
     @ClerkUserId() clerkId: string,

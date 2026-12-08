@@ -9,9 +9,11 @@ import type {
   GetRecipeClassificationsRequest,
   CreateCatalogueItemRequest,
   CreateCategoryRequest,
+  CreateCostCenterRequest,
   CreateRecipeRequest,
   CreateBuildingClassRequest,
   CreateSiteClassRequest,
+  CreateWindClassRequest,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts";
 import type {
   Recipe,
@@ -23,15 +25,18 @@ import type {
   CreateCatalogueItemResponse,
   GetRecipeCatalogueResponse,
   CreateCategoryResponse,
+  CreateCostCenterResponse,
   CreateSiteClassResponse,
   CreateBuildingClassResponse,
+  CreateWindClassResponse,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // The backend identifies the user from the Clerk token that apiClient attaches
 // to every request, and checks the company belongs to them.
 
-// The user's site classes and building classes, for the two selectors at the
-// top of the library, each with the company's live recipe count
+// The user's site classes, building classes and wind classes, for the
+// selectors at the top of the library and the Create recipe form, each with the
+// company's live recipe count
 export async function getRecipeClassifications(
   request: GetRecipeClassificationsRequest,
 ): Promise<GetRecipeClassificationsResponse> {
@@ -62,6 +67,18 @@ export async function createSiteClass(
   const response = await apiClient.post(
     `${companyId}/recipe-library/site-classes`,
     siteClass,
+  );
+  return response.data;
+}
+
+// Adds a wind class. Refused (409) if the user already has one with that name.
+export async function createWindClass(
+  request: CreateWindClassRequest,
+): Promise<CreateWindClassResponse> {
+  const { companyId, ...windClass } = request;
+  const response = await apiClient.post(
+    `${companyId}/recipe-library/wind-classes`,
+    windClass,
   );
   return response.data;
 }
@@ -140,7 +157,8 @@ export async function deleteRecipe(
 
 
 
-// The categories, materials, labour and overheads a new recipe can be built from
+// The categories, cost centres, materials, labour and overheads a new recipe
+// can be built from
 export async function getRecipeCatalogue(
   request: GetRecipeCatalogueRequest,
 ): Promise<GetRecipeCatalogueResponse> {
@@ -161,8 +179,23 @@ export async function createCatalogueItem(
       name: request.name,
       unit: request.unit,
       categoryId: request.categoryId,
+      costCenterId: request.costCenterId,
+      siteClassId: request.siteClassId,
       labourType: request.labourType,
     },
+  );
+  return response.data;
+}
+
+// Adds a cost centre. Refused (409) if the company already has that code and
+// sub code.
+export async function createCostCenter(
+  request: CreateCostCenterRequest,
+): Promise<CreateCostCenterResponse> {
+  const { companyId, ...costCenter } = request;
+  const response = await apiClient.post(
+    `${companyId}/recipe-library/cost-centers`,
+    costCenter,
   );
   return response.data;
 }
@@ -177,8 +210,9 @@ export async function createCategory(
   return response.data;
 }
 
-// Creates a recipe with its components, linked to the building classes and
-// site classes it suits, and returns it as the library shows it
+// Creates a recipe with its components, linked to the building classes, site
+// classes and wind classes it suits (all sent in `recipe`), and returns it as
+// the library shows it
 export async function createRecipe(request: CreateRecipeRequest): Promise<Recipe> {
   const { companyId, ...recipe } = request;
   const response = await apiClient.post(

@@ -72,6 +72,10 @@ export type CreateCatalogueItemRequest = {
   name: string;
   unit: string;
   categoryId: string;
+  // Every item belongs to exactly one cost centre
+  costCenterId: string;
+  // null = general purpose (no particular site class)
+  siteClassId: string | null;
   // Only labour has a type; null for materials and overheads
   labourType: string | null;
 };
@@ -96,9 +100,11 @@ export type CreateRecipeRequest = {
   // What the recipe is priced per, for example m² for a wall
   unit: string;
   description: string | null;
+  // The classes the recipe is for. All three are required: at least one each.
+  siteClassIds: string[];
+  buildingClassIds: string[];
+  windClassIds: string[];
   materials: RecipeComponentRequest[];
   labour: RecipeComponentRequest[];
   overheads: RecipeComponentRequest[];
 };
- 
- 

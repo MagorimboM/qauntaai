@@ -7,9 +7,11 @@ import {
   getRecipeCatalogue,
   createCatalogueItem,
   createCategory,
+  createCostCenter,
   createRecipe,
   createBuildingClass,
   createSiteClass,
+  createWindClass,
 } from "@/modules/recipeLibrary/api/api";
 import { SearchBar } from "@/modules/recipeLibrary/components/searchBar";
 import { RecipeList } from "@/modules/recipeLibrary/components/recipeList";
@@ -192,7 +194,7 @@ export function RecipeLibraryPage() {
 
   // The calls the shared "Create recipe" form makes, bound to this company.
   // The form asks where the recipe applies, so it also gets the classes and a
-  // way to add a site class. It opens with the classes being viewed already
+  // way to add a building, site or wind class. It opens with the classes being viewed already
   // chosen (see initialBuildingClassIds below).
   // null in a personal workspace, where there is no company to build for.
   const createRecipeApi = useMemo<CreateRecipeApi<Recipe> | null>(() => {
@@ -201,6 +203,8 @@ export function RecipeLibraryPage() {
       loadCatalogue: () => getRecipeCatalogue({ companyId }),
       createCatalogueItem: (item) => createCatalogueItem({ companyId, ...item }),
       createCategory: (name) => createCategory({ companyId, name }),
+      createCostCenter: (costCenter) =>
+        createCostCenter({ companyId, ...costCenter }),
       createRecipe: (recipe) => createRecipe({ companyId, ...recipe }),
       loadClasses: async () => {
         const response = await getRecipeClassifications({ companyId });
@@ -214,6 +218,11 @@ export function RecipeLibraryPage() {
             id: item.siteClassId,
             name: item.siteClassName,
             description: item.siteClassDescription,
+          })),
+          windClasses: response.windClass.map((item) => ({
+            id: item.windClassId,
+            name: item.windClassName,
+            description: item.windClassDescription,
           })),
         };
       },
@@ -235,6 +244,14 @@ export function RecipeLibraryPage() {
           id: created.siteClassId,
           name: created.siteClassName,
           description: created.siteClassDescription,
+        };
+      },
+      createWindClass: async (windClass) => {
+        const created = await createWindClass({ companyId, ...windClass });
+        return {
+          id: created.windClassId,
+          name: created.windClassName,
+          description: created.windClassDescription,
         };
       },
     };

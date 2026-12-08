@@ -64,11 +64,22 @@ function isNonEmptyText(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-// A catalogue item needs a name, the unit it is counted in and a category.
+// The building, site or wind classes a new recipe suits: a list of ids. The
+// repository checks they are the user's own.
+function assertValidClassIds(ids: unknown, label: string) {
+  if (!Array.isArray(ids) || ids.length === 0 || !ids.every(isNonEmptyText)) {
+    throw new BadRequestException(`Choose at least one ${label}`);
+  }
+}
+
+// A catalogue item needs a name, the unit it is counted in, a category and a
+// cost centre. The site class is optional (empty = general purpose).
 // Labour also has a type; the other kinds don't.
 function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   if (!['material', 'labour', 'overhead'].includes(item?.kind)) {
-    throw new BadRequestException('The kind must be material, labour or overhead');
+    throw new BadRequestException(
+      'The kind must be material, labour or overhead',
+    );
   }
   if (!isNonEmptyText(item.name)) {
     throw new BadRequestException('A name is required');
@@ -79,6 +90,12 @@ function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   if (!isNonEmptyText(item.categoryId)) {
     throw new BadRequestException('A category is required');
   }
+  if (!isNonEmptyText(item.costCenterId)) {
+    throw new BadRequestException('A cost centre is required');
+  }
+  if (item.siteClassId != null && !isNonEmptyText(item.siteClassId)) {
+    throw new BadRequestException('The site class must be an id or empty');
+  }
   if (item.kind === 'labour' && !isNonEmptyText(item.labourType)) {
     throw new BadRequestException('A labour type is required');
   }
@@ -86,7 +103,10 @@ function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
 
 // Each component needs a real quantity above zero, and the same item can't be
 // listed twice in one section (it would be two rows for one thing).
-function assertValidComponents(components: RecipeComponentInput[], label: string) {
+function assertValidComponents(
+  components: RecipeComponentInput[],
+  label: string,
+) {
   if (!Array.isArray(components)) {
     throw new BadRequestException(`Expected a list of ${label}`);
   }
@@ -96,7 +116,9 @@ function assertValidComponents(components: RecipeComponentInput[], label: string
       throw new BadRequestException(`A ${label} entry has no item`);
     }
     if (!Number.isFinite(component.quantity) || component.quantity <= 0) {
-      throw new BadRequestException(`Every ${label} quantity must be above zero`);
+      throw new BadRequestException(
+        `Every ${label} quantity must be above zero`,
+      );
     }
     if (seen.has(component.itemId)) {
       throw new BadRequestException(`A ${label} item is listed twice`);
@@ -129,6 +151,9 @@ function assertValidNewRecipe(recipe: CreateRecipeInput) {
   ) {
     throw new BadRequestException('A recipe needs at least one component');
   }
+  assertValidClassIds(recipe.buildingClassIds, 'building class');
+  assertValidClassIds(recipe.siteClassIds, 'site class');
+  assertValidClassIds(recipe.windClassIds, 'wind class');
 }
 
 // Every method first checks the project really belongs to the caller. The
@@ -206,6 +231,8 @@ export class QuantityTakeOffsService {
       name: request.item.name.trim(),
       unit: request.item.unit.trim(),
       categoryId: request.item.categoryId,
+      costCenterId: request.item.costCenterId,
+      siteClassId: request.item.siteClassId ?? null,
       labourType:
         request.item.kind === 'labour' ? request.item.labourType!.trim() : null,
     });
@@ -256,6 +283,9 @@ export class QuantityTakeOffsService {
       materials: request.recipe.materials,
       labour: request.recipe.labour,
       overheads: request.recipe.overheads,
+      buildingClassIds: request.recipe.buildingClassIds,
+      siteClassIds: request.recipe.siteClassIds,
+      windClassIds: request.recipe.windClassIds,
     });
   }
 

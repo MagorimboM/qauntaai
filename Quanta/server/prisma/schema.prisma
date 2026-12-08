@@ -77,13 +77,16 @@ model Users {
   recipeOverheads       RecipeOverheads[]
   siteClasses           SiteClasses[]
   buildingClasses       BuildingClasses[]
+  windClasses           WindClasses[]
   recipeSiteClasses     RecipeSiteClasses[]
   recipeBuildingClasses RecipeBuildingClasses[]
+  recipeWindClasses     RecipeWindClasses[]
   projects              Projects[]
   takeoffItems          TakeoffItems[]
   documents             Documents[]
   documentEmbeddings    DocumentEmbeddings[]
   conversations         Conversations[]
+  costCenters           CostCenters[]
 
   @@map("users")
 }
@@ -129,6 +132,7 @@ model Companies {
   takeoffItems       TakeoffItems[]
   conversations      Conversations[]
   companyTeamMembers CompanyTeamMembers[]
+  costCenters        CostCenters[]
   user               Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("companies")
@@ -307,6 +311,28 @@ model BuildingClasses {
 }
 
 // ------------------------------------------------------------
+// WIND CLASSES
+// Wind classifications (e.g. AS 4055: N1, N2, N3, N4, C1, C2, C3).
+// Unique per owner (userId + name) and linked to recipes via
+// RecipeWindClasses.
+// ------------------------------------------------------------
+
+model WindClasses {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recipeWindClasses RecipeWindClasses[]
+  user              Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("wind_classes")
+}
+
+// ------------------------------------------------------------
 // MATERIALS
 // Company-scoped material catalog items with measurement units,
 // category classification, and optional site class applicability.
@@ -318,6 +344,7 @@ model Materials {
   companyId   String
   categoryId  String
   siteClassId String?
+  costCenterId String
   name        String
   description String?
   unit        String
@@ -327,9 +354,11 @@ model Materials {
   company         Companies         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   category        Categories        @relation(fields: [categoryId], references: [id])
   siteClass       SiteClasses?      @relation(fields: [siteClassId], references: [id])
+  costCenter      CostCenters       @relation(fields: [costCenterId], references: [id])
   recipeMaterials RecipeMaterials[]
   user            Users             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([costCenterId])
   @@map("materials")
 }
 
@@ -345,6 +374,7 @@ model Labour {
   companyId   String
   categoryId  String
   siteClassId String?
+  costCenterId String
   name        String
   description String?
   labourType  String
@@ -355,9 +385,11 @@ model Labour {
   company      Companies      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   category     Categories     @relation(fields: [categoryId], references: [id])
   siteClass    SiteClasses?   @relation(fields: [siteClassId], references: [id])
+  costCenter      CostCenters       @relation(fields: [costCenterId], references: [id])
   recipeLabour RecipeLabour[]
   user         Users          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([costCenterId])
   @@map("labour")
 }
 
@@ -373,6 +405,7 @@ model Overheads {
   companyId   String
   categoryId  String
   siteClassId String?
+  costCenterId String
   name        String
   description String?
   unit        String
@@ -382,9 +415,11 @@ model Overheads {
   company         Companies         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   category        Categories        @relation(fields: [categoryId], references: [id])
   siteClass       SiteClasses?      @relation(fields: [siteClassId], references: [id])
+  costCenter      CostCenters       @relation(fields: [costCenterId], references: [id])
   recipeOverheads RecipeOverheads[]
   user            Users             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([costCenterId])
   @@map("overheads")
 }
 
@@ -417,6 +452,7 @@ model Recipes {
   takeoffItems          TakeoffItems[]
   recipeSiteClasses     RecipeSiteClasses[]
   recipeBuildingClasses RecipeBuildingClasses[]
+  recipeWindClasses     RecipeWindClasses[]
   user                  Users                   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("recipes")
@@ -643,6 +679,40 @@ model Conversations {
   @@map("conversations")
 }
 
+// ------------------------------------------------------------
+// COST CENTERS
+// Company-scoped cost centres used to group the bill of quantities
+// PDF. code = the cost centre code (letters, numbers or both).
+// subCode = optional sub cost centre. name is required.
+// A cost centre can hold many materials, labour items and overheads;
+// each of those belongs to at most one cost centre (costCenterId).
+// Note: Postgres treats NULL subCode values as different from each
+// other, so the unique rule below cannot stop two rows with the same
+// code and no subCode. Add a partial unique index in SQL if needed:
+//   CREATE UNIQUE INDEX ON cost_centers ("companyId", code) WHERE "subCode" IS NULL;
+// ------------------------------------------------------------
+
+model CostCenters {
+  id          String   @id @default(uuid())
+  userId      String
+  companyId   String
+  code        String
+  subCode     String?
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company             Companies             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user                Users                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  materials           Materials[]
+  labour              Labour[]
+  overheads           Overheads[]
+
+  @@unique([companyId, code, subCode])
+  @@map("cost_centers")
+}
+
 // ============================================================
 // JUNCTION TABLES
 // ============================================================
@@ -691,4 +761,27 @@ model RecipeBuildingClasses {
   @@id([recipeId, buildingClassId])
   @@index([buildingClassId])
   @@map("recipe_building_classes")
+}
+
+// ------------------------------------------------------------
+// RECIPE WIND CLASSES (junction)
+// Many-to-many join between Recipes and WindClasses.
+// Composite primary key (recipeId, windClassId) prevents duplicate
+// links; deleting a Recipe cascades link removal.
+// ------------------------------------------------------------
+
+model RecipeWindClasses {
+  userId      String
+  recipeId    String
+  windClassId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recipe    Recipes     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  windClass WindClasses @relation(fields: [windClassId], references: [id])
+  user      Users       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, windClassId])
+  @@index([windClassId])
+  @@map("recipe_wind_classes")
 }

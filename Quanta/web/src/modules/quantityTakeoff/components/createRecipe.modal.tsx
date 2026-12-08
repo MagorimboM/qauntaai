@@ -10,7 +10,6 @@ import {
 import {
   createBuildingClass,
   createSiteClass,
-  getRecipeClassifications,
 } from "@/modules/recipeLibrary/api/api";
 import type { RecipeOption } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
@@ -20,8 +19,10 @@ import type { RecipeOption } from "@/modules/quantityTakeoff/contracts/quantityT
  * form to the takeoff's own routes for this project.
  *
  * The catalogue, new catalogue items, new categories and the recipe itself go
- * through the takeoff's routes. Building classes and site classes belong to the
- * user, not the project, so they come from the recipe library's routes.
+ * through the takeoff's routes. The site, building and wind classes and the cost
+ * centres come back in the same catalogue response, so the form's dropdowns are
+ * filled from it. New building and site classes are still made through the
+ * recipe library's routes.
  *
  * `onCreated` receives the saved recipe shaped like the "Add line item" list,
  * so the picker can show it and select it straight away.
@@ -47,18 +48,11 @@ export function CreateRecipeModal({
       createRecipe: (recipe) => createRecipe({ companyId, projectId, ...recipe }),
 
       loadClasses: async () => {
-        const response = await getRecipeClassifications({ companyId });
+        const catalogue = await getRecipeCatalogue({ companyId, projectId });
         return {
-          buildingClasses: response.buildingClass.map((item) => ({
-            id: item.buildingClassId,
-            name: item.buildingClassName,
-            description: item.buildingClassDescription,
-          })),
-          siteClasses: response.siteClass.map((item) => ({
-            id: item.siteClassId,
-            name: item.siteClassName,
-            description: item.siteClassDescription,
-          })),
+          buildingClasses: catalogue.buildingClasses,
+          siteClasses: catalogue.siteClasses,
+          windClasses: catalogue.windClasses,
         };
       },
       createBuildingClass: async (buildingClass) => {
