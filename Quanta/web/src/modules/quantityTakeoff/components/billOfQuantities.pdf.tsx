@@ -1,7 +1,3 @@
-
-import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
-
-
 export function BillOfQuantitiesPdf({
   metaData,
   billOfQuants,
