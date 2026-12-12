@@ -69,6 +69,8 @@ export type CreateCatalogueItemRequest = {
   categoryId: string;
   // Every item belongs to one cost centre
   costCenterId: string;
+  // The item's own quantity column (zero or more)
+  quant: number;
   // null = general purpose (any site class)
   siteClassId: string | null;
   // Only labour has a type; null for materials and overheads

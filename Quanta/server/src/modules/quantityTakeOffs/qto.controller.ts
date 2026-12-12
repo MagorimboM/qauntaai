@@ -26,6 +26,7 @@ import type {
   CreateCatalogueItemInput,
   CreateCategoryInput,
   CreateRecipeInput,
+  CreateBillOfQuantsDocuments,
 } from '@/modules/quantityTakeOffs/contracts/qto.request.contracts';
 import type {
   GetBillOfQuantsResponse,
@@ -48,7 +49,9 @@ import type {
 // one gets a 400 and never reaches the service.
 @Controller(':companyId/projects/:projectId/bill-of-quantities')
 export class QuantityTakeOffsController {
-  constructor(private readonly quantityTakeOffsService: QuantityTakeOffsService) {}
+  constructor(
+    private readonly quantityTakeOffsService: QuantityTakeOffsService,
+  ) {}
 
   // GET .../bill-of-quantities
   // Every line of the takeoff, each with its recipe.
@@ -120,7 +123,8 @@ export class QuantityTakeOffsController {
     @ClerkUserId() clerkId: string,
     @Param('companyId') companyId: string,
     @Param('projectId') projectId: string,
-    @Body(new ZodValidationPipe(createCategorySchema)) body: CreateCategoryInput,
+    @Body(new ZodValidationPipe(createCategorySchema))
+    body: CreateCategoryInput,
   ): Promise<CreateCategoryResponse> {
     return await this.quantityTakeOffsService.createCategory({
       clerkId,
@@ -174,7 +178,8 @@ export class QuantityTakeOffsController {
     @ClerkUserId() clerkId: string,
     @Param('companyId') companyId: string,
     @Param('projectId') projectId: string,
-    @Body(new ZodValidationPipe(updateLineItemsSchema)) lineItems: LineItemInput[],
+    @Body(new ZodValidationPipe(updateLineItemsSchema))
+    lineItems: LineItemInput[],
   ): Promise<UpdateLineItemsResponse> {
     return await this.quantityTakeOffsService.updateProjectLineItems({
       clerkId,
@@ -232,6 +237,18 @@ export class QuantityTakeOffsController {
       clerkId,
       companyId,
       projectId,
+    });
+  }
+  @Get('pdf_download_quants')
+  async getBillOfQuantsForPdfDownload(
+    @Param('projectId') projectId: string,
+    @Param('companyId') companyId: string,
+    @ClerkUserId() clerkId: string,
+  ) {
+    return await this.quantityTakeOffsService.getBillOfQuantsForPdfDownload({
+      projectId,
+      companyId,
+      clerkId,
     });
   }
 }

@@ -88,6 +88,7 @@ export class RecipeBuilderRepository {
   async createSiteClass(record: NewSiteClassRecord): Promise<SiteClassOption> {
     return await prisma.siteClasses.create({
       data: {
+        companyId:'',
         userId: record.userId,
         name: record.name,
         description: record.description,

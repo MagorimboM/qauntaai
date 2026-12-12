@@ -109,8 +109,9 @@ export type CreateBuildingClassInput = z.output<typeof createBuildingClassSchema
 export type CreateWindClassInput = z.output<typeof createWindClassSchema>;
 export type CreateClassInput = CreateSiteClassInput;
 
-// What the repository stores once the name has been checked as new for the user
+// What the repository stores once the name has been checked as new for the company
 export type CreateClassRecord = CreateClassInput & {
+  companyId: string;
   userId: string;
 };
 

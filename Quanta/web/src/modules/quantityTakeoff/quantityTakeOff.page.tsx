@@ -6,6 +6,7 @@ import {
   updateProjectStatus,
   deleteLineItems,
   deleteProjectBillOfQuantities,
+  getPdfCreationBillOfQuants,
 } from "@/modules/quantityTakeoff/api/api";
 import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
@@ -16,6 +17,7 @@ import { ConfirmDeletionModal } from "@/modules/quantityTakeoff/components/confi
 import { TakeoffAddRow } from "@/modules/quantityTakeoff/components/takeoffAddRow";
 import { TakeoffSummary } from "@/modules/quantityTakeoff/components/takeOffSummary";
 import { formatQuantity } from "@/modules/quantityTakeoff/components/takeOff.utils";
+import { BillOfQuantitiesPdf } from "@/modules/quantityTakeoff/components/billOfQuantities.pdf";
 import {
   dangerButton,
   floatingShadow,
@@ -139,6 +141,7 @@ function TakeoffEditor({
   useEffect(() => {
     async function loadLineItems() {
       try {
+        await getPdfCreationBillOfQuants({ companyId, projectId });
         setLineItems(
           await getProjectBillOfQuantities({ companyId, projectId }),
         );
@@ -368,11 +371,15 @@ function TakeoffEditor({
     { value: projectInfo.clientName, placeholder: "Client name" },
     { value: projectInfo.buildingClass, placeholder: "Building class" },
     {
-      value: projectInfo.siteClass ? `Site class ${projectInfo.siteClass}` : null,
+      value: projectInfo.siteClass
+        ? `Site class ${projectInfo.siteClass}`
+        : null,
       placeholder: "Site class",
     },
     {
-      value: projectInfo.windClass ? `Wind class ${projectInfo.windClass}` : null,
+      value: projectInfo.windClass
+        ? `Wind class ${projectInfo.windClass}`
+        : null,
       placeholder: "Wind class",
     },
     { value: projectInfo.address, placeholder: "Address" },
@@ -437,15 +444,7 @@ function TakeoffEditor({
             </button>
 
             {/* ! TODO :: if line items.length is greater than 0 then dont disable */}
-            <button
-              type="button"
-              title="Not available yet"
-              className={toolbarButton}
-              disabled = {lineItems.length == 0 }
-            >
-              <MdOutlineDownload size={16} className="text-[#a8a496]" />
-              Download PDF
-            </button>
+            <BillOfQuantitiesPdf />
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-[#2a2a2a]" />
             <button
               type="button"
@@ -586,7 +585,9 @@ function TakeoffEditor({
               {view === "items" ? (
                 <span>Enter adds the line · Esc clears the row</span>
               ) : (
-                <span>Each total adds the same component from every line item.</span>
+                <span>
+                  Each total adds the same component from every line item.
+                </span>
               )}
             </p>
           </footer>

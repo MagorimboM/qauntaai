@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
 import type {
@@ -32,6 +33,8 @@ import type {
   UpdateProjectStatusResponse,
   DeletedLineItemsResponse,
   DeleteProjectBillOfQuantsResponse,
+  billOfQuantsPdfItemsResponse,
+  PDFProjectDetailsResponse,
 } from '@/modules/quantityTakeOffs/contracts/qto.response.contracts';
 
 // What a company can see in its catalogue: its own rows. Every row belongs to a
@@ -60,7 +63,8 @@ const costCenterSelect = {
 } as const;
 
 // What a material, labour item or overhead carries on every screen: who owns it,
-// its category, site class and cost centre (ids and the names behind them).
+// its category, site class and cost centre (ids and the names behind them), and
+// its own `quant`.
 const componentSelect = {
   id: true,
   name: true,
@@ -68,6 +72,7 @@ const componentSelect = {
   categoryId: true,
   siteClassId: true,
   costCenterId: true,
+  quant: true,
   siteClass: { select: classSelect },
   costCenter: { select: costCenterSelect },
 } as const;
@@ -378,6 +383,7 @@ export class QuantityTakeOffsRepository {
       siteClassId,
       name: request.name,
       unit: request.unit,
+      quant: request.quant,
     };
 
     if (request.kind === 'material') {
@@ -708,5 +714,164 @@ export class QuantityTakeOffsRepository {
     });
 
     return { success: true, deletedItems: deleted.count };
+  }
+
+  async getBillOfQuantsForPdfDownload({
+    projectId,
+    companyId,
+    clerkId,
+  }: {
+    projectId: string;
+    companyId: string;
+    clerkId: string;
+  }) {
+    const response = await prisma.$transaction(async (tx) => {
+      // check if the user id exist
+
+      const user = await tx.users.findFirst({ where: { clerkId: clerkId } });
+      if (user == null || user == undefined) {
+        throw new NotFoundException('user not found, cannot process operation');
+      }
+
+      // get project details and company nae
+
+      const projectDetails = await tx.$queryRaw<PDFProjectDetailsResponse[]>`
+      SELECT 
+      p."name" AS projectName, 
+      p."clientName" AS clientName, 
+      p."address" AS projectAddress, 
+      p."city" AS projectCity, 
+      p."postcode" AS projectPostCode, 
+      p."state" AS projectState, 
+      p."type" AS projectType, 
+      c."name" AS companyName, 
+      c."address" AS companyAddress, 
+      c."state" AS companyState, 
+      c."postcode"AS companyPostCode, 
+      c."country" AS companyCountry
+      FROM projects p JOIN companies c ON c."id" = p."companyId" 
+      WHERE p."userId" = ${user.id}
+      AND c."id" = ${companyId}
+      GROUP BY      
+      p."name", 
+      p."clientName", 
+      p."address", 
+      p."city", 
+      p."postcode", 
+      p."state", 
+      p."type", 
+      c."name", 
+      c."address", 
+      c."state", 
+      c."postcode", 
+      c."country"
+      LIMIT 1`;
+
+      if (
+        projectDetails.length == 0 ||
+        projectDetails == null ||
+        projectDetails == undefined
+      ) {
+        throw new InternalServerErrorException(
+          'project and company does not exist.',
+        );
+      }
+
+      const billOfQuantsPDF: billOfQuantsPdfItemsResponse = [];
+
+      const materialResponse = await tx.$queryRaw<
+        billOfQuantsPdfItemsResponse
+      >`
+SELECT
+    m."name"  AS "name",
+    m."unit"  AS "unit",
+    SUM(ti."measurement" * rm."quantity") AS "materialQuants",
+    cc."name" AS "costCenterName",
+    cc."code" AS "costCenterCode",
+    sc."name" AS "siteClassName",
+    c."name"  AS "categoryName"
+  FROM takeoff_items ti
+  JOIN recipes r            ON r."id" = ti."recipeId"
+  JOIN recipe_materials rm  ON rm."recipeId" = r."id"
+  JOIN materials m          ON m."id" = rm."materialId"
+  JOIN cost_centers cc      ON cc."id" = m."costCenterId"
+  JOIN categories c         ON c."id" = m."categoryId"
+  LEFT JOIN site_classes sc ON sc."id" = m."siteClassId"
+  WHERE ti."projectId" = ${projectId}
+    AND ti."companyId" = ${companyId}
+        AND ti."userId" = ${user.id}
+  GROUP BY m."id", m."name", m."unit", cc."name", cc."code", sc."name", c."name"
+  ORDER BY cc."name", m."name"
+`;
+      const labourResponse = await tx.$queryRaw<billOfQuantsPdfItemsResponse>`
+
+SELECT
+    l."name"  AS "name",
+    l."unit"  AS "unit",
+    SUM(ti."measurement" * rl."quantity") AS "labourQuants",
+    cc."name" AS "costCenterName",
+    cc."code" AS "costCenterCode",
+    sc."name" AS "siteClassName",
+    c."name"  AS "categoryName"
+  FROM takeoff_items ti
+  JOIN recipes r            ON r."id" = ti."recipeId"
+  JOIN recipe_labour rl     ON rl."recipeId" = r."id"
+  JOIN labour l             ON l."id" = rl."labourId"
+  JOIN cost_centers cc      ON cc."id" = l."costCenterId"
+  JOIN categories c         ON c."id" = l."categoryId"
+  LEFT JOIN site_classes sc ON sc."id" = l."siteClassId"
+  WHERE ti."projectId" = ${projectId}
+    AND ti."companyId" = ${companyId}
+    AND ti."userId" = ${user.id}
+  GROUP BY l."id", l."name", l."unit", cc."name", cc."code", sc."name", c."name"
+  ORDER BY cc."name", l."name"
+`;
+
+      const overheadResponse = await tx.$queryRaw<
+        billOfQuantsPdfItemsResponse
+      >`
+
+ SELECT
+    o."name"  AS "name",
+    o."unit"  AS "unit",
+    SUM(ti."measurement" * ro."quantity") AS "overheadQuants",
+    cc."name" AS "costCenterName",
+    cc."code" AS "costCenterCode",
+    sc."name" AS "siteClassName",
+    c."name"  AS "categoryName"
+  FROM takeoff_items ti
+  JOIN recipes r            ON r."id" = ti."recipeId"
+  JOIN recipe_overheads ro  ON ro."recipeId" = r."id"
+  JOIN overheads o          ON o."id" = ro."overheadId"
+  JOIN cost_centers cc      ON cc."id" = o."costCenterId"
+  JOIN categories c         ON c."id" = o."categoryId"
+  LEFT JOIN site_classes sc ON sc."id" = o."siteClassId"
+  WHERE ti."projectId" = ${projectId}
+    AND ti."companyId" = ${companyId}
+        AND ti."userId" = ${user.id}
+  GROUP BY o."id", o."name", o."unit", cc."name", cc."code", sc."name", c."name"
+  ORDER BY cc."name", o."name"
+`;
+
+      for (const eachLabourItem of labourResponse) {
+        // add the items to the bill of quants
+
+        billOfQuantsPDF.push(eachLabourItem);
+      }
+
+      for (const eachMaterialItem of materialResponse) {
+        billOfQuantsPDF.push(eachMaterialItem);
+      }
+
+      for (const eachOverheadItem of overheadResponse) {
+        billOfQuantsPDF.push(eachOverheadItem);
+      }
+      return {
+        projectDetails: projectDetails[0],
+        billOfQuants: billOfQuantsPDF,
+      };
+    });
+
+    return response;
   }
 }

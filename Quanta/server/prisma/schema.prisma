@@ -133,6 +133,9 @@ model Companies {
   conversations      Conversations[]
   companyTeamMembers CompanyTeamMembers[]
   costCenters        CostCenters[]
+  siteClasses        SiteClasses[]
+  buildingClasses    BuildingClasses[]
+  windClasses        WindClasses[]
   user               Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("companies")
@@ -265,13 +268,15 @@ model Categories {
 // ------------------------------------------------------------
 // SITE CLASSES
 // Soil reactivity classes (e.g. AS 2870: A, S, M, H1, H2, E, P).
-// Unique per owner (userId + name) and optionally linked to
-// materials, labour, overheads, and recipes.
+// Company-scoped: unique per company (companyId + name), owned by
+// userId, and optionally linked to materials, labour, overheads,
+// recipes and projects.
 // ------------------------------------------------------------
 
 model SiteClasses {
   id          String   @id @default(uuid())
   userId      String
+  companyId   String
   name        String
   description String
   createdAt   DateTime @default(now())
@@ -281,54 +286,64 @@ model SiteClasses {
   labour            Labour[]
   overheads         Overheads[]
   recipes           Recipes[]
+  projects          Projects[]
   recipeSiteClasses RecipeSiteClasses[]
+  company           Companies           @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user              Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, name])
+  @@unique([companyId, name])
   @@map("site_classes")
 }
 
 // ------------------------------------------------------------
 // BUILDING CLASSES
 // NCC building classifications (e.g. 1a, 1b, 2 ... 10c).
-// Unique per owner (userId + name) and linked to recipes via
-// RecipeBuildingClasses.
+// Company-scoped: unique per company (companyId + name), owned by
+// userId, and linked to recipes via RecipeBuildingClasses and to
+// projects.
 // ------------------------------------------------------------
 
 model BuildingClasses {
   id          String   @id @default(uuid())
   userId      String
+  companyId   String
   name        String
   description String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   recipeBuildingClasses RecipeBuildingClasses[]
+  projects              Projects[]
+  company               Companies               @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user                  Users                   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, name])
+  @@unique([companyId, name])
   @@map("building_classes")
 }
 
 // ------------------------------------------------------------
 // WIND CLASSES
 // Wind classifications (e.g. AS 4055: N1, N2, N3, N4, C1, C2, C3).
-// Unique per owner (userId + name) and linked to recipes via
-// RecipeWindClasses.
+// Company-scoped: unique per company (companyId + name), owned by
+// userId, and linked to recipes via RecipeWindClasses and to
+// projects.
 // ------------------------------------------------------------
 
 model WindClasses {
   id          String   @id @default(uuid())
   userId      String
+  companyId   String
   name        String
   description String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   recipeWindClasses RecipeWindClasses[]
+  projects          Projects[]
+  company           Companies           @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user              Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, name])
+  @@unique([companyId, name])
   @@map("wind_classes")
 }
 
@@ -336,6 +351,7 @@ model WindClasses {
 // MATERIALS
 // Company-scoped material catalog items with measurement units,
 // category classification, and optional site class applicability.
+// quant = the item's own quantity column (Float, defaults to 0).
 // ------------------------------------------------------------
 
 model Materials {
@@ -348,6 +364,7 @@ model Materials {
   name        String
   description String?
   unit        String
+  quant       Float    @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -379,6 +396,7 @@ model Labour {
   description String?
   labourType  String
   unit        String
+  quant       Float    @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -409,6 +427,7 @@ model Overheads {
   name        String
   description String?
   unit        String
+  quant       Float    @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -531,12 +550,18 @@ model RecipeOverheads {
 // PROJECTS
 // Company-scoped construction/estimating projects tracking
 // client/site details, schedule, and completion status.
+// siteClassId / windClassId / buildingClassId = the project's own site,
+// wind and building class. Optional so projects created before these
+// existed stay valid; the new project form requires site and wind class.
 // ------------------------------------------------------------
 
 model Projects {
   id               String    @id @default(uuid())
   userId           String
   companyId        String
+  siteClassId      String?
+  windClassId      String?
+  buildingClassId  String?
   projectNumber    String
   name             String
   description      String?
@@ -559,12 +584,18 @@ model Projects {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  company       Companies       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company       Companies        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  siteClass     SiteClasses?     @relation(fields: [siteClassId], references: [id])
+  windClass     WindClasses?     @relation(fields: [windClassId], references: [id])
+  buildingClass BuildingClasses? @relation(fields: [buildingClassId], references: [id])
   takeoffItems  TakeoffItems[]
   documents     Documents[]
   conversations Conversations[]
-  user          Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([siteClassId])
+  @@index([windClassId])
+  @@index([buildingClassId])
   @@map("projects")
 }
 

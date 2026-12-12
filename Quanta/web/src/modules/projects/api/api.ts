@@ -11,6 +11,7 @@ import type {
   DeleteFileResponse,
   UploadFilesResponse,
   GetListOfProjectsResponse,
+  SiteAndWindClassesResponse,
 } from "@/modules/projects/contracts/projects.response.contracts";
 
 // The backend identifies the user from the Clerk token that apiClient attaches
@@ -81,5 +82,14 @@ export async function createNewProject(
     request,
   );
 
+  return response.data;
+}
+
+export async function getSiteAndWindClasses(request: {
+  companyId: string;
+}): Promise<SiteAndWindClassesResponse> {
+  const response = await apiClient.get(
+    `${request.companyId}/projects/site_wind_classes`,
+  );
   return response.data;
 }

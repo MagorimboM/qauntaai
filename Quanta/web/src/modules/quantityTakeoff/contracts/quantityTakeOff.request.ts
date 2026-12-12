@@ -74,6 +74,8 @@ export type CreateCatalogueItemRequest = {
   categoryId: string;
   // Every item belongs to exactly one cost centre
   costCenterId: string;
+  // The item's own quantity column (zero or more)
+  quant: number;
   // null = general purpose (no particular site class)
   siteClassId: string | null;
   // Only labour has a type; null for materials and overheads
@@ -108,3 +110,8 @@ export type CreateRecipeRequest = {
   labour: RecipeComponentRequest[];
   overheads: RecipeComponentRequest[];
 };
+
+export type GetPDFCreationBillOfQuantsRequest = {
+  companyId: string;
+  projectId: string;
+}

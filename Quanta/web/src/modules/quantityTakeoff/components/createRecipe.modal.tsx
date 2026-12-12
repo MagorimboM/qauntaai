@@ -9,7 +9,9 @@ import {
 } from "@/modules/quantityTakeoff/api/api";
 import {
   createBuildingClass,
+  createCostCenter,
   createSiteClass,
+  createWindClass,
 } from "@/modules/recipeLibrary/api/api";
 import type { RecipeOption } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
@@ -55,6 +57,8 @@ export function CreateRecipeModal({
           windClasses: catalogue.windClasses,
         };
       },
+      createCostCenter: (costCenter) =>
+        createCostCenter({ companyId, ...costCenter }),
       createBuildingClass: async (buildingClass) => {
         const created = await createBuildingClass({ companyId, ...buildingClass });
         return {
@@ -69,6 +73,14 @@ export function CreateRecipeModal({
           id: created.siteClassId,
           name: created.siteClassName,
           description: created.siteClassDescription,
+        };
+      },
+      createWindClass: async (windClass) => {
+        const created = await createWindClass({ companyId, ...windClass });
+        return {
+          id: created.windClassId,
+          name: created.windClassName,
+          description: created.windClassDescription,
         };
       },
     }),

@@ -17,3 +17,28 @@ export type GetListOfProjectsResponse = {
   limit: number;
   projects: ProjectSummary[];
 };
+
+export type windClass = {
+  id: string;
+  userId: string;
+  companyId: string;
+  name: string;
+  description: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type siteClass = {
+  id: string;
+  userId: string;
+  companyId: string;
+  name: string;
+  description: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type GetSiteAndWindClassesResponse = {
+  siteClasses: siteClass[];
+  windClasses: windClass[];
+};

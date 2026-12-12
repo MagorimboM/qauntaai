@@ -30,6 +30,10 @@ export const newProjectSchema = z.object({
   projectType: requiredText("Enter the project type."),
   projectNumber: requiredText("Enter the project number."),
 
+  // Conditions: the id of one of the company's own classes
+  siteClassId: requiredText("Choose the site class."),
+  windClassId: requiredText("Choose the wind class."),
+
   // Site
   projectContactName: requiredText("Enter the site contact's name."),
   projectPhoneNumber: requiredPhone("Enter the site contact's phone number."),

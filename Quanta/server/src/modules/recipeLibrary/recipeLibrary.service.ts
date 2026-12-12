@@ -108,6 +108,9 @@ function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   if (!isNonEmptyText(item.costCenterId)) {
     throw new BadRequestException('A cost centre is required');
   }
+  if (!Number.isFinite(item.quant) || item.quant < 0) {
+    throw new BadRequestException('The quant must be a number, zero or more');
+  }
   if (item.siteClassId != null && !isNonEmptyText(item.siteClassId)) {
     throw new BadRequestException('The site class must be an id or empty');
   }
@@ -251,6 +254,7 @@ export class RecipeLibraryService {
       unit: request.item.unit.trim(),
       categoryId: request.item.categoryId,
       costCenterId: request.item.costCenterId,
+      quant: request.item.quant,
       siteClassId: request.item.siteClassId ?? null,
       labourType:
         request.item.kind === 'labour' ? request.item.labourType!.trim() : null,
@@ -272,11 +276,12 @@ export class RecipeLibraryService {
       request.companyId,
     );
 
-    if (await this.recipeLibraryRepository.siteClassNameExists(userId, name)) {
+    if (await this.recipeLibraryRepository.siteClassNameExists(request.companyId, name)) {
       throw new ConflictException('A site class with this name already exists');
     }
 
     return await this.recipeLibraryRepository.createSiteClass({
+      companyId: request.companyId,
       userId,
       name,
       description,
@@ -301,13 +306,14 @@ export class RecipeLibraryService {
       request.companyId,
     );
 
-    if (await this.recipeLibraryRepository.buildingClassNameExists(userId, name)) {
+    if (await this.recipeLibraryRepository.buildingClassNameExists(request.companyId, name)) {
       throw new ConflictException(
         'A building class with this name already exists',
       );
     }
 
     return await this.recipeLibraryRepository.createBuildingClass({
+      companyId: request.companyId,
       userId,
       name,
       description,
@@ -368,11 +374,12 @@ export class RecipeLibraryService {
       request.companyId,
     );
 
-    if (await this.recipeLibraryRepository.windClassNameExists(userId, name)) {
+    if (await this.recipeLibraryRepository.windClassNameExists(request.companyId, name)) {
       throw new ConflictException('A wind class with this name already exists');
     }
 
     return await this.recipeLibraryRepository.createWindClass({
+      companyId: request.companyId,
       userId,
       name,
       description,

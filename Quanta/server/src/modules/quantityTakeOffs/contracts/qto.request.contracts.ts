@@ -94,3 +94,12 @@ export type CreateRecipeRequest = CreateRecipeInput & {
   userId: string;
   companyId: string;
 };
+
+
+// get projectId, companyId
+
+export type CreateBillOfQuantsDocuments = {
+
+  companyId:string; 
+  projectId:string; 
+}

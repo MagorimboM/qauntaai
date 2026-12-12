@@ -117,6 +117,7 @@ CREATE TABLE "categories" (
 CREATE TABLE "site_classes" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "companyId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -129,6 +130,7 @@ CREATE TABLE "site_classes" (
 CREATE TABLE "building_classes" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "companyId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -141,6 +143,7 @@ CREATE TABLE "building_classes" (
 CREATE TABLE "wind_classes" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "companyId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -160,6 +163,7 @@ CREATE TABLE "materials" (
     "name" TEXT NOT NULL,
     "description" TEXT,
     "unit" TEXT NOT NULL,
+    "quant" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -178,6 +182,7 @@ CREATE TABLE "labour" (
     "description" TEXT,
     "labourType" TEXT NOT NULL,
     "unit" TEXT NOT NULL,
+    "quant" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -195,6 +200,7 @@ CREATE TABLE "overheads" (
     "name" TEXT NOT NULL,
     "description" TEXT,
     "unit" TEXT NOT NULL,
+    "quant" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -265,6 +271,9 @@ CREATE TABLE "projects" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
     "companyId" TEXT NOT NULL,
+    "siteClassId" TEXT,
+    "windClassId" TEXT,
+    "buildingClassId" TEXT,
     "projectNumber" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
@@ -415,13 +424,13 @@ CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 CREATE UNIQUE INDEX "australian_trade_codes_code_key" ON "australian_trade_codes"("code");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "site_classes_userId_name_key" ON "site_classes"("userId", "name");
+CREATE UNIQUE INDEX "site_classes_companyId_name_key" ON "site_classes"("companyId", "name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "building_classes_userId_name_key" ON "building_classes"("userId", "name");
+CREATE UNIQUE INDEX "building_classes_companyId_name_key" ON "building_classes"("companyId", "name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "wind_classes_userId_name_key" ON "wind_classes"("userId", "name");
+CREATE UNIQUE INDEX "wind_classes_companyId_name_key" ON "wind_classes"("companyId", "name");
 
 -- CreateIndex
 CREATE INDEX "materials_costCenterId_idx" ON "materials"("costCenterId");
@@ -431,6 +440,15 @@ CREATE INDEX "labour_costCenterId_idx" ON "labour"("costCenterId");
 
 -- CreateIndex
 CREATE INDEX "overheads_costCenterId_idx" ON "overheads"("costCenterId");
+
+-- CreateIndex
+CREATE INDEX "projects_siteClassId_idx" ON "projects"("siteClassId");
+
+-- CreateIndex
+CREATE INDEX "projects_windClassId_idx" ON "projects"("windClassId");
+
+-- CreateIndex
+CREATE INDEX "projects_buildingClassId_idx" ON "projects"("buildingClassId");
 
 -- CreateIndex
 CREATE INDEX "document_embeddings_documentId_pageNumber_idx" ON "document_embeddings"("documentId", "pageNumber");
@@ -478,10 +496,19 @@ ALTER TABLE "categories" ADD CONSTRAINT "categories_companyId_fkey" FOREIGN KEY 
 ALTER TABLE "categories" ADD CONSTRAINT "categories_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "site_classes" ADD CONSTRAINT "site_classes_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "site_classes" ADD CONSTRAINT "site_classes_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "building_classes" ADD CONSTRAINT "building_classes_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "building_classes" ADD CONSTRAINT "building_classes_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "wind_classes" ADD CONSTRAINT "wind_classes_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "wind_classes" ADD CONSTRAINT "wind_classes_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -572,6 +599,15 @@ ALTER TABLE "recipe_overheads" ADD CONSTRAINT "recipe_overheads_userId_fkey" FOR
 
 -- AddForeignKey
 ALTER TABLE "projects" ADD CONSTRAINT "projects_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "projects" ADD CONSTRAINT "projects_siteClassId_fkey" FOREIGN KEY ("siteClassId") REFERENCES "site_classes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "projects" ADD CONSTRAINT "projects_windClassId_fkey" FOREIGN KEY ("windClassId") REFERENCES "wind_classes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "projects" ADD CONSTRAINT "projects_buildingClassId_fkey" FOREIGN KEY ("buildingClassId") REFERENCES "building_classes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "projects" ADD CONSTRAINT "projects_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

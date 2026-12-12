@@ -118,6 +118,8 @@ export type CatalogueItem = {
   categoryId: string;
   costCenterId: string;
   siteClassId: string | null;
+  // The item's own quantity column
+  quant: number;
 };
 
 export type GetRecipeCatalogueResponse = {

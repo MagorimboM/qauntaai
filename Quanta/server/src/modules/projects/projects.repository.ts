@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
 import type {
   GetListOfProjectsRequest,
@@ -68,6 +72,45 @@ export class ProjectsRepository {
     };
   }
 
+  async getSiteAndWindClasses(request: {
+    ClerkUserId: string;
+    companyId: string;
+  }) {
+    const response = await prisma.$transaction(async (tx) => {
+      // check if the user ahs the
+
+      const user = await tx.users.findFirst({
+        where: { clerkId: request.ClerkUserId },
+      });
+      if (user == undefined || user == null) {
+        throw new NotFoundException(
+          'user does not exist, cannot get site classes and wind classes',
+        );
+      }
+
+      const listOfSiteClasses = await tx.siteClasses.findMany({
+        where: {
+          userId: user.id,
+          companyId: request.companyId,
+        },
+      });
+
+      const listOfWindClasses = await tx.windClasses.findMany({
+        where: {
+          userId: user.id,
+          companyId: request.companyId,
+        },
+      });
+
+      return {
+        siteClasses: listOfSiteClasses,
+        windClasses: listOfWindClasses,
+      };
+    });
+
+    return response;
+  }
+
   async createNewProject(
     clerkId: string,
     companyId: string,
@@ -88,8 +131,26 @@ export class ProjectsRepository {
         );
       }
 
+      // The chosen site and wind class must be this company's own
+      const ownSiteClass = await tx.siteClasses.findFirst({
+        where: { id: request.siteClassId, companyId: companyId },
+        select: { id: true },
+      });
+      if (ownSiteClass == null) {
+        throw new NotFoundException('That site class was not found');
+      }
+      const ownWindClass = await tx.windClasses.findFirst({
+        where: { id: request.windClassId, companyId: companyId },
+        select: { id: true },
+      });
+      if (ownWindClass == null) {
+        throw new NotFoundException('That wind class was not found');
+      }
+
       const response = await tx.projects.create({
         data: {
+          siteClassId: ownSiteClass.id,
+          windClassId: ownWindClass.id,
           name: request.projectName,
           description: request.projectDescription,
           clientEmail: request.clientEmail,

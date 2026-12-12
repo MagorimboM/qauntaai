@@ -34,6 +34,7 @@ const UNITS: Record<CatalogueKind, string[]> = {
 type CreateFormState = {
   name: string;
   unit: string;
+  quant: string;
   costCenterId: string;
   siteClassId: string;
   labourType: string;
@@ -79,6 +80,7 @@ export function CreateCatalogueItemDialog({
   const [form, setForm] = useState<CreateFormState>({
     name: initialName,
     unit: "",
+    quant: "0",
     costCenterId: "",
     siteClassId: "",
     labourType: "",
@@ -135,9 +137,14 @@ export function CreateCatalogueItemDialog({
 
   const isCategory = kind === "category";
   const needsLabourType = kind === "labour";
+  // The quant is a number, zero or more
+  const quantValue = Number(form.quant);
+  const quantValid =
+    form.quant.trim() !== "" && Number.isFinite(quantValue) && quantValue >= 0;
   const canSave =
     form.name.trim() !== "" &&
     (isCategory || form.unit !== "") &&
+    (isCategory || quantValid) &&
     (isCategory || form.costCenterId !== "") &&
     (!needsLabourType || form.labourType.trim() !== "") &&
     !isSaving;
@@ -158,6 +165,7 @@ export function CreateCatalogueItemDialog({
           unit: form.unit,
           categoryId,
           costCenterId: form.costCenterId,
+          quant: quantValue,
           siteClassId: form.siteClassId || null,
           labourType: kind === "labour" ? form.labourType.trim() : null,
         });
@@ -240,6 +248,23 @@ export function CreateCatalogueItemDialog({
                 <p className={helpText}>
                   The unit this is counted in, such as bricks in Nr or hours in hr.
                 </p>
+              </div>
+            )}
+
+            {isCategory ? null : (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="create-quant" className={labelClass}>
+                  Quant<span className="ml-0.5 text-[#ff8a7a]">*</span>
+                </label>
+                <input
+                  id="create-quant"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={form.quant}
+                  onChange={(e) => updateField("quant", e.target.value)}
+                  className={`${inputClass} tabular-nums`}
+                />
               </div>
             )}
 

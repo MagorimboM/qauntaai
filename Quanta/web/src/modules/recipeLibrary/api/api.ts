@@ -180,6 +180,7 @@ export async function createCatalogueItem(
       unit: request.unit,
       categoryId: request.categoryId,
       costCenterId: request.costCenterId,
+      quant: request.quant,
       siteClassId: request.siteClassId,
       labourType: request.labourType,
     },

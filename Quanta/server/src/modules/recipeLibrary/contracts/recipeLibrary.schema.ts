@@ -170,7 +170,7 @@ export const createCategorySchema = z.object({
 });
 
 // POST .../catalogue-items
-// { kind, name, unit, categoryId, costCenterId, siteClassId?, labourType }
+// { kind, name, unit, categoryId, costCenterId, quant, siteClassId?, labourType }
 // Every item belongs to one cost centre. The site class is optional: null
 // means general purpose.
 // Labour also needs a type (trade, labourer...); for the other kinds the type
@@ -184,6 +184,10 @@ export const createCatalogueItemSchema = z
     unit: requiredText('A unit is required.', MAX_UNIT),
     categoryId: id('A category is required.'),
     costCenterId: id('A cost centre is required.'),
+    quant: z
+      .number({ error: 'Enter the quant as a number.' })
+      .finite('Enter the quant as a number.')
+      .min(0, 'The quant can\'t be negative.'),
     siteClassId: nullableText(),
     labourType: nullableText(),
   })

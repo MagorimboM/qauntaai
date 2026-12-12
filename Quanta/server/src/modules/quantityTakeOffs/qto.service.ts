@@ -93,6 +93,9 @@ function assertValidCatalogueItem(item: CreateCatalogueItemInput) {
   if (!isNonEmptyText(item.costCenterId)) {
     throw new BadRequestException('A cost centre is required');
   }
+  if (!Number.isFinite(item.quant) || item.quant < 0) {
+    throw new BadRequestException('The quant must be a number, zero or more');
+  }
   if (item.siteClassId != null && !isNonEmptyText(item.siteClassId)) {
     throw new BadRequestException('The site class must be an id or empty');
   }
@@ -232,6 +235,7 @@ export class QuantityTakeOffsService {
       unit: request.item.unit.trim(),
       categoryId: request.item.categoryId,
       costCenterId: request.item.costCenterId,
+      quant: request.item.quant,
       siteClassId: request.item.siteClassId ?? null,
       labourType:
         request.item.kind === 'labour' ? request.item.labourType!.trim() : null,
@@ -391,6 +395,22 @@ export class QuantityTakeOffsService {
     return await this.quantityTakeOffsRepository.deleteProjectBillOfQuants({
       companyId: request.companyId,
       projectId: request.projectId,
+    });
+  }
+
+  async getBillOfQuantsForPdfDownload({
+    projectId,
+    companyId,
+    clerkId,
+  }: {
+    projectId: string;
+    companyId: string;
+    clerkId: string;
+  }) {
+    return await this.quantityTakeOffsRepository.getBillOfQuantsForPdfDownload({
+      projectId,
+      companyId,
+      clerkId,
     });
   }
 }

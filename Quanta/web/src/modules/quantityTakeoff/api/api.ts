@@ -11,6 +11,7 @@ import type {
   CreateCatalogueItemRequest,
   CreateCategoryRequest,
   CreateRecipeRequest,
+  GetPDFCreationBillOfQuantsRequest,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.request";
 import type {
   GetBillOfQuantsResponse,
@@ -23,6 +24,7 @@ import type {
   CreateCatalogueItemResponse,
   CreateCategoryResponse,
   CreateRecipeResponse,
+  billOfQuantsPDFCreationResponse,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
 // The backend identifies the user from the Clerk token that apiClient attaches
@@ -127,6 +129,7 @@ export async function createCatalogueItem(
       unit: request.unit,
       categoryId: request.categoryId,
       costCenterId: request.costCenterId,
+      quant: request.quant,
       siteClassId: request.siteClassId,
       labourType: request.labourType,
     },
@@ -164,5 +167,17 @@ export async function createRecipe(
       overheads: request.overheads,
     },
   );
+  return response.data;
+}
+
+export async function getPdfCreationBillOfQuants(
+  request: GetPDFCreationBillOfQuantsRequest,
+): Promise<billOfQuantsPDFCreationResponse> {
+  const response = await apiClient.get(
+    `${request.companyId}/projects/${request.projectId}/bill-of-quantities/pdf_download_quants`,
+  );
+
+  console.log(response.data);
+
   return response.data;
 }

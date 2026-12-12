@@ -10,7 +10,7 @@ export type GetListOfProjectsRequest = {
   term?: string;
   page: number;
   limit: number;
-  status:string|undefined
+  status: string | undefined;
 };
 
 // Every document the user may see for a project
@@ -39,6 +39,8 @@ export type UploadFilesRequest = {
 // (Darwin is "0800"), which a number would drop, and the database stores it as
 // text. null until the user types one.
 // Phone numbers are in international form, e.g. "+61412345678".
+// siteClassId and windClassId are ids of the company's own site and wind
+// classes ("" until the user chooses one).
 export type CreateNewProjectRequest = {
   projectNumber: string;
   projectName: string;
@@ -56,4 +58,6 @@ export type CreateNewProjectRequest = {
   clientName: string;
   clientEmail: string;
   clientPhoneNumber: string;
+  siteClassId: string;
+  windClassId: string;
 };

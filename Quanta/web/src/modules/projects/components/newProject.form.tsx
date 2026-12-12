@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { MdClose } from "react-icons/md";
 import PhoneInput from "react-phone-number-input";
 import flags from "react-phone-number-input/flags";
-import { createNewProject } from "@/modules/projects/api/api";
+import {
+  createNewProject,
+  getSiteAndWindClasses,
+} from "@/modules/projects/api/api";
 import type { CreateNewProjectRequest } from "@/modules/projects/contracts/projects.request.contracts";
-import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
+import type {
+  ClassOption,
+  ProjectSummary,
+  windClass, siteClass
+} from "@/modules/projects/contracts/projects.response.contracts";
 import {
   validateNewProject,
   type NewProjectField,
@@ -85,9 +92,12 @@ function FieldError({ message }: { message?: string }) {
  * try to submit, so nothing flashes red while they are still typing. The errors
  * then update as they type.
  *
- * TODO :: [feature] The design also has site class, wind class, building class
- * and an optional due date. They are not on the request contract or the schema
- * yet, so they are not here. Add them there first, then a field each.
+ * The site class and wind class are chosen from the company's own lists
+ * (loaded when the form opens). A project has one of each.
+ *
+ * TODO :: [feature] The design also has building class and an optional due
+ * date. They are not on the request contract or the schema yet, so they are not
+ * here. Add them there first, then a field each.
  */
 export function NewProjectForm({
   onClose,
@@ -114,7 +124,14 @@ export function NewProjectForm({
     clientName: "",
     clientEmail: "",
     clientPhoneNumber: "",
+    siteClassId: "",
+    windClassId: "",
   });
+
+  // The choices for the two class dropdowns
+  const [siteClasses, setSiteClasses] = useState<siteClass[]>([]);
+  const [windClasses, setWindClasses] = useState<windClass[]>([]);
+  const [classesLoaded, setClassesLoaded] = useState<boolean>(false);
 
   const [touched, setTouched] = useState<
     Partial<Record<NewProjectField, boolean>>
@@ -228,6 +245,74 @@ export function NewProjectForm({
     );
   }
 
+  // One labelled dropdown of site or wind classes, with its error underneath
+  function classField(
+    field: "siteClassId" | "windClassId",
+    label: string,
+    title: string,
+    options: ClassOption[],
+  ) {
+    const error = errorFor(field);
+    return (
+      <div>
+        <label htmlFor={title} className={labelClass}>
+          {label}
+          <span className="ml-0.5 text-[#ff8a7a]">*</span>
+        </label>
+        <select
+          id={title}
+          title={title}
+          className={`${inputClass(error !== undefined)} [color-scheme:dark]`}
+          value={newProjectForm[field]}
+          onChange={(e) => updateForm(field, e.target.value)}
+          onBlur={() => touch(field)}
+          aria-invalid={error !== undefined}
+        >
+          <option value="">
+            {!classesLoaded
+              ? "Loading…"
+              : options.length === 0
+                ? "None available"
+                : "Select…"}
+          </option>
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.description
+                ? `${option.name} - ${option.description}`
+                : option.name}
+            </option>
+          ))}
+        </select>
+        <FieldError message={error} />
+      </div>
+    );
+  }
+
+  useEffect(() => {
+    async function fetchSiteAndWindClasses() {
+      if (companyId == null || companyId == undefined) {
+        // do nothing
+        return;
+      }
+
+      try {
+        const listOfSiteAndWindClasses = await getSiteAndWindClasses({
+          companyId,
+        });
+        setSiteClasses(listOfSiteAndWindClasses.siteClass ?? []);
+        setWindClasses(listOfSiteAndWindClasses.windClass ?? []);
+      } catch {
+        setSubmitError(
+          "Couldn't load the site and wind classes. Close this form and try again.",
+        );
+      } finally {
+        setClassesLoaded(true);
+      }
+    }
+
+    fetchSiteAndWindClasses();
+  }, [companyId]);
+
   return (
     <div
       title="new-project-form"
@@ -281,6 +366,18 @@ export function NewProjectForm({
               {textField("projectState", "State", "project-state")}
               {textField("projectCountry", "Country", "project-country")}
               {textField("projectNumber", "Project number", "project-number")}
+              {classField(
+                "siteClassId",
+                "Site class",
+                "project-site-class",
+                siteClasses,
+              )}
+              {classField(
+                "windClassId",
+                "Wind class",
+                "project-wind-class",
+                windClasses,
+              )}
             </FormSection>
           </div>
           <div title="project-owner-details">

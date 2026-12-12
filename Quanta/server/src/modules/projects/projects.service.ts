@@ -42,6 +42,9 @@ export class ProjectsService {
       limit,
     });
   }
+  async getSiteAndWindClasses(request:{ClerkUserId: string, companyId:string}) {
+    return await this.projectRepository.getSiteAndWindClasses(request);
+  }; 
 
   async createNewProject(
     clerkId: string,

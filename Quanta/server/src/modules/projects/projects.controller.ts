@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, Body, Post } from '@nestjs/common';
 import { ProjectsService } from '@/modules/projects/projects.service';
 import { ClerkUserId } from '@/auth/services/currentUser.guard';
-import { ZodValidationPipe } from '@/common/validations/global.input.validator'
+import { ZodValidationPipe } from '@/common/validations/global.input.validator';
 import {
   createNewProjectSchema,
   getListOfProjectsQuerySchema,
@@ -41,6 +41,12 @@ export class ProjectsController {
     });
   }
 
+  @Get('site_wind_classes')
+  async getSiteAndWindClasses(@ClerkUserId() ClerkUserId: string, 
+@Param('companyId') companyId:string) {
+    return await this.projectService.getSiteAndWindClasses({ClerkUserId, companyId});
+  }; 
+
   // Creates a project in this company
   @Post('new-project')
   async createNewProject(
@@ -49,6 +55,10 @@ export class ProjectsController {
     @Body(new ZodValidationPipe(createNewProjectSchema))
     request: CreateNewProjectRequest,
   ) {
-    return await this.projectService.createNewProject(clerkId, companyId, request);
+    return await this.projectService.createNewProject(
+      clerkId,
+      companyId,
+      request,
+    );
   }
 }

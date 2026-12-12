@@ -61,6 +61,7 @@ const CATALOGUE_ITEM_SELECT = {
   categoryId: true,
   costCenterId: true,
   siteClassId: true,
+  quant: true,
 } as const;
 
 // What a cost centre looks like in the recipe form: "3100.10 Masonry" is code
@@ -137,14 +138,14 @@ function toRecipe(row: RecipeRow): Recipe {
 
 // OWNERSHIP MODEL: userId owns all data; companyId is a tag on it. Every query
 // is filtered by both, so a company's library only ever holds the caller's own
-// recipes. Site classes and building classes belong to the user only (no
-// companyId), so they are filtered by userId.
+// recipes. Site, building and wind classes belong to a company (companyId) and
+// are filtered by it.
 //
 // "Archived" recipes stay in the table but are hidden from the library and from
 // the category counts. Takeoff lines that use them keep working.
 @Injectable()
 export class RecipeLibraryRepository {
-  // The user's site classes and building classes, for the two selectors at the
+  // The company's site, building and wind classes, for the selectors at the
   // top of the library. Each carries the number of the company's live recipes
   // linked to it.
   async getRecipeClassifications(
@@ -159,7 +160,7 @@ export class RecipeLibraryRepository {
 
     const [siteClasses, buildingClasses, windClasses] = await Promise.all([
       prisma.siteClasses.findMany({
-        where: { userId: request.userId },
+        where: { companyId: request.companyId },
         orderBy,
         select: {
           id: true,
@@ -171,7 +172,7 @@ export class RecipeLibraryRepository {
         },
       }),
       prisma.buildingClasses.findMany({
-        where: { userId: request.userId },
+        where: { companyId: request.companyId },
         orderBy,
         select: {
           id: true,
@@ -185,7 +186,7 @@ export class RecipeLibraryRepository {
         },
       }),
       prisma.windClasses.findMany({
-        where: { userId: request.userId },
+        where: { companyId: request.companyId },
         orderBy,
         select: {
           id: true,
@@ -220,10 +221,13 @@ export class RecipeLibraryRepository {
     };
   }
 
-  // True if the user already has a site class with this name (ignoring case)
-  async siteClassNameExists(userId: string, name: string): Promise<boolean> {
+  // True if the company already has a site class with this name (ignoring case)
+  async siteClassNameExists(
+    companyId: string,
+    name: string,
+  ): Promise<boolean> {
     const count = await prisma.siteClasses.count({
-      where: { userId, name: { equals: name, mode: "insensitive" } },
+      where: { companyId, name: { equals: name, mode: "insensitive" } },
     });
     return count > 0;
   }
@@ -235,6 +239,7 @@ export class RecipeLibraryRepository {
   ): Promise<CreateSiteClassResponse> {
     const created = await prisma.siteClasses.create({
       data: {
+        companyId: record.companyId,
         userId: record.userId,
         name: record.name,
         description: record.description,
@@ -249,13 +254,13 @@ export class RecipeLibraryRepository {
     };
   }
 
-  // True if the user already has a building class with this name (ignoring case)
+  // True if the company already has a building class with this name (ignoring case)
   async buildingClassNameExists(
-    userId: string,
+    companyId: string,
     name: string,
   ): Promise<boolean> {
     const count = await prisma.buildingClasses.count({
-      where: { userId, name: { equals: name, mode: "insensitive" } },
+      where: { companyId, name: { equals: name, mode: "insensitive" } },
     });
     return count > 0;
   }
@@ -267,6 +272,7 @@ export class RecipeLibraryRepository {
   ): Promise<CreateBuildingClassResponse> {
     const created = await prisma.buildingClasses.create({
       data: {
+        companyId: record.companyId,
         userId: record.userId,
         name: record.name,
         description: record.description,
@@ -281,10 +287,13 @@ export class RecipeLibraryRepository {
     };
   }
 
-  // True if the user already has a wind class with this name (ignoring case)
-  async windClassNameExists(userId: string, name: string): Promise<boolean> {
+  // True if the company already has a wind class with this name (ignoring case)
+  async windClassNameExists(
+    companyId: string,
+    name: string,
+  ): Promise<boolean> {
     const count = await prisma.windClasses.count({
-      where: { userId, name: { equals: name, mode: 'insensitive' } },
+      where: { companyId, name: { equals: name, mode: 'insensitive' } },
     });
     return count > 0;
   }
@@ -296,6 +305,7 @@ export class RecipeLibraryRepository {
   ): Promise<CreateWindClassResponse> {
     const created = await prisma.windClasses.create({
       data: {
+        companyId: record.companyId,
         userId: record.userId,
         name: record.name,
         description: record.description,
@@ -516,7 +526,7 @@ export class RecipeLibraryRepository {
 
   // Adds a material, labour or overhead that was missing. The service has already
   // checked the category is one of the company's. The cost centre must be one of
-  // the company's too, and the site class (optional) one of the user's.
+  // the company's too, and the site class (optional) one of the company's.
   async createCatalogueItem(
     record: CreateCatalogueItemRecord,
   ): Promise<CreateCatalogueItemResponse> {
@@ -532,7 +542,7 @@ export class RecipeLibraryRepository {
     }
     if (record.siteClassId) {
       const ownSiteClass = await prisma.siteClasses.count({
-        where: { id: record.siteClassId, userId: record.userId },
+        where: { id: record.siteClassId, companyId: record.companyId },
       });
       if (ownSiteClass === 0) {
         throw new NotFoundException("That site class was not found");
@@ -544,6 +554,7 @@ export class RecipeLibraryRepository {
       companyId: record.companyId,
       categoryId: record.categoryId,
       costCenterId: record.costCenterId,
+      quant: record.quant,
       siteClassId: record.siteClassId ?? null,
       name: record.name,
       unit: record.unit,
@@ -644,7 +655,7 @@ export class RecipeLibraryRepository {
   //
   // The recipe is also linked to the building classes, site classes and wind
   // classes it suits.
-  // Each must be one of the user's own; without a link it won't show when the
+  // Each must be one of the company's own; without a link it won't show when the
   // library is narrowed to that class.
   async createRecipe(record: CreateRecipeRecord): Promise<Recipe> {
     return await prisma.$transaction(async (tx) => {
@@ -667,7 +678,7 @@ export class RecipeLibraryRepository {
       });
 
       const ownBuildingClasses = await tx.buildingClasses.count({
-        where: { id: { in: buildingClassIds }, userId: record.userId },
+        where: { id: { in: buildingClassIds }, companyId: record.companyId },
       });
       if (ownBuildingClasses !== buildingClassIds.length) {
         throw new NotFoundException(
@@ -675,7 +686,7 @@ export class RecipeLibraryRepository {
         );
       }
       const ownSiteClasses = await tx.siteClasses.count({
-        where: { id: { in: siteClassIds }, userId: record.userId },
+        where: { id: { in: siteClassIds }, companyId: record.companyId },
       });
       if (ownSiteClasses !== siteClassIds.length) {
         throw new NotFoundException(
@@ -683,7 +694,7 @@ export class RecipeLibraryRepository {
         );
       }
       const ownWindClasses = await tx.windClasses.count({
-        where: { id: { in: windClassIds }, userId: record.userId },
+        where: { id: { in: windClassIds }, companyId: record.companyId },
       });
       if (ownWindClasses !== windClassIds.length) {
         throw new NotFoundException(

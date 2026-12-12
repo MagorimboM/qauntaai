@@ -15,6 +15,8 @@ export type CatalogueItem = {
   name: string;
   unit: string;
   categoryId: string;
+  // The item's own quantity column
+  quant: number;
 };
 
 // A cost centre as the form lists it: "3100.10 Masonry" is code 3100, sub code
@@ -78,6 +80,8 @@ export type NewCatalogueItem = {
   unit: string;
   categoryId: string;
   costCenterId: string;
+  // The item's own quantity column (zero or more)
+  quant: number;
   siteClassId: string | null;
   labourType: string | null;
 };

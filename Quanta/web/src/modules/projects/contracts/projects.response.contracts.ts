@@ -52,3 +52,38 @@ export type GetListOfProjectsResponse = {
   limit: number;
   projects: ProjectSummary[];
 };
+
+// One site class or wind class the user can pick (for example "N2")
+export type ClassOption = {
+  id: string;
+  name: string;
+  description: string | null;
+};
+
+// What getSiteAndWindClasses returns: the company's own two lists
+
+export type windClass = {
+  id: string;
+  userId: string;
+  companyId: string;
+  name: string;
+  description: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type siteClass = {
+  id: string;
+  userId: string;
+  companyId: string;
+  name: string;
+  description: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type SiteAndWindClassesResponse = {
+  siteClass: siteClass[];
+  windClass: windClass[];
+};
+

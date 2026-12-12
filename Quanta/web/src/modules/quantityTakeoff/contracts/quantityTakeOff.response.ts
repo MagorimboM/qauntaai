@@ -28,6 +28,8 @@ export type ComponentRef = {
   categoryId: string;
   siteClassId: string | null;
   costCenterId: string;
+  // The item's own quantity column
+  quant: number;
   siteClass: ClassRef | null;
   costCenter: CostCenterRef;
 };
@@ -129,3 +131,33 @@ export type CreateCategoryResponse = CatalogueCategory;
 // The new recipe, shaped like the picker lists recipes so it can be added to
 // the list and selected straight away
 export type CreateRecipeResponse = RecipeOption;
+
+export type billOfQuantsPdfItemsResponse = {
+  name: string;
+  unit: string;
+  materialQuants: number;
+  costCenterName: string;
+  costCenterCode: string;
+  siteClassName: string | null;
+  categoryName: string;
+}[];
+
+export type PDFProjectDetailsResponse = {
+  projectName: string;
+  clientName: string;
+  projectAddress: string;
+  projectCity: string;
+  projectPostCode: string;
+  projectState: string;
+  projectType: string;
+  companyName: string;
+  companyAddress: string;
+  companyState: string;
+  companyPostCode: string;
+  companyCountry: string;
+};
+
+export type billOfQuantsPDFCreationResponse = {
+  projectDetails: PDFProjectDetailsResponse;
+  billOfQuants: billOfQuantsPdfItemsResponse;
+};
