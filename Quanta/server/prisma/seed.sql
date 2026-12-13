@@ -7,6 +7,7 @@ TRUNCATE TABLE
   recipe_building_classes,
   site_classes,
   building_classes,
+  wind_classes,
   recipe_overheads,
   recipe_labour,
   recipe_materials,
@@ -84,34 +85,52 @@ VALUES
 
 -- ============================================================
 -- SITE CLASSES
--- Soil reactivity classes (AS 2870). Owned by the user (userId),
--- so every user gets their own copy. Descriptions are kept short
--- because the library's site class pills show them after the name.
+-- Soil reactivity classes (AS 2870). Owned by the company
+-- (companyId) and created by the user (userId). Names are unique
+-- per company. Descriptions are kept short because the library's
+-- site class pills show them after the name.
 -- ============================================================
 
-INSERT INTO site_classes (id, "userId", name, description, "createdAt", "updatedAt")
+INSERT INTO site_classes (id, "userId", "companyId", name, description, "createdAt", "updatedAt")
 VALUES
-  ('seed-sc-a',  'seed-user-001', 'Class A',  'Sand / rock',          NOW(), NOW()),
-  ('seed-sc-s',  'seed-user-001', 'Class S',  'Slightly reactive',    NOW(), NOW()),
-  ('seed-sc-m',  'seed-user-001', 'Class M',  'Moderately reactive',  NOW(), NOW()),
-  ('seed-sc-h1', 'seed-user-001', 'Class H1', 'Highly reactive',      NOW(), NOW()),
-  ('seed-sc-h2', 'seed-user-001', 'Class H2', 'Very highly reactive', NOW(), NOW()),
-  ('seed-sc-e',  'seed-user-001', 'Class E',  'Extremely reactive',   NOW(), NOW()),
-  ('seed-sc-p',  'seed-user-001', 'Class P',  'Problem site',         NOW(), NOW());
+  ('seed-sc-a',  'seed-user-001', 'seed-company-001', 'Class A',  'Sand / rock',          NOW(), NOW()),
+  ('seed-sc-s',  'seed-user-001', 'seed-company-001', 'Class S',  'Slightly reactive',    NOW(), NOW()),
+  ('seed-sc-m',  'seed-user-001', 'seed-company-001', 'Class M',  'Moderately reactive',  NOW(), NOW()),
+  ('seed-sc-h1', 'seed-user-001', 'seed-company-001', 'Class H1', 'Highly reactive',      NOW(), NOW()),
+  ('seed-sc-h2', 'seed-user-001', 'seed-company-001', 'Class H2', 'Very highly reactive', NOW(), NOW()),
+  ('seed-sc-e',  'seed-user-001', 'seed-company-001', 'Class E',  'Extremely reactive',   NOW(), NOW()),
+  ('seed-sc-p',  'seed-user-001', 'seed-company-001', 'Class P',  'Problem site',         NOW(), NOW());
 
 -- ============================================================
 -- BUILDING CLASSES
--- Owned by the user (userId). The names must match the names in
--- BUILDING_CLASSES (frontend recipeClassification) so the tiles
--- keep their glyphs. The library opens on 'Residential'.
+-- Owned by the company (companyId) and created by the user
+-- (userId). Names are unique per company. The names must match the
+-- names in BUILDING_CLASSES (frontend recipeClassification) so the
+-- tiles keep their glyphs. The library opens on 'Residential'.
 -- ============================================================
 
-INSERT INTO building_classes (id, "userId", name, description, "createdAt", "updatedAt")
+INSERT INTO building_classes (id, "userId", "companyId", name, description, "createdAt", "updatedAt")
 VALUES
-  ('seed-bc-res', 'seed-user-001', 'Residential',  'Houses, townhouses and apartments (NCC Class 1-4)',  NOW(), NOW()),
-  ('seed-bc-com', 'seed-user-001', 'Commercial',   'Offices, shops and public buildings (NCC Class 5, 6, 9)', NOW(), NOW()),
-  ('seed-bc-ind', 'seed-user-001', 'Industrial',   'Warehouses, factories and car parks (NCC Class 7-8)', NOW(), NOW()),
-  ('seed-bc-out', 'seed-user-001', 'Outbuildings', 'Garages, sheds and carports (NCC Class 10)',         NOW(), NOW());
+  ('seed-bc-res', 'seed-user-001', 'seed-company-001', 'Residential',  'Houses, townhouses and apartments (NCC Class 1-4)',  NOW(), NOW()),
+  ('seed-bc-com', 'seed-user-001', 'seed-company-001', 'Commercial',   'Offices, shops and public buildings (NCC Class 5, 6, 9)', NOW(), NOW()),
+  ('seed-bc-ind', 'seed-user-001', 'seed-company-001', 'Industrial',   'Warehouses, factories and car parks (NCC Class 7-8)', NOW(), NOW()),
+  ('seed-bc-out', 'seed-user-001', 'seed-company-001', 'Outbuildings', 'Garages, sheds and carports (NCC Class 10)',         NOW(), NOW());
+
+-- ============================================================
+-- WIND CLASSES
+-- Wind classifications (AS 4055), with the design gust speed in
+-- the description. Owned by the company (companyId) and created by
+-- the user (userId). Names are unique per company.
+-- ============================================================
+
+INSERT INTO wind_classes (id, "userId", "companyId", name, description, "createdAt", "updatedAt")
+VALUES
+  ('seed-wc-n1', 'seed-user-001', 'seed-company-001', 'N1', 'Non-cyclonic, 34 m/s design gust',  NOW(), NOW()),
+  ('seed-wc-n2', 'seed-user-001', 'seed-company-001', 'N2', 'Non-cyclonic, 40 m/s design gust',  NOW(), NOW()),
+  ('seed-wc-n3', 'seed-user-001', 'seed-company-001', 'N3', 'Non-cyclonic, 50 m/s design gust',  NOW(), NOW()),
+  ('seed-wc-n4', 'seed-user-001', 'seed-company-001', 'N4', 'Non-cyclonic, 61 m/s design gust',  NOW(), NOW()),
+  ('seed-wc-n5', 'seed-user-001', 'seed-company-001', 'N5', 'Non-cyclonic, 74 m/s design gust',  NOW(), NOW()),
+  ('seed-wc-n6', 'seed-user-001', 'seed-company-001', 'N6', 'Non-cyclonic, 86 m/s design gust',  NOW(), NOW());
 
 -- ============================================================
 -- CATEGORIES

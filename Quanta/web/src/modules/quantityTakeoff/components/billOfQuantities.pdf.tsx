@@ -6,61 +6,23 @@
  * opens the browser's print dialog so the user can save it as a PDF.
  */
 
-import { getPdfCreationBillOfQuants } from "@/modules/quantityTakeoff/api/api";
-import {  MdOutlineDownload} from 'react-icons/md' 
-import { useState, useEffect, useRef } from "react";
+import { MdOutlineDownload } from "react-icons/md";
+import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { getActiveScope } from "@/common/storage/activeScope";
-import type {
-  billOfQuantsPDFCreationResponse,
+import type {  
   billOfQuantsPdfItemsResponse,
   PDFProjectDetailsResponse,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
-
-export function BillOfQuantitiesPdf({}) {
+export function BillOfQuantitiesPdf({
+  billOfQuants,
+  projectDetails,
+}: {
+  billOfQuants: billOfQuantsPdfItemsResponse;
+  projectDetails: PDFProjectDetailsResponse;
+}) {
   // onclick, run this code, generate the pdf version and hand over to webbrowser so the user can select where to save thr document.
   const componentRef = useRef<HTMLDivElement>(null);
-  const { companyId, projectId } = getActiveScope();
-  const [billOfQuants, setBillOfQuants] =
-    useState<billOfQuantsPdfItemsResponse>([]);
-  const [projectDetails, setProjectDetails] =
-    useState<PDFProjectDetailsResponse>({
-      companyAddress: "",
-      clientName: "",
-      companyCountry: "",
-      companyState: "",
-      companyPostCode: "",
-      companyName: "",
-      projectAddress: "",
-      projectCity: "",
-      projectName: "",
-      projectPostCode: "",
-      projectState: "",
-      projectType: "",
-    });
-
-  useEffect(() => {
-    // get the bill of quants
-    async function fetchBillOfQuants() {
-      if (projectId == null || companyId == null) {
-        // do nothing;
-        return;
-      }
-      const response: billOfQuantsPDFCreationResponse =
-        await getPdfCreationBillOfQuants({
-          projectId: projectId,
-          companyId: companyId,
-        });
-
-      if (response != undefined) {
-        setBillOfQuants(response.billOfQuants);
-        setProjectDetails(response.projectDetails);
-      }
-    }
-
-    fetchBillOfQuants();
-  }, [projectId, companyId]);
 
   // opens the browser print dialog, the user picks "Save as PDF"
   const handlePrint = useReactToPrint({
@@ -130,6 +92,22 @@ export function BillOfQuantitiesPdf({}) {
           <div>
             <p className="text-neutral-500">Project type</p>
             <p className="font-medium">{projectDetails.projectType}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-4 border-b border-neutral-300 pb-3.5">
+          <div>
+            <p className="text-neutral-500">Site class</p>
+            <p className="font-medium">{projectDetails.siteClassName ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-neutral-500">Wind class</p>
+            <p className="font-medium">{projectDetails.windClassName ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-neutral-500">Building class</p>
+            <p className="font-medium">
+              {projectDetails.buildingClassName ?? "-"}
+            </p>
           </div>
         </div>
       </header>
@@ -216,20 +194,20 @@ export function BillOfQuantitiesPdf({}) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-       <button
-              type="button"
-              title={
-                billOfQuants.length === 0
-                  ? "Nothing to download yet"
-                  : "Download as PDF"
-              }
-              onClick={() => handlePrint()}
-              disabled={billOfQuants.length === 0}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
-            >
-              <MdOutlineDownload size={16} className="text-[#a8a496]" />
-              Download PDF
-            </button>
+        <button
+          type="button"
+          title={
+            billOfQuants.length === 0
+              ? "Nothing to download yet"
+              : "Download as PDF"
+          }
+          onClick={() => handlePrint()}
+          disabled={billOfQuants.length === 0}
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
+        >
+          <MdOutlineDownload size={16} className="text-[#a8a496]" />
+          Download PDF
+        </button>
       </div>
       {/* kept in the DOM so it can be printed, but never shown on screen */}
       <div className="hidden">{pdfPage}</div>

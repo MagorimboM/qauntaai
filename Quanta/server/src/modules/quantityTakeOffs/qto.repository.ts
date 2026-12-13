@@ -736,36 +736,31 @@ export class QuantityTakeOffsRepository {
       // get project details and company nae
 
       const projectDetails = await tx.$queryRaw<PDFProjectDetailsResponse[]>`
-      SELECT 
-      p."name" AS projectName, 
-      p."clientName" AS clientName, 
-      p."address" AS projectAddress, 
-      p."city" AS projectCity, 
-      p."postcode" AS projectPostCode, 
-      p."state" AS projectState, 
-      p."type" AS projectType, 
-      c."name" AS companyName, 
-      c."address" AS companyAddress, 
-      c."state" AS companyState, 
-      c."postcode"AS companyPostCode, 
-      c."country" AS companyCountry
-      FROM projects p JOIN companies c ON c."id" = p."companyId" 
-      WHERE p."userId" = ${user.id}
-      AND c."id" = ${companyId}
-      GROUP BY      
-      p."name", 
-      p."clientName", 
-      p."address", 
-      p."city", 
-      p."postcode", 
-      p."state", 
-      p."type", 
-      c."name", 
-      c."address", 
-      c."state", 
-      c."postcode", 
-      c."country"
-      LIMIT 1`;
+      SELECT
+    p."name"     AS "projectName",
+    p."clientName" AS "clientName",
+    p."address"  AS "projectAddress",
+    p."city"     AS "projectCity",
+    p."postcode" AS "projectPostCode",
+    p."state"    AS "projectState",
+    p."type"     AS "projectType",
+    sc."name"    AS "siteClassName",
+    wc."name"    AS "windClassName",
+    bc."name"    AS "buildingClassName",
+    c."name"     AS "companyName",
+    c."address"  AS "companyAddress",
+    c."state"    AS "companyState",
+    c."postcode" AS "companyPostCode",
+    c."country"  AS "companyCountry"
+  FROM projects p
+  JOIN companies c ON c."id" = p."companyId"
+  LEFT JOIN site_classes sc     ON sc."id" = p."siteClassId"
+  LEFT JOIN wind_classes wc     ON wc."id" = p."windClassId"
+  LEFT JOIN building_classes bc ON bc."id" = p."buildingClassId"
+  WHERE p."id" = ${projectId}
+    AND p."companyId" = ${companyId}
+    AND p."userId" = ${user.id}
+  LIMIT 1`;
 
       if (
         projectDetails.length == 0 ||
@@ -779,9 +774,7 @@ export class QuantityTakeOffsRepository {
 
       const billOfQuantsPDF: billOfQuantsPdfItemsResponse = [];
 
-      const materialResponse = await tx.$queryRaw<
-        billOfQuantsPdfItemsResponse
-      >`
+      const materialResponse = await tx.$queryRaw<billOfQuantsPdfItemsResponse>`
 SELECT
     m."name"  AS "name",
     m."unit"  AS "unit",
@@ -827,9 +820,7 @@ SELECT
   ORDER BY cc."name", l."name"
 `;
 
-      const overheadResponse = await tx.$queryRaw<
-        billOfQuantsPdfItemsResponse
-      >`
+      const overheadResponse = await tx.$queryRaw<billOfQuantsPdfItemsResponse>`
 
  SELECT
     o."name"  AS "name",

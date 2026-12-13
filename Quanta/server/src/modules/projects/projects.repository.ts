@@ -1,6 +1,5 @@
 import {
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
@@ -103,8 +102,8 @@ export class ProjectsRepository {
       });
 
       return {
-        siteClasses: listOfSiteClasses,
-        windClasses: listOfWindClasses,
+        siteClass: listOfSiteClasses,
+        windClass: listOfWindClasses,
       };
     });
 
@@ -116,7 +115,7 @@ export class ProjectsRepository {
     companyId: string,
     request: CreateNewProjectRequest,
   ) {
-    // get the userId
+    console.log('here is the user name', request);
 
     const response = await prisma.$transaction(async (tx) => {
       const getUserIdResponse = await tx.users.findFirst({
@@ -152,6 +151,7 @@ export class ProjectsRepository {
           siteClassId: ownSiteClass.id,
           windClassId: ownWindClass.id,
           name: request.projectName,
+          clientName: request.clientName,
           description: request.projectDescription,
           clientEmail: request.clientEmail,
           address: request.projectAddress,
@@ -165,16 +165,6 @@ export class ProjectsRepository {
           userId: getUserIdResponse.id,
         },
       });
-
-      //  {
-      //   id: string;
-      //   companyId: string | null;
-      //   name: string;
-      //   type: string;
-      //   status: string;
-      //   updatedAt: string;
-      //   numberOfLineItems: number;
-      // };
 
       const result: any = await prisma.$queryRaw`SELECT
     count(*) AS numberOfLineItems 

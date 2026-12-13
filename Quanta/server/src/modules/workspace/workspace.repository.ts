@@ -293,6 +293,35 @@ export class WorkspaceRepository {
             },
           });
 
+          // create site class, building class and wind class
+
+          const siteClass = await tx.siteClasses.create({
+            data: {
+              name: 'any',
+              companyId: newCompany.id,
+              userId: record.userId,
+              description: 'applies to any classes',
+            },
+          });
+
+          const windClass = await tx.windClasses.create({
+            data: {
+              name: 'any',
+              companyId: newCompany.id,
+              userId: record.userId,
+              description: 'applies to any classes',
+            },
+          });
+
+          const buildingClass = await tx.buildingClasses.create({
+            data: {
+              name: 'any',
+              companyId: newCompany.id,
+              userId: record.userId,
+              description: 'applies to any classes',
+            },
+          });
+
           // Create workspace linked to the new company
           const newWorkspace = await tx.workspaces.create({
             data: {
@@ -323,7 +352,7 @@ export class WorkspaceRepository {
               userId: record.userId,
               documentTitle: record.chunkedCompanyPolicy[0].documentTitle,
               fileUrl,
-              updatedAt:new Date(), 
+              updatedAt: new Date(),
               fileType: 'pdf',
               name: record.chunkedCompanyPolicy[0].documentTitle,
             },

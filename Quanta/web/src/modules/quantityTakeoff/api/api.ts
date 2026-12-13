@@ -189,4 +189,5 @@ export async function getPdfCreationBillOfQuants(
   console.log(response.data);
 
   return response.data;
-}
+}; 
+

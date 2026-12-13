@@ -152,7 +152,6 @@ export type billOfQuantsPdfItemsResponse = {
   siteClassName: string | null;
   categoryName: string;
 }[];
-
 export type PDFProjectDetailsResponse = {
   projectName: string;
   clientName: string;
@@ -161,13 +160,15 @@ export type PDFProjectDetailsResponse = {
   projectPostCode: string;
   projectState: string;
   projectType: string;
+  siteClassName: string | null;
+  windClassName: string | null;
+  buildingClassName: string | null;
   companyName: string;
   companyAddress: string;
   companyState: string;
   companyPostCode: string;
   companyCountry: string;
 };
-
 export type billOfQuantsPDFCreationResponse = {
   projectDetails: PDFProjectDetailsResponse;
   billOfQuants: billOfQuantsPdfItemsResponse;

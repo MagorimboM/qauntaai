@@ -24,6 +24,9 @@ import type {
   LineItemPatch,
   PageView,
   ProjectInfo,
+  billOfQuantsPDFCreationResponse,
+  billOfQuantsPdfItemsResponse,
+  PDFProjectDetailsResponse
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import { LineItem } from "@/modules/quantityTakeoff/components/lineItem";
 import { ConfirmDeletionModal } from "@/modules/quantityTakeoff/components/confirmDeletion";
@@ -116,6 +119,25 @@ function TakeoffEditor({
   const [showDocuments, setShowDocuments] = useState<boolean>(false);
   // text of the "please wait" overlay while saving or completing (null = hidden)
   const [busyMessage, setBusyMessage] = useState<string | null>(null);
+  const [billOfQuants, setBillOfQuants] =
+    useState<billOfQuantsPdfItemsResponse>([]);
+  const [projectDetails, setProjectDetails] = useState<PDFProjectDetailsResponse>({
+    companyAddress: "",
+    clientName: "",
+    companyCountry: "",
+    companyState: "",
+    companyPostCode: "",
+    companyName: "",
+    projectAddress: "",
+    projectCity: "",
+    projectName: "",
+    projectPostCode: "",
+    projectState: "",
+    projectType: "",
+    siteClassName: "",
+    windClassName: "",
+    buildingClassName: "",
+  });
 
   // Display only: nothing here is saved
   const [view, setView] = useState<PageView>("items");
@@ -126,6 +148,26 @@ function TakeoffEditor({
   const [added, setAdded] = useState<AddedNotice | null>(null);
 
   const projectInfo: ProjectInfo = NO_PROJECT_INFO;
+  useEffect(() => {
+    async function fetchBillOfQuants() {
+      if (projectId == null || companyId == null) {
+        // do nothing;
+        return;
+      }
+      const response: billOfQuantsPDFCreationResponse =
+        await getPdfCreationBillOfQuants({
+          projectId: projectId,
+          companyId: companyId,
+        });
+
+      if (response != undefined) {
+        setBillOfQuants(response.billOfQuants);
+        setProjectDetails(response.projectDetails);
+      }
+    }
+
+    fetchBillOfQuants();
+  }, [lineItems]);
 
   useEffect(() => {
     async function loadLineItems() {
@@ -296,7 +338,12 @@ function TakeoffEditor({
   }
 
   function renderRows() {
-    if (isLoading) return <p className="px-3 py-10 text-center text-[#a8a496]">Loading line items…</p>;
+    if (isLoading)
+      return (
+        <p className="px-3 py-10 text-center text-[#a8a496]">
+          Loading line items…
+        </p>
+      );
     if (lineItems.length === 0) {
       return (
         <p className="px-3 py-10 text-center text-[#a8a496]">
@@ -306,7 +353,11 @@ function TakeoffEditor({
       );
     }
     if (visibleItems.length === 0) {
-      return <p className="px-3 py-10 text-center text-[#a8a496]">No line items match “{searchTerm}”.</p>;
+      return (
+        <p className="px-3 py-10 text-center text-[#a8a496]">
+          No line items match “{searchTerm}”.
+        </p>
+      );
     }
 
     // Numbers run down the screen in the order the rows are shown
@@ -374,9 +425,7 @@ function TakeoffEditor({
   ];
 
   return (
-    <div
-      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]"
-    >
+    <div className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]">
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         {/* Title, the project's details and the actions */}
         <header className="flex flex-wrap items-end justify-between gap-4">
@@ -432,7 +481,10 @@ function TakeoffEditor({
             </button>
 
             {/* ! TODO :: if line items.length is greater than 0 then dont disable */}
-            <BillOfQuantitiesPdf />
+            <BillOfQuantitiesPdf
+              projectDetails={projectDetails}
+              billOfQuants={billOfQuants}
+            />
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-[#2a2a2a]" />
             <button
               type="button"
@@ -531,15 +583,25 @@ function TakeoffEditor({
 
           {view === "items" ? (
             <>
-              <div
-                className="grid grid-cols-[42px_minmax(220px,1.6fr)_120px_74px_minmax(150px,1fr)_minmax(150px,1fr)_56px] z-[3] h-9 shrink-0 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]"
-              >
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-center">#</div>
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Recipe</div>
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-end">Measurement</div>
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Unit</div>
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Location</div>
-                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Notes</div>
+              <div className="grid grid-cols-[42px_minmax(220px,1.6fr)_120px_74px_minmax(150px,1fr)_minmax(150px,1fr)_56px] z-[3] h-9 shrink-0 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]">
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-center">
+                  #
+                </div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">
+                  Recipe
+                </div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-end">
+                  Measurement
+                </div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">
+                  Unit
+                </div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">
+                  Location
+                </div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">
+                  Notes
+                </div>
                 <div />
               </div>
 
