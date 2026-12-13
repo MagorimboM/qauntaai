@@ -36,7 +36,6 @@ import { getActiveScope } from "@/common/storage/activeScope";
 import {
   MdCheckCircleOutline,
   MdChevronRight,
-  MdOutlineDownload,
   MdOutlineSave,
   MdOutlineUploadFile,
   MdOutlineVisibility,
