@@ -1,3 +1,11 @@
+/**
+ * addLineItemWorkspace.tsx
+ *
+ * AddLineItemWorkspace: the two columns for adding takeoff lines: the recipe
+ * library (search, category filter, "New" recipe) and the quantity calculator
+ * (the selected recipe, a measurement, location and notes, and the Add button).
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import {
   MdAdd,
@@ -20,11 +28,6 @@ import {
   AddToTakeoffForm,
 } from "@/modules/quantityTakeoff/components/addToTakeOffForm";
 import { CreateRecipeModal } from "@/modules/quantityTakeoff/components/createRecipe.modal";
-import {
-  glowBorder,
-  kicker,
-  panelCard,
-} from "@/modules/quantityTakeoff/components/takeoff.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
@@ -174,18 +177,17 @@ export function AddLineItemWorkspace({
 
   // Why the list is empty decides what the message says
   function renderResults() {
-    const message = "py-10 text-center text-sm text-[#78716C]";
-    if (isLoading) return <p className={message}>Loading recipes…</p>;
+    if (isLoading) return <p className="py-10 text-center text-sm text-[#78716C]">Loading recipes…</p>;
     if (recipes.length === 0) {
       return (
-        <p className={message}>
+        <p className="py-10 text-center text-sm text-[#78716C]">
           You have no recipes yet. Press New to make your first one.
         </p>
       );
     }
     if (visibleRecipes.length === 0) {
       return (
-        <p className={message}>
+        <p className="py-10 text-center text-sm text-[#78716C]">
           No recipes match your search. Try another word or clear the filter.
         </p>
       );
@@ -203,10 +205,10 @@ export function AddLineItemWorkspace({
   return (
     <>
       {/* Column 1: recipe library */}
-      <aside className={`${panelCard} p-5`}>
+      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EFECE6] bg-white shadow-[0_10px_32px_rgba(67,50,38,0.055)] p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <span className={kicker}>Library</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] leading-none text-[#A19A93]">Library</span>
             <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#1C1917]">
               Recipes
             </h2>
@@ -222,7 +224,11 @@ export function AddLineItemWorkspace({
         </div>
 
         <div
-          style={glowBorder}
+          style={{
+            border: "1px solid transparent",
+            background:
+              "linear-gradient(#FFFFFF,#FFFFFF) padding-box, linear-gradient(110deg, rgba(245,158,11,0.45), rgba(236,72,153,0.35)) border-box",
+          }}
           className="mt-5 flex h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 shadow-[0_5px_18px_rgba(236,112,85,0.10)] focus-within:shadow-[0_0_0_3px_rgba(255,107,74,0.10),0_8px_22px_rgba(236,112,85,0.14)]"
         >
           <MdAutoAwesome size={17} className="shrink-0 text-[#E36551]" />
@@ -279,7 +285,7 @@ export function AddLineItemWorkspace({
       </aside>
 
       {/* Column 2: calculator */}
-      <section className={panelCard}>
+      <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EFECE6] bg-white shadow-[0_10px_32px_rgba(67,50,38,0.055)]">
         {selected ? (
           <form
             onSubmit={(e) => {

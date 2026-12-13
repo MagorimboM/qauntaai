@@ -8,7 +8,7 @@
 
 import { useMemo } from "react";
 import { CreateRecipeModal as SharedCreateRecipeModal } from "@/modules/recipeLibrary/components/createRecipeModal";
-import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";
+import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import {
   createCatalogueItem,
   createCategory,
