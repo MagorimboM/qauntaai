@@ -1,73 +1,38 @@
+/**
+ * createRecipeModal.tsx
+ *
+ * CreateRecipeModal: the shared Create recipe form, used by the recipe library
+ * and the takeoff's Add line item. Describe the recipe, say where it applies,
+ * then add the materials, labour and overheads that 1 unit of the work needs.
+ */
+
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { MdAdd, MdClose } from "react-icons/md";
+import type { CatalogueKind } from "@/modules/recipeLibrary/contracts/recipeLibrary.request.contracts";
 import type {
+  AddedComponents,
   CatalogueCategory,
-  CatalogueItem,
-  CatalogueKind,
+  ComponentSection,
   CostCenterOption,
+  CreateDialogState,
   CreateRecipeApi,
   RecipeCatalogue,
+  RecipeCatalogueItem,
   RecipeClassOption,
-} from "@/modules/recipeLibrary/contracts/createRecipe.types";
+  RecipeComponentRow,
+  RecipeFormState,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import {
   COMPONENT_SECTIONS,
   SECTION_KIND,
   SECTION_LABEL,
-  type AddedComponents,
-  type ComponentSection,
-  type CreateKind,
-} from "@/modules/recipeLibrary/contracts/recipeComponents";
+} from "@/modules/recipeLibrary/utils/recipeComponents";
 import { RecipeComponentPicker } from "@/modules/recipeLibrary/components/recipeComponentPicker";
-import {
-  RecipeComponentList,
-  type RecipeComponentRow,
-} from "@/modules/recipeLibrary/components/recipeComponentList";
+import { RecipeComponentList } from "@/modules/recipeLibrary/components/recipeComponentList";
 import { CreateCatalogueItemDialog } from "@/modules/recipeLibrary/components/createCatalogueItem.modal";
 import { RecipeClassFields } from "@/modules/recipeLibrary/components/recipeClassFields";
-import {
-  fontClass,
-  iconButton,
-  inputClass,
-  labelClass,
-  modalPanelClass,
-  primaryButton,
-  secondaryButton,
-  stripClass,
-  textareaClass,
-} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
-
-// A dark panel with a title strip, one per group of fields
-function Section({
-  title,
-  className = "",
-  children,
-}: {
-  title: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={`flex min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] ${className}`}
-    >
-      <div className={stripClass}>{title}</div>
-      {children}
-    </section>
-  );
-}
-
-type RecipeFormState = {
-  name: string;
-  categoryId: string;
-  unit: string;
-  description: string;
-};
-
-// What the "create" dialog is open for. null while it is closed.
-type CreateDialogState = { kind: CreateKind; name: string } | null;
 
 // Which catalogue section a newly created item belongs to
 const SECTION_OF_KIND: Record<CatalogueKind, ComponentSection> = {
@@ -269,7 +234,7 @@ export function CreateRecipeModal<TCreated>({
   }
 
   // A just-created item goes into the catalogue and straight into the recipe
-  function itemCreated(kind: CatalogueKind, item: CatalogueItem) {
+  function itemCreated(kind: CatalogueKind, item: RecipeCatalogueItem) {
     const target = SECTION_OF_KIND[kind];
     setCatalogue((prev) => ({ ...prev, [target]: [...prev[target], item] }));
     setAdded((prev) => ({
@@ -388,12 +353,12 @@ export function CreateRecipeModal<TCreated>({
   return (
     <>
       <div
-        className={`${fontClass} fixed inset-0 z-55 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm`}
+        className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] fixed inset-0 z-55 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm"
         onClick={isSaving ? undefined : onClose}
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`${modalPanelClass} flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col`}
+          className="overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] flex h-[92vh] max-h-full w-[98vw] max-w-full flex-col"
         >
           <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#2a2a2a] px-4">
             <div className="flex min-w-0 items-baseline gap-3">
@@ -408,7 +373,7 @@ export function CreateRecipeModal<TCreated>({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className={iconButton}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none"
             >
               <MdClose size={16} />
             </button>
@@ -417,10 +382,11 @@ export function CreateRecipeModal<TCreated>({
           <div className="flex min-h-0 flex-1 gap-3.5 bg-[#151515] p-3.5">
             {/* Left: the recipe's own details, and where it applies */}
             <div className="flex w-[400px] shrink-0 flex-col gap-3.5 overflow-y-auto">
-              <Section title="Recipe details">
+              <section className="flex min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f]">
+                <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">Recipe details</div>
                 <div className="flex flex-col gap-3 p-3">
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="recipe-name" className={labelClass}>
+                    <label htmlFor="recipe-name" className="text-[11px] font-medium text-[#a8a496]">
                       Name<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <input
@@ -429,19 +395,19 @@ export function CreateRecipeModal<TCreated>({
                       placeholder="e.g. 110mm Brick Wall"
                       value={form.name}
                       onChange={(e) => updateField("name", e.target.value)}
-                      className={inputClass}
+                      className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="recipe-category" className={labelClass}>
+                    <label htmlFor="recipe-category" className="text-[11px] font-medium text-[#a8a496]">
                       Category<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <select
                       id="recipe-category"
                       value={form.categoryId}
                       onChange={(e) => updateField("categoryId", e.target.value)}
-                      className={inputClass}
+                      className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
                     >
                       <option value="">Select a category</option>
                       {catalogue.categories.map((category) => (
@@ -461,7 +427,7 @@ export function CreateRecipeModal<TCreated>({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="recipe-unit" className={labelClass}>
+                    <label htmlFor="recipe-unit" className="text-[11px] font-medium text-[#a8a496]">
                       Per (unit)<span className="ml-0.5 text-[#ff8a7a]">*</span>
                     </label>
                     <input
@@ -470,12 +436,12 @@ export function CreateRecipeModal<TCreated>({
                       placeholder="e.g. m²"
                       value={form.unit}
                       onChange={(e) => updateField("unit", e.target.value)}
-                      className={`${inputClass} w-32`}
+                      className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 w-32"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="recipe-description" className={labelClass}>
+                    <label htmlFor="recipe-description" className="text-[11px] font-medium text-[#a8a496]">
                       Description
                     </label>
                     <textarea
@@ -483,14 +449,15 @@ export function CreateRecipeModal<TCreated>({
                       placeholder="What this recipe covers and what it leaves out"
                       value={form.description}
                       onChange={(e) => updateField("description", e.target.value)}
-                      className={`${textareaClass} h-20`}
+                      className="w-full resize-none rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 py-2 text-xs leading-relaxed text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 h-20"
                     />
                   </div>
                 </div>
-              </Section>
+              </section>
 
               {offersClasses ? (
-                <Section title="Where it applies">
+                <section className="flex min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f]">
+                  <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">Where it applies</div>
                   <div className="p-3">
                     <RecipeClassFields
                       buildingClasses={buildingClasses}
@@ -511,12 +478,13 @@ export function CreateRecipeModal<TCreated>({
                       onWindClassCreated={windClassCreated}
                     />
                   </div>
-                </Section>
+                </section>
               ) : null}
             </div>
 
             {/* Right: pick components from the catalogue, then set quantities */}
-            <Section title="Components" className="min-h-0 flex-1">
+            <section className="flex min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] min-h-0 flex-1">
+              <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">Components</div>
               <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
                 <RecipeComponentPicker
                   section={section}
@@ -537,7 +505,7 @@ export function CreateRecipeModal<TCreated>({
                   onRemove={removeComponent}
                 />
               </div>
-            </Section>
+            </section>
           </div>
 
           <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-[#2a2a2a] px-4">
@@ -556,14 +524,14 @@ export function CreateRecipeModal<TCreated>({
                     ).join(" · "))}
             </p>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={onClose} className={secondaryButton}>
+              <button type="button" onClick={onClose} className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 border border-[#2e2e2e] bg-transparent text-[#f2efe6] hover:bg-[#262626] focus-visible:ring-[#f4e0ad]/30 h-8 px-3 text-xs">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={saveRecipe}
                 disabled={!canSave}
-                className={primaryButton}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-8 px-3 text-xs"
               >
                 Save recipe
               </button>

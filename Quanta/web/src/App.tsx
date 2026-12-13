@@ -1,3 +1,11 @@
+/**
+ * App.tsx
+ *
+ * The routes of the whole app. Signed-out people get the landing, log in and
+ * register pages. Signed-in people get the workspace switcher and the pages of
+ * a workspace inside the shared frame.
+ */
+
 import { Routes, Route, Navigate, Outlet } from "react-router";
 import { useAuth } from "@clerk/react";
 import { WorksSpaceShell } from "@/common/components/WorksSpaceShell";

@@ -1,3 +1,11 @@
+/**
+ * billOfQuantities.pdf.tsx
+ *
+ * BillOfQuantitiesPdf: the "Download PDF" button. It loads the project's bill
+ * of quantities and details, keeps the printable A4 page hidden, and on click
+ * opens the browser's print dialog so the user can save it as a PDF.
+ */
+
 import { getPdfCreationBillOfQuants } from "@/modules/quantityTakeoff/api/api";
 import {  MdOutlineDownload} from 'react-icons/md' 
 import { useState, useEffect, useRef } from "react";
@@ -9,12 +17,6 @@ import type {
   PDFProjectDetailsResponse,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
-
-const buttonBase =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50";
-
-// Quiet outlined button of the top bar (icon and label)
-export const toolbarButton = `${buttonBase} h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent`;
 
 export function BillOfQuantitiesPdf({}) {
   // onclick, run this code, generate the pdf version and hand over to webbrowser so the user can select where to save thr document.
@@ -223,7 +225,7 @@ export function BillOfQuantitiesPdf({}) {
               }
               onClick={() => handlePrint()}
               disabled={billOfQuants.length === 0}
-              className={toolbarButton}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <MdOutlineDownload size={16} className="text-[#a8a496]" />
               Download PDF

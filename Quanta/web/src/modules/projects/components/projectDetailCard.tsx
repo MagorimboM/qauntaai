@@ -1,3 +1,11 @@
+/**
+ * projectDetailCard.tsx
+ *
+ * ProjectDetailCard: the right-hand panel of the projects page. It shows the
+ * selected project's name, client, status, dates, client details and its site,
+ * wind and building classes, with the button into its bill of quantities.
+ */
+
 import type { ReactNode } from "react";
 import { MdOutlineArrowRightAlt, MdOutlineFolderOpen } from "react-icons/md";
 import {
@@ -8,28 +16,7 @@ import {
   StatusChip,
   useOpenProjectTakeoff,
 } from "@/modules/projects/components/projectCard";
-import {
-  panelClass,
-  primaryButtonBlock,
-} from "@/modules/projects/components/projects.styles";
-
-// What the panel can show. The optional fields are NOT returned by the project
-// list yet (TODO :: [backend]: add them to ProjectSummary, or a get-one-project
-// endpoint). Until then they show a dash, so the layout is already final.
-type DetailProject = {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  updatedAt: string;
-  numberOfLineItems?: number;
-  completedAt?: string | null;
-  clientName?: string | null;
-  clientAddress?: string | null;
-  siteClass?: string | null;
-  windClass?: string | null;
-  buildingClass?: string | null;
-};
+import type { DetailProject } from "@/modules/projects/contracts/projects.response.contracts";
 
 // A value that isn't known yet
 function Missing() {
@@ -72,7 +59,7 @@ export function ProjectDetailCard({ project }: { project: DetailProject | null }
   if (!project) {
     return (
       <aside
-        className={`${panelClass} items-center justify-center gap-1.5 p-8 text-center`}
+        className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] items-center justify-center gap-1.5 p-8 text-center"
       >
         <span className="flex size-9 items-center justify-center rounded-[2px] border border-[#2e2e2e] bg-[#151515] text-[#8a8678]">
           <MdOutlineFolderOpen size={18} />
@@ -92,7 +79,7 @@ export function ProjectDetailCard({ project }: { project: DetailProject | null }
   return (
     <aside
       aria-label="Project details"
-      className={`${panelClass} overflow-y-auto`}
+      className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] overflow-y-auto"
     >
       {/* name, client, status, and the way into the BOQ */}
       <div className="flex flex-col gap-3.5 border-b border-[#2a2a2a] p-5">
@@ -115,7 +102,7 @@ export function ProjectDetailCard({ project }: { project: DetailProject | null }
         <button
           type="button"
           onClick={() => openProjectTakeoff(project.id)}
-          className={primaryButtonBlock}
+          className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
         >
           Open bill of quantities
           <MdOutlineArrowRightAlt size={18} />

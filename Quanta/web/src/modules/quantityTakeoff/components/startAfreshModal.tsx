@@ -1,3 +1,11 @@
+/**
+ * startAfreshModalConfirmation.tsx
+ *
+ * StartAfreshModalConfirmation: the "Start project afresh" confirmation. On
+ * Confirm it deletes every line item of the project, showing a "Deleting
+ * items" pop-up meanwhile, and shows an error if nothing could be deleted.
+ */
+
 import { useState } from "react";
 import {
   AlertDialog,

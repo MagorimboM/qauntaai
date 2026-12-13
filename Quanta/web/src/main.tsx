@@ -1,3 +1,10 @@
+/**
+ * main.tsx
+ *
+ * The entry point of the app. It starts error monitoring, then renders App
+ * inside the error boundary, the Clerk sign-in provider and the router.
+ */
+
 import { StrictMode } from "react";
 import './core/monitoring/instrument.ts'; 
 import { createRoot } from "react-dom/client";

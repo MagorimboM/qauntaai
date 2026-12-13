@@ -1,3 +1,11 @@
+/**
+ * ai.assistant.api.ts
+ *
+ * The front end's calls to the AI assistant routes of the backend: loading the
+ * saved conversation and sending one question. The backend identifies the user
+ * from the Clerk token that apiClient attaches, so no call here sends a userId.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type {
   GetChatHistoryRequest,

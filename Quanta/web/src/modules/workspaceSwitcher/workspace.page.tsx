@@ -1,3 +1,10 @@
+/**
+ * workspaceSwitcher.page.tsx
+ *
+ * WorkspaceSwitcherPage: where a person chooses a workspace (personal or one
+ * of their companies) and sees which projects are overdue or due soon.
+ */
+
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useUser } from "@clerk/react";
@@ -17,22 +24,12 @@ import {
   SearchIcon,
   PlusIcon,
 } from "@/modules/workspaceSwitcher/components/workspaceSwitcherIcons";
-import { splitDeadlines } from "@/modules/workspaceSwitcher/components/workspaceSwitcher.utils";
-import {
-  fontClass,
-  panelClass,
-  panelHeaderClass,
-  panelTitleClass,
-  primaryButton,
-  emptyMessage,
-  chipRed,
-  chipGold,
-} from "@/modules/workspaceSwitcher/components/workspaceSwitcher.styles";
+import { splitDeadlines } from "@/modules/workspaceSwitcher/utils/workspaceSwitcher.utils";
 import type {
   CompanyWorkspace,
   PersonalWorkspace,
   ProjectSummary,
-} from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.types";
+} from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.response.contracts";
 import {
   getWorkspaces,
   getUserWorkspace,
@@ -65,10 +62,10 @@ function Panel({
   return (
     <section
       aria-label={label}
-      className={`${panelClass} flex flex-col ${className}`}
+      className={`overflow-hidden rounded-none border border-[#2a2a2a] bg-[#1f1f1f] flex flex-col ${className}`}
     >
-      <div className={`${panelHeaderClass} shrink-0`}>
-        <h2 className={panelTitleClass}>{title}</h2>
+      <div className="flex items-center justify-between gap-3 border-b border-[#2a2a2a] px-5 py-4 shrink-0">
+        <h2 className="text-[15px] font-semibold text-[#f2efe6]">{title}</h2>
         {meta ? <div className="shrink-0">{meta}</div> : null}
       </div>
       {children}
@@ -181,7 +178,7 @@ export function WorkspaceSwitcherPage() {
 
   return (
     <div
-      className={`flex min-h-screen flex-col bg-[#151515] text-sm text-[#f2efe6] antialiased lg:h-screen lg:overflow-hidden ${fontClass}`}
+      className="flex min-h-screen flex-col bg-[#151515] text-sm text-[#f2efe6] antialiased lg:h-screen lg:overflow-hidden font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em]"
     >
       <WorkspaceSwitcherSidebar />
 
@@ -217,7 +214,7 @@ export function WorkspaceSwitcherPage() {
                 meta={
                   <button
                     onClick={() => setViewCreateCompanyWorkspace(true)}
-                    className={primaryButton}
+                    className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <PlusIcon />
                     New workspace
@@ -281,7 +278,7 @@ export function WorkspaceSwitcherPage() {
                       ))}
 
                       {listIsEmpty ? (
-                        <p className={emptyMessage}>
+                        <p className="px-5 py-10 text-center text-[13px] text-[#a8a496]">
                           {search
                             ? `No workspaces match "${search}"`
                             : "No company workspaces yet"}
@@ -333,7 +330,7 @@ export function WorkspaceSwitcherPage() {
                 className="lg:max-h-[45%] lg:shrink-0"
                 meta={
                   !isLoading && overdue.length > 0 ? (
-                    <span className={chipRed}>{overdue.length} overdue</span>
+                    <span className="rounded-[2px] border border-[#ff8a7a] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#ff8a7a]">{overdue.length} overdue</span>
                   ) : null
                 }
               >
@@ -348,7 +345,7 @@ export function WorkspaceSwitcherPage() {
                       <ProjectRow key={p.id} project={p} overdue />
                     ))
                   ) : (
-                    <p className={emptyMessage}>Nothing is overdue.</p>
+                    <p className="px-5 py-10 text-center text-[13px] text-[#a8a496]">Nothing is overdue.</p>
                   )}
                 </div>
               </Panel>
@@ -359,7 +356,7 @@ export function WorkspaceSwitcherPage() {
                 className="lg:min-h-0 lg:flex-1"
                 meta={
                   !isLoading && dueThisWeek > 0 ? (
-                    <span className={chipGold}>{dueThisWeek} due this week</span>
+                    <span className="rounded-[2px] border border-[#f4e0ad] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#f4e0ad]">{dueThisWeek} due this week</span>
                   ) : null
                 }
               >
@@ -374,7 +371,7 @@ export function WorkspaceSwitcherPage() {
                   ) : upcoming.length > 0 ? (
                     upcoming.map((p) => <ProjectRow key={p.id} project={p} />)
                   ) : (
-                    <p className={emptyMessage}>No upcoming deadlines.</p>
+                    <p className="px-5 py-10 text-center text-[13px] text-[#a8a496]">No upcoming deadlines.</p>
                   )}
                 </div>
               </Panel>

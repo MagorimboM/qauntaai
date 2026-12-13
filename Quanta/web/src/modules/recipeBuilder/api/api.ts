@@ -1,3 +1,11 @@
+/**
+ * api.ts
+ *
+ * The recipe builder's calls to the backend: the form's choices (recipe types,
+ * site conditions, building classes, site classes), adding a site class,
+ * searching the company's materials, and creating a recipe.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type {
   RecipeBuilderOptionsRequest,
@@ -94,19 +102,5 @@ export async function createNewRecipe(
     `${companyId}/recipe/new-recipe`,
     recipe,
   );
-  return response.data;
-}
-
-// TODO :: [frontend] This URL doesn't match the backend route, which is
-// `${companyId}/recipe/new-recipe/category/${term}`, so it always fails. Fix it
-// together with whatever calls searchCategory.
-export async function searchCategory(searchTerm: string): Promise<
-  {
-    id: string;
-    name: string;
-    description: string;
-  }[]
-> {
-  const response = await apiClient.get(`/category/query?${searchTerm}`);
   return response.data;
 }

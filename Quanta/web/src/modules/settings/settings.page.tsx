@@ -1,7 +1,13 @@
+/**
+ * settings.page.tsx
+ *
+ * SettingsPage: the settings for the active company. Its company details, team
+ * and standards and compliance documents each load and save on their own.
+ */
+
 import { CompanyProfile } from "@/modules/settings/components/companyProfile ";
 import { CompanyTeamMembers } from "@/modules/settings/components/companyTeamMembersList";
 import { CompanyStandardsComplianceDocs } from "@/modules/settings/components/companyStandardsCompliantsDocs";
-import { settingsFont } from "@/modules/settings/components/settingsPanel";
 import { getActiveScope } from "@/common/storage/activeScope";
 
 /**
@@ -25,7 +31,7 @@ export function SettingsPage() {
   if (!companyId) {
     return (
       <div
-        className={`${settingsFont} flex flex-1 items-center justify-center bg-[#151515] p-4`}
+        className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] flex flex-1 items-center justify-center bg-[#151515] p-4"
       >
         <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its settings.
@@ -36,7 +42,7 @@ export function SettingsPage() {
 
   return (
     <div
-      className={`${settingsFont} flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]`}
+      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]"
     >
       <div className="flex min-h-0 w-full flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         <header>

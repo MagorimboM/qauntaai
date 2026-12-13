@@ -1,3 +1,12 @@
+/**
+ * recentProjects.tsx
+ *
+ * The "Recently touched" dashboard panel, and the useRecentProjects hook that
+ * loads the company's ten most recently updated projects that are not yet
+ * complete. The hook reports loading, error and retry, so the panel never says
+ * "No projects yet" when the request actually failed.
+ */
+
 import { useEffect, useState } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { ProjectCard } from "@/modules/dashboard/components/projectCard";

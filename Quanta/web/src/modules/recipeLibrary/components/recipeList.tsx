@@ -1,6 +1,13 @@
+/**
+ * recipeList.tsx
+ *
+ * RecipeList: the recipes of the current page as selectable rows, a placeholder
+ * while they load, or a message when there are none.
+ */
+
 import { MdOutlineSearch } from "react-icons/md";
 import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
-import { getRecipeClassNames } from "@/modules/recipeLibrary/contracts/recipeClassNames";
+import { getRecipeClassNames } from "@/modules/recipeLibrary/utils/recipeClassNames";
 import { LoadError } from "@/common/components/loadError";
 
 // The recipes of the current page as selectable rows, a placeholder while they

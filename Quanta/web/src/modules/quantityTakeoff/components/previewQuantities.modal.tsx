@@ -1,10 +1,19 @@
+/**
+ * previewQuantitiesModal.tsx
+ *
+ * PreviewQuantitiesModal: a pop-up showing the combined totals of every
+ * material, labour item and overhead across all of the takeoff's line items.
+ */
+
 import { useMemo } from "react";
 import { MdClose } from "react-icons/md";
-import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import type {
+  AggregatedComponent,
+  GetBillOfQuantsResponse,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
   aggregateQuantities,
   formatQuantity,
-  type AggregatedComponent,
 } from "@/modules/quantityTakeoff/components/takeOff.utils";
 
 function TotalsGroup({

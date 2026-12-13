@@ -1,13 +1,19 @@
+/**
+ * projectCard.tsx
+ *
+ * ProjectCard: one project row in the dashboard's Projects list, showing its
+ * name, type, last update, status and due-date label. Also holds the helpers
+ * the dashboard rows share: humanise (stored values written with spaces) and
+ * useOpenProjectTakeoff (records the project as active and opens its bill of
+ * quantities).
+ */
+
 import { MdChevronRight } from "react-icons/md";
 import { useNavigate } from "react-router";
 import type { RecentProject } from "@/modules/dashboard/contracts/dashboard.response.contract";
 import { setActiveProject } from "@/common/storage/activeScope";
 import { timeAgo } from "@/common/utils/timeAgo";
-import { rowClass, rowChevron } from "@/modules/dashboard/components/darkTheme";
-import {
-  formatDueDate,
-  urgencyTextClass,
-} from "@/modules/dashboard/components/deadLines";
+import { formatDueDate } from "@/modules/dashboard/components/deadLines";
 
 // Stored values look like "in_progress" or "single_storey"; shown with spaces,
 // and the `capitalize` class gives them a capital letter.
@@ -42,7 +48,10 @@ export function ProjectCard({ project }: { project: RecentProject }) {
   const dateInfo = project.dueDate ? formatDueDate(project.dueDate) : null;
 
   return (
-    <button onClick={() => openProjectTakeoff(project.id)} className={rowClass}>
+    <button
+      onClick={() => openProjectTakeoff(project.id)}
+      className="group flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-[#242424] focus-visible:bg-[#242424] focus-visible:outline-none"
+    >
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium text-[#f2efe6]">
           {project.name}
@@ -61,13 +70,19 @@ export function ProjectCard({ project }: { project: RecentProject }) {
 
       {dateInfo ? (
         <span
-          className={`min-w-16 shrink-0 text-right text-[13px] tabular-nums ${urgencyTextClass[dateInfo.urgency]}`}
+          className={`min-w-16 shrink-0 text-right text-[13px] tabular-nums ${
+            dateInfo.urgency === "overdue"
+              ? "text-[#ff8a7a] font-medium"
+              : dateInfo.urgency === "soon"
+                ? "text-[#f4e0ad] font-medium"
+                : "text-[#a8a496]"
+          }`}
         >
           {dateInfo.label}
         </span>
       ) : null}
 
-      <span className={rowChevron}>
+      <span className="shrink-0 -translate-x-1 text-[#f4e0ad] opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
         <MdChevronRight size={16} />
       </span>
     </button>

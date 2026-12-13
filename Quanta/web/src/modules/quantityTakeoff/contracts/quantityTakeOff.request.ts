@@ -1,3 +1,11 @@
+/**
+ * quantityTakeOff.request.ts
+ *
+ * The shapes of what the takeoff screens send to the backend: reading and
+ * editing a project's takeoff lines, adding a line, deleting lines, the
+ * catalogue requests (items, categories, recipes) and the PDF request.
+ */
+
 // None of these carry a userId: the backend identifies the user from the Clerk
 // token and checks the company and project belong to them.
 

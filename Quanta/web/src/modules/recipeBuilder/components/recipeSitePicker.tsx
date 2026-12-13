@@ -1,11 +1,14 @@
+/**
+ * recipeSitePicker.tsx
+ *
+ * RecipeClassPicker: the building class and site class chips of the recipe
+ * form. Several of each can be chosen, and an "Add site class" button opens
+ * the small form for making a new one.
+ */
+
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { NewSiteClassForm } from "@/modules/recipeBuilder/components/newSiteClassForm";
-import {
-  chipClass,
-  chipTrayClass,
-  labelClass,
-} from "@/modules/recipeBuilder/components/recipeBuilder.styles";
 import type {
   BuildingClassOption,
   SiteClassOption,
@@ -58,10 +61,10 @@ export function RecipeClassPicker({
     <div className="space-y-3.5">
       {/* Building classes: at least one */}
       <div>
-        <p className={labelClass}>
+        <p className="mb-1 block text-[11px] font-medium text-[#52525b]">
           Building classes<span className="ml-0.5 text-[#b91c1c]">*</span>
         </p>
-        <div title="building-class-options" className={chipTrayClass}>
+        <div title="building-class-options" className="flex flex-wrap gap-1.5 rounded-lg border border-dashed border-[#d4d4d8] bg-[#fafafa] p-2.5">
           {buildingClasses.length > 0 ? (
             buildingClasses.map((item) => (
               <button
@@ -72,7 +75,11 @@ export function RecipeClassPicker({
                 onClick={() =>
                   onChangeBuildingClassIds(toggle(buildingClassIds, item.id))
                 }
-                className={chipClass(buildingClassIds.includes(item.id))}
+                className={
+                      buildingClassIds.includes(item.id)
+                        ? "h-7 cursor-pointer rounded-lg border border-[#c2410c] bg-[#fff7ed] px-2.5 text-xs font-medium text-[#c2410c] transition-colors"
+                        : "h-7 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+                    }
               >
                 {item.name}
               </button>
@@ -87,8 +94,8 @@ export function RecipeClassPicker({
 
       {/* Site classes: optional, and new ones can be added */}
       <div>
-        <p className={labelClass}>Site classes</p>
-        <div title="site-class-options" className={chipTrayClass}>
+        <p className="mb-1 block text-[11px] font-medium text-[#52525b]">Site classes</p>
+        <div title="site-class-options" className="flex flex-wrap gap-1.5 rounded-lg border border-dashed border-[#d4d4d8] bg-[#fafafa] p-2.5">
           {siteClasses.map((item) => {
             const active = siteClassIds.includes(item.id);
             return (
@@ -98,7 +105,11 @@ export function RecipeClassPicker({
                 title={item.description || undefined}
                 aria-pressed={active}
                 onClick={() => onChangeSiteClassIds(toggle(siteClassIds, item.id))}
-                className={chipClass(active)}
+                className={
+                      active
+                        ? "h-7 cursor-pointer rounded-lg border border-[#c2410c] bg-[#fff7ed] px-2.5 text-xs font-medium text-[#c2410c] transition-colors"
+                        : "h-7 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+                    }
               >
                 {item.name}
                 {item.description ? (

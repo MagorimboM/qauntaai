@@ -1,3 +1,10 @@
+/**
+ * companyStandardsCompliantsDocs.tsx
+ *
+ * CompanyStandardsComplianceDocs: the list of the company's standards and
+ * compliance documents. Read-only for now.
+ */
+
 import { useEffect, useState } from "react";
 import { MdOutlineShield, MdOutlineDescription } from "react-icons/md";
 import { getStandardsDocuments } from "@/modules/settings/api/api";

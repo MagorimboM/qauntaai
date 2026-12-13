@@ -1,3 +1,10 @@
+/**
+ * RecipeSuccessModal.tsx
+ *
+ * RecipeSuccessModal: the "Recipe created" confirmation. Its "Done" button is
+ * what closes the recipe builder.
+ */
+
 import { Check } from "lucide-react";
 
 // Confirms the recipe was saved. "Done" closes the builder, which has nothing
@@ -12,15 +19,15 @@ export function RecipeSuccessModal({
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 font-['Inter',ui-sans-serif,system-ui,sans-serif] backdrop-blur-sm">
-      <div className="flex flex-col items-center gap-3 border border-[#2a2a2a] bg-[#1f1f1f] p-6 text-[#f2efe6]">
-        <div className="flex size-10 items-center justify-center rounded-[2px] border border-[#f4e0ad] text-[#f4e0ad]">
-          <Check size={18} />
+    <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]">
+      <div className="flex w-64 flex-col items-center gap-3 rounded-xl border border-[#e4e4e7] bg-white p-5 text-[#18181b] shadow-[0_24px_60px_rgba(24,24,27,0.18)]">
+        <div className="grid size-8 place-items-center rounded-full bg-[#27272a] text-white">
+          <Check size={16} />
         </div>
-        <p className="text-sm font-semibold text-[#f2efe6]">Recipe created</p>
+        <p className="text-sm font-semibold tracking-[-0.01em]">Recipe created</p>
         <button
           onClick={onClose}
-          className="cursor-pointer rounded-[2px] bg-[#f4e0ad] px-4 py-1.5 text-xs font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc]"
+          className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Done
         </button>

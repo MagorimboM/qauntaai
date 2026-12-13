@@ -1,3 +1,14 @@
+/**
+ * quantityTakeOff.response.ts
+ *
+ * The shapes of what the backend sends to the takeoff screens (the takeoff
+ * lines, recipes, catalogue, create results and PDF data), plus the other
+ * types the takeoff components use (grid row patches, page state, the recipe
+ * form's sections and the summed quantities).
+ */
+
+import type { CatalogueKind } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.request";
+
 // Mirrors the back end's qto.response.contracts.ts. Keep the two in step.
 // A category, site class, wind class or building class as the screens show it
 export type CategoryRef = {
@@ -160,4 +171,86 @@ export type PDFProjectDetailsResponse = {
 export type billOfQuantsPDFCreationResponse = {
   projectDetails: PDFProjectDetailsResponse;
   billOfQuants: billOfQuantsPdfItemsResponse;
+};
+
+// ---- Types the takeoff components use ----
+
+// What the takeoff grid can change on a line: location (stored in
+// `description`), measurement and notes
+export type LineItemPatch = Partial<
+  Pick<GetBillOfQuantsResponse, "description" | "measurement" | "notes">
+>;
+
+// One component of a recipe as the breakdown and the calculator list it
+export type ComponentRow = {
+  id: string;
+  name: string;
+  unit: string;
+  quantity: number;
+};
+
+// Recipes grouped under their category's name
+export type RecipeGroup = [categoryName: string, recipes: RecipeOption[]];
+
+// The project details shown under the page title
+export type ProjectInfo = {
+  clientName: string | null;
+  buildingClass: string | null;
+  siteClass: string | null;
+  windClass: string | null;
+  address: string | null;
+};
+
+export type PageView = "items" | "summary";
+
+export type AddedNotice = { id: string; name: string; detail: string };
+
+// The form state of the "Create new material, labour, overhead or category" dialog
+export type CreateFormState = {
+  name: string;
+  unit: string;
+  labourType: string;
+  costCenterId: string;
+  // "" = general purpose (no particular site class)
+  siteClassId: string;
+};
+
+// The three sections a recipe is made of. The names match the catalogue
+// response (materials, labour, overheads).
+export type ComponentSection = "materials" | "labour" | "overheads";
+
+// What is being made in the "create" dialog. A category is not a recipe
+// component, so it has no section.
+export type CreateKind = CatalogueKind | "category";
+
+// One component the user has added: the quantity stays text while typing so
+// "0." and an empty box are allowed, and is checked when saving.
+export type AddedComponent = {
+  itemId: string;
+  quantity: string;
+};
+
+export type AddedComponents = Record<ComponentSection, AddedComponent[]>;
+
+// A row of the recipe's component list
+export type RecipeComponentRow = {
+  section: ComponentSection;
+  itemId: string;
+  name: string;
+  unit: string;
+  quantity: string;
+};
+
+// One component added up across every line item
+export type AggregatedComponent = {
+  key: string;
+  name: string;
+  unit: string;
+  total: number;
+};
+
+export type AggregatedQuantities = {
+  materials: AggregatedComponent[];
+  labour: AggregatedComponent[];
+  overheads: AggregatedComponent[];
 };

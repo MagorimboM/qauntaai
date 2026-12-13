@@ -1,3 +1,9 @@
+/**
+ * toggleSwitch.tsx
+ *
+ * ToggleSwitch: a labelled on/off switch, used for "Show archived".
+ */
+
 export function ToggleSwitch({
   checked,
   onChange,

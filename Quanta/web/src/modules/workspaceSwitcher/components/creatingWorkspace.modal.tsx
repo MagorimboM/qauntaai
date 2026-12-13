@@ -1,3 +1,10 @@
+/**
+ * creatingWorkspace.modal.tsx
+ *
+ * CreatingWorkspaceModal: the "Creating your workspace" overlay shown while the
+ * new workspace is being saved.
+ */
+
 import {
   AlertDialog,
   AlertDialogContent,

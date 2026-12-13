@@ -1,3 +1,11 @@
+/**
+ * projects.request.contracts.ts
+ *
+ * The shapes of what the projects screens send to the backend: the project
+ * list query, the document requests (list, delete, upload), the new project
+ * form, and the input for building the upload form data.
+ */
+
 import type { DocumentType } from "@/modules/projects/contracts/projects.response.contracts";
 
 // None of these carry a userId: the backend identifies the user from the Clerk
@@ -30,6 +38,15 @@ export type UploadFilesRequest = {
   companyId: string;
   projectId: string;
   documentType: DocumentType;
+  files: File[];
+};
+
+// What projectUploadFiles takes to build the upload form data
+export type ProjectUploadFilesInput = {
+  userId?: string;
+  companyId?: string;
+  projectId?: string;
+  documentType: string;
   files: File[];
 };
 

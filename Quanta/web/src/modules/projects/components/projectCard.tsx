@@ -1,6 +1,17 @@
+/**
+ * projectCard.tsx
+ *
+ * ProjectCard: one project as a list row, with its name, client (or type),
+ * status chip and updated or completed date. Used on the dashboard and on the
+ * projects list. Also holds the helpers the project screens share: humanise,
+ * isCompleted, formatShortDate, formatLongDateTime, statusBadgeClass,
+ * StatusChip and useOpenProjectTakeoff.
+ */
+
 import { useNavigate } from "react-router";
 import { setActiveProject } from "@/common/storage/activeScope";
 import { timeAgo } from "@/common/utils/timeAgo";
+import type { ProjectCardProject } from "@/modules/projects/contracts/projects.response.contracts";
 
 // Stored values look like "in_progress" or "single_storey"; shown with spaces,
 // and the `capitalize` class gives them a capital letter.
@@ -41,12 +52,9 @@ export function statusBadgeClass(status: string): string {
     : "border-[#f4e0ad] text-[#f4e0ad]";
 }
 
-export const statusChip =
-  "inline-flex h-6 items-center whitespace-nowrap rounded-[2px] border bg-transparent px-2.5 text-xs font-medium capitalize";
-
 export function StatusChip({ status }: { status: string }) {
   return (
-    <span className={`${statusChip} ${statusBadgeClass(status)}`}>
+    <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-[2px] border bg-transparent px-2.5 text-xs font-medium capitalize ${statusBadgeClass(status)}`}>
       {isCompleted(status) ? "✓ " : ""}
       {humanise(status)}
     </span>
@@ -63,17 +71,6 @@ export function useOpenProjectTakeoff() {
     navigate("/projects/bill-of-quants");
   };
 }
-
-type ProjectCardProject = {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  updatedAt: string;
-  // TODO :: [backend] not returned yet; the row uses them once they are
-  completedAt?: string | null;
-  clientName?: string | null;
-};
 
 // One project, as a list row, shown on the dashboard and on the projects list.
 //

@@ -1,8 +1,12 @@
+/**
+ * addToTakeOffForm.tsx
+ *
+ * AddToTakeoffForm: the fields for the line being added (measurement,
+ * location, notes). AddToTakeoffBar: the pinned bar under the calculator with
+ * the "Add to line items" submit button.
+ */
+
 import { MdAdd, MdAutoAwesome, MdCheck } from "react-icons/md";
-import {
-  fieldClass,
-  heroGlowBorder,
-} from "@/modules/quantityTakeoff/components/takeoff.styles";
 
 // The fields for the line being added: how much of it (required), where it is,
 // and any notes. "Location" is stored in the line item's `description` column.
@@ -29,11 +33,14 @@ export function AddToTakeoffForm({
 }) {
   const parsed = parseFloat(measurement);
   const isLive = !Number.isNaN(parsed) && parsed > 0;
-  const labelClass = "text-xs font-medium text-[#78716C]";
 
   return (
     <div
-      style={heroGlowBorder}
+      style={{
+        border: "1px solid transparent",
+        background:
+          "linear-gradient(#FFFBF5,#FFFBF5) padding-box, linear-gradient(110deg, rgba(245,158,11,0.5), rgba(236,72,153,0.35)) border-box",
+      }}
       className="rounded-2xl p-4 shadow-[0_0_0_4px_rgba(244,145,86,0.055),0_9px_25px_rgba(165,96,57,0.08)]"
     >
       <div className="mb-3 flex items-center justify-between">
@@ -50,7 +57,7 @@ export function AddToTakeoffForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="takeoff-measurement" className={labelClass}>
+        <label htmlFor="takeoff-measurement" className="text-xs font-medium text-[#78716C]">
           How much of this recipe?
           <span className="ml-0.5 text-red-600">*</span>
         </label>
@@ -71,7 +78,7 @@ export function AddToTakeoffForm({
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor="takeoff-location" className={labelClass}>
+          <label htmlFor="takeoff-location" className="text-xs font-medium text-[#78716C]">
             Location
           </label>
           <input
@@ -80,11 +87,11 @@ export function AddToTakeoffForm({
             placeholder="e.g. North elevation"
             value={location}
             onChange={(e) => onLocationChange(e.target.value)}
-            className={fieldClass}
+            className="h-9 w-full rounded-lg border border-[#E7E2DC] bg-white px-3 text-sm text-[#1C1917] placeholder:text-[#A8A29E] outline-none transition-colors hover:border-[#FFD1C4] focus:border-[#FF9A81] focus:ring-[3px] focus:ring-[#FF6B4A]/10"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="takeoff-notes" className={labelClass}>
+          <label htmlFor="takeoff-notes" className="text-xs font-medium text-[#78716C]">
             Notes
           </label>
           <input
@@ -93,7 +100,7 @@ export function AddToTakeoffForm({
             placeholder="e.g. Openings deducted"
             value={notes}
             onChange={(e) => onNotesChange(e.target.value)}
-            className={fieldClass}
+            className="h-9 w-full rounded-lg border border-[#E7E2DC] bg-white px-3 text-sm text-[#1C1917] placeholder:text-[#A8A29E] outline-none transition-colors hover:border-[#FFD1C4] focus:border-[#FF9A81] focus:ring-[3px] focus:ring-[#FF6B4A]/10"
           />
         </div>
       </div>

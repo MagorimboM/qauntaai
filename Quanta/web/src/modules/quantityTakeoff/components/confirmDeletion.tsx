@@ -1,3 +1,12 @@
+/**
+ * confirmDeletion.tsx
+ *
+ * ConfirmDeletionModal: the "Are you sure?" dialog shown before anything is
+ * deleted. It runs the action the screen gives it, shows a "working" overlay
+ * meanwhile, stays open with the error message if the action fails, and closes
+ * itself when it succeeds.
+ */
+
 import { useState } from "react";
 import {
   AlertDialog,
@@ -9,7 +18,6 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { fontClass } from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 
 /**
@@ -65,7 +73,7 @@ export function ConfirmDeletionModal({
         {/* The dialog renders in a portal outside the page, so it carries the
             font itself */}
         <AlertDialogContent
-          className={`${fontClass} gap-4 rounded-none border border-[#2a2a2a] bg-[#1f1f1f] p-5 text-[#f2efe6] ring-0 sm:max-w-sm`}
+          className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] gap-4 rounded-none border border-[#2a2a2a] bg-[#1f1f1f] p-5 text-[#f2efe6] ring-0 sm:max-w-sm"
         >
           <AlertDialogHeader className="gap-1.5 text-left">
             <AlertDialogTitle className="text-sm font-semibold text-[#f2efe6]">

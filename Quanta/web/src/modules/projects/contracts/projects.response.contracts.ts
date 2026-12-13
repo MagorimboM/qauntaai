@@ -1,3 +1,12 @@
+/**
+ * projects.response.contracts.ts
+ *
+ * The shapes of what the backend sends to the projects screens: documents and
+ * their files, the project list, the site and wind classes, plus the other
+ * types the projects components use (the project card and detail panel
+ * projects, the status filter and the document modal props).
+ */
+
 // Which of the user's three document shelves a file sits on:
 //  - projectDocument: uploaded against one project (that job's specs and drawings)
 //  - companyDocument: uploaded against the company, used across its projects
@@ -87,3 +96,82 @@ export type SiteAndWindClassesResponse = {
   windClass: windClass[];
 };
 
+// The full document record, as stored
+export type Document = {
+  id?: string;
+  userId?: string | null;
+  companyId?: string | null;
+  projectId?: string | null;
+  name: string;
+  fileUrl: string;
+  fileType: string;
+  documentType?: string | null;
+  documentTitle?: string | null;
+  documentDate?: Date | null;
+  documentAuthor?: string | null;
+  documentVersion?: string | null;
+  issuedBy?: string | null;
+  extractedText?: string | null;
+  status: string;
+  isArchived: boolean;
+  archivedAt?: Date | null;
+  archivedReason?: string | null;
+  uploadedAt: Date;
+};
+
+export type Documents = {
+  document: Document;
+  bytes: string | null;
+};
+
+export type FileModalProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+export type UploadModalProps = {
+  document?: Document;
+  bytes?: string | null;
+  closeModal: () => void;
+};
+
+export type ViewFileModalProps = {
+  document: Document;
+  bytes: string | null;
+};
+
+// The projects page's status pills. TODO :: [backend] The list endpoint must
+// accept `status` ("in_progress" or "completed") and filter on it, and
+// GetListOfProjectsRequest needs `status?: string` (and api.ts must pass it as
+// a param). Confirm these values match what the database stores. Until then
+// the pills have no effect.
+export type StatusFilter = "all" | "in_progress" | "completed";
+
+export type ProjectCardProject = {
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+  updatedAt: string;
+  // TODO :: [backend] not returned yet; the row uses them once they are
+  completedAt?: string | null;
+  clientName?: string | null;
+};
+
+// What the panel can show. The optional fields are NOT returned by the project
+// list yet (TODO :: [backend]: add them to ProjectSummary, or a get-one-project
+// endpoint). Until then they show a dash, so the layout is already final.
+export type DetailProject = {
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+  updatedAt: string;
+  numberOfLineItems?: number;
+  completedAt?: string | null;
+  clientName?: string | null;
+  clientAddress?: string | null;
+  siteClass?: string | null;
+  windClass?: string | null;
+  buildingClass?: string | null;
+};

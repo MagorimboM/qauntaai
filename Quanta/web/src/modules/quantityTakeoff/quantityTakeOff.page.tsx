@@ -1,3 +1,13 @@
+/**
+ * billOfQuants.page.tsx
+ *
+ * BillOfQuantsPage: the quantity takeoff page of one project. A spreadsheet-
+ * style grid of line items grouped by recipe category, with a row at the
+ * bottom for adding lines, an overall summary view, search, save, "Start
+ * afresh", "Mark as completed", the PDF download, and the project's document
+ * and AI assistant tools.
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import {
@@ -8,27 +18,19 @@ import {
   deleteProjectBillOfQuantities,
   getPdfCreationBillOfQuants,
 } from "@/modules/quantityTakeoff/api/api";
-import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
-import {
-  LineItem,
-  type LineItemPatch,
-} from "@/modules/quantityTakeoff/components/lineItem";
+import type {
+  AddedNotice,
+  GetBillOfQuantsResponse,
+  LineItemPatch,
+  PageView,
+  ProjectInfo,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import { LineItem } from "@/modules/quantityTakeoff/components/lineItem";
 import { ConfirmDeletionModal } from "@/modules/quantityTakeoff/components/confirmDeletion";
 import { TakeoffAddRow } from "@/modules/quantityTakeoff/components/takeoffAddRow";
 import { TakeoffSummary } from "@/modules/quantityTakeoff/components/takeOffSummary";
 import { formatQuantity } from "@/modules/quantityTakeoff/components/takeOff.utils";
 import { BillOfQuantitiesPdf } from "@/modules/quantityTakeoff/components/billOfQuantities.pdf";
-import {
-  dangerButton,
-  floatingShadow,
-  fontClass,
-  gridCols,
-  headCell,
-  pillButton,
-  primaryButtonLarge,
-  secondaryButton,
-  toolbarButton,
-} from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { getActiveScope } from "@/common/storage/activeScope";
 import {
@@ -56,14 +58,6 @@ import { FileModalComp } from "@/modules/projects/components/fileModalComp";
 // TODO :: [backend] Zones and pricing aren't in the takeoff data yet, so the
 // design's "Zone" selector and dollar totals aren't shown.
 
-type ProjectInfo = {
-  clientName: string | null;
-  buildingClass: string | null;
-  siteClass: string | null;
-  windClass: string | null;
-  address: string | null;
-};
-
 const NO_PROJECT_INFO: ProjectInfo = {
   clientName: null,
   buildingClass: null,
@@ -73,10 +67,6 @@ const NO_PROJECT_INFO: ProjectInfo = {
 };
 
 const NO_RECIPE_GROUP = "No recipe";
-
-type PageView = "items" | "summary";
-
-type AddedNotice = { id: string; name: string; detail: string };
 
 /**
  * The quantity takeoff of one project: the heart of the product.
@@ -307,18 +297,17 @@ function TakeoffEditor({
   }
 
   function renderRows() {
-    const message = "px-3 py-10 text-center text-[#a8a496]";
-    if (isLoading) return <p className={message}>Loading line items…</p>;
+    if (isLoading) return <p className="px-3 py-10 text-center text-[#a8a496]">Loading line items…</p>;
     if (lineItems.length === 0) {
       return (
-        <p className={message}>
+        <p className="px-3 py-10 text-center text-[#a8a496]">
           No line items yet. Search a recipe in the row below, type a
           measurement and press Enter.
         </p>
       );
     }
     if (visibleItems.length === 0) {
-      return <p className={message}>No line items match “{searchTerm}”.</p>;
+      return <p className="px-3 py-10 text-center text-[#a8a496]">No line items match “{searchTerm}”.</p>;
     }
 
     // Numbers run down the screen in the order the rows are shown
@@ -387,7 +376,7 @@ function TakeoffEditor({
 
   return (
     <div
-      className={`${fontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]`}
+      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em] flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6]"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         {/* Title, the project's details and the actions */}
@@ -420,7 +409,7 @@ function TakeoffEditor({
             <button
               type="button"
               onClick={() => setShowUploadModal(true)}
-              className={toolbarButton}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <MdOutlineUploadFile size={16} className="text-[#a8a496]" />
               Upload document
@@ -428,7 +417,7 @@ function TakeoffEditor({
             <button
               type="button"
               onClick={() => setShowDocuments(true)}
-              className={toolbarButton}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <FiFolder size={16} className="text-[#a8a496]" />
               View documents
@@ -437,7 +426,7 @@ function TakeoffEditor({
               type="button"
               disabled
               title="Not available yet"
-              className={toolbarButton}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <MdOutlineVisibility size={16} className="text-[#a8a496]" />
               Document contents
@@ -450,7 +439,7 @@ function TakeoffEditor({
               type="button"
               disabled={count === 0}
               onClick={() => completeTakeOff()}
-              className={primaryButtonLarge}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#f4e0ad] bg-[#f4e0ad] px-4 font-semibold text-[#1f1f1f] hover:border-[#fff1cc] hover:bg-[#fff1cc] disabled:hover:border-[#f4e0ad] disabled:hover:bg-[#f4e0ad]"
             >
               <MdCheckCircleOutline size={16} />
               Mark as completed
@@ -469,7 +458,7 @@ function TakeoffEditor({
                 type="button"
                 aria-pressed={view === "items"}
                 onClick={() => setView("items")}
-                className={pillButton(view === "items")}
+                className={`h-[30px] cursor-pointer rounded-[2px] border bg-transparent px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${view === "items" ? "border-[#f4e0ad] font-semibold text-[#f4e0ad]" : "border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"}`}
               >
                 Line items
               </button>
@@ -477,7 +466,7 @@ function TakeoffEditor({
                 type="button"
                 aria-pressed={view === "summary"}
                 onClick={() => setView("summary")}
-                className={pillButton(view === "summary")}
+                className={`h-[30px] cursor-pointer rounded-[2px] border bg-transparent px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${view === "summary" ? "border-[#f4e0ad] font-semibold text-[#f4e0ad]" : "border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"}`}
               >
                 Overall summary
               </button>
@@ -502,7 +491,7 @@ function TakeoffEditor({
                   <button
                     type="button"
                     onClick={() => setCollapsedGroups(new Set())}
-                    className={pillButton(false)}
+                    className="h-[30px] cursor-pointer rounded-[2px] border bg-transparent px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"
                   >
                     Expand all
                   </button>
@@ -511,7 +500,7 @@ function TakeoffEditor({
                     onClick={() =>
                       setCollapsedGroups(new Set(groups.map(([name]) => name)))
                     }
-                    className={pillButton(false)}
+                    className="h-[30px] cursor-pointer rounded-[2px] border bg-transparent px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 border-[#2e2e2e] font-medium text-[#a8a496] hover:bg-[#262626]"
                   >
                     Collapse all
                   </button>
@@ -525,7 +514,7 @@ function TakeoffEditor({
                 type="button"
                 disabled={count === 0}
                 onClick={() => setShowStartAfresh(true)}
-                className={dangerButton}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-[34px] border border-[#ff8a7a] bg-transparent px-3.5 font-medium text-[#ff8a7a] hover:bg-[#ff8a7a]/10 disabled:hover:bg-transparent"
               >
                 Start afresh
               </button>
@@ -533,7 +522,7 @@ function TakeoffEditor({
                 type="button"
                 disabled={count === 0}
                 onClick={() => saveBillOfQuants()}
-                className={secondaryButton}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-[34px] border border-[#3a3a3a] bg-transparent px-3.5 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
               >
                 <MdOutlineSave size={16} />
                 Save changes
@@ -544,14 +533,14 @@ function TakeoffEditor({
           {view === "items" ? (
             <>
               <div
-                className={`${gridCols} z-[3] h-9 shrink-0 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]`}
+                className="grid grid-cols-[42px_minmax(220px,1.6fr)_120px_74px_minmax(150px,1fr)_minmax(150px,1fr)_56px] z-[3] h-9 shrink-0 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]"
               >
-                <div className={`${headCell} justify-center`}>#</div>
-                <div className={headCell}>Recipe</div>
-                <div className={`${headCell} justify-end`}>Measurement</div>
-                <div className={headCell}>Unit</div>
-                <div className={headCell}>Location</div>
-                <div className={headCell}>Notes</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-center">#</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Recipe</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5 justify-end">Measurement</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Unit</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Location</div>
+                <div className="flex items-center border-r border-[#2a2a2a] px-2.5">Notes</div>
                 <div />
               </div>
 
@@ -595,7 +584,7 @@ function TakeoffEditor({
           {added ? (
             <div
               role="status"
-              className={`absolute bottom-16 left-1/2 z-20 flex h-10 -translate-x-1/2 items-center gap-2.5 border border-[#3a3a3a] bg-[#1f1f1f] pr-2.5 pl-3 transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
+              className="absolute bottom-16 left-1/2 z-20 flex h-10 -translate-x-1/2 items-center gap-2.5 border border-[#3a3a3a] bg-[#1f1f1f] pr-2.5 pl-3 transition duration-200 starting:translate-y-1 starting:opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
             >
               <span className="grid size-[18px] place-items-center rounded-[2px] border border-[#f4e0ad] text-[10px] text-[#f4e0ad]">
                 ✓

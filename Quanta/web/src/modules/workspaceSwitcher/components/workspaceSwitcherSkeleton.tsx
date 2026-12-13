@@ -1,3 +1,9 @@
+/**
+ * workspaceSwitcherSkeleton.tsx
+ *
+ * The grey loading placeholders for a company row and a project row.
+ */
+
 function Skel({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-[2px] bg-[#2a2a2a] ${className}`} />;
 }

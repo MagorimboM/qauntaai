@@ -1,3 +1,12 @@
+/**
+ * createCatalogueItemDialog.tsx
+ *
+ * CreateCatalogueItemDialog: the small second form opened from "Create
+ * recipe". It creates a material, labour item, overhead or category that is
+ * missing from the catalogue, saves it straight away and hands it back so the
+ * recipe can use it.
+ */
+
 import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import { createCatalogueItem, createCategory } from "@/modules/quantityTakeoff/api/api";
@@ -6,9 +15,10 @@ import type {
   CatalogueItem,
   ClassRef,
   CostCenterRef,
+  CreateFormState,
+  CreateKind,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import type { CatalogueKind } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.request";
-import type { CreateKind } from "@/modules/quantityTakeoff/components/recipeComponents";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
@@ -18,18 +28,6 @@ const UNITS: Record<CatalogueKind, string[]> = {
   material: ["Nr", "m", "m²", "m³", "kg", "t", "L", "bag", "sheet"],
   labour: ["hr", "day"],
   overhead: ["hr", "day", "week", "month", "item"],
-};
-
-const inputClass =
-  "h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]";
-
-type CreateFormState = {
-  name: string;
-  unit: string;
-  labourType: string;
-  costCenterId: string;
-  // "" = general purpose (no particular site class)
-  siteClassId: string;
 };
 
 // "3100.10 Masonry": the code, the sub code when there is one, and the name
@@ -121,6 +119,9 @@ export function CreateCatalogueItemDialog({
           unit: form.unit,
           categoryId,
           costCenterId: form.costCenterId,
+          // The dialog has no quantity box, so a new item starts at 0 (the
+          // column's default)
+          quant: 0,
           siteClassId: form.siteClassId === "" ? null : form.siteClassId,
           labourType: kind === "labour" ? form.labourType.trim() : null,
         });
@@ -176,7 +177,7 @@ export function CreateCatalogueItemDialog({
               type="text"
               value={form.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className={inputClass}
+              className="h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
               autoFocus
             />
           </div>
@@ -190,7 +191,7 @@ export function CreateCatalogueItemDialog({
                 id="create-unit"
                 value={form.unit}
                 onChange={(e) => updateField("unit", e.target.value)}
-                className={inputClass}
+                className="h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
               >
                 <option value="">Select a unit</option>
                 {UNITS[kind].map((unit) => (
@@ -214,7 +215,7 @@ export function CreateCatalogueItemDialog({
                 id="create-cost-center"
                 value={form.costCenterId}
                 onChange={(e) => updateField("costCenterId", e.target.value)}
-                className={inputClass}
+                className="h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
               >
                 <option value="">Select a cost centre</option>
                 {costCenters.map((costCenter) => (
@@ -235,7 +236,7 @@ export function CreateCatalogueItemDialog({
                 id="create-site-class"
                 value={form.siteClassId}
                 onChange={(e) => updateField("siteClassId", e.target.value)}
-                className={inputClass}
+                className="h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
               >
                 <option value="">General purpose</option>
                 {siteClasses.map((siteClass) => (
@@ -258,7 +259,7 @@ export function CreateCatalogueItemDialog({
                 placeholder="e.g. Trade"
                 value={form.labourType}
                 onChange={(e) => updateField("labourType", e.target.value)}
-                className={inputClass}
+                className="h-9 w-full rounded-lg border border-[#F0EDE8] bg-[#FAFAF9] px-2.5 text-sm text-[#1C1917] outline-none placeholder:text-[#78716C] focus:border-[#FF6B35] focus:bg-white focus:ring-[3px] focus:ring-[#FFF4EE]"
               />
             </div>
           ) : null}

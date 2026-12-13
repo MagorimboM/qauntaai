@@ -1,3 +1,10 @@
+/**
+ * recipeBuilder.request.contracts.ts
+ *
+ * The shapes of what the recipe builder sends to the backend: the form's
+ * choices, the material search, a new recipe and a new site class.
+ */
+
 // None of these carry a userId: the backend identifies the user from the Clerk
 // token and checks the company belongs to them.
 

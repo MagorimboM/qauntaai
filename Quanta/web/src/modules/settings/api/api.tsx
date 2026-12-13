@@ -1,3 +1,10 @@
+/**
+ * api.ts
+ *
+ * The settings screen's calls to the backend: the company's profile, its team
+ * members and its standards and compliance documents.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type {
   GetSettingsRequest,

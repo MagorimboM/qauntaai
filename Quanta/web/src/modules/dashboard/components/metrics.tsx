@@ -1,3 +1,11 @@
+/**
+ * metrics.tsx
+ *
+ * The four headline number cards for a company: active projects, total recipes,
+ * completion rate and uploaded documents. The numbers are loaded from the
+ * dashboard's KPI route, and a dash shows until they arrive.
+ */
+
 import { useEffect, useState } from "react";
 import { getKPIInformation } from "@/modules/dashboard/api/api";
 import type { KPIInformationResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";

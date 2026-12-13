@@ -1,8 +1,12 @@
-import type { ReactNode } from "react";
+/**
+ * settingsPanel.tsx
+ *
+ * SettingsPanel: the dark square panel every settings section sits in, with a
+ * title strip and an optional footer. PanelCenter: a message in the middle of a
+ * panel's body.
+ */
 
-// Inter at the same size as the page text on Projects and Recipes
-export const settingsFont =
-  "font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em]";
+import type { ReactNode } from "react";
 
 // The shell every settings section sits in: a dark square panel with a title
 // strip (icon, title, optional count) and an optional footer bar for actions.
@@ -54,14 +58,3 @@ export function PanelCenter({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-// Shared look for the settings inputs: dark, square, gold edge on focus
-export const settingsLabel = "mb-1.5 block text-xs font-medium text-[#a8a496]";
-export const settingsInput =
-  "h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20";
-
-// Shared buttons for the panel footers: gold fill is the one main action
-export const settingsSecondaryButton =
-  "inline-flex h-9 cursor-pointer items-center rounded-[2px] border border-[#3a3a3a] bg-transparent px-4 text-sm font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
-export const settingsPrimaryButton =
-  "inline-flex h-9 cursor-pointer items-center rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#f4e0ad]";

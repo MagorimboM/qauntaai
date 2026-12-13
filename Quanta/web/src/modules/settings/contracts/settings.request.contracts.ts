@@ -1,3 +1,10 @@
+/**
+ * settings.request.contracts.ts
+ *
+ * The shapes of what the settings screen sends to the backend: the company
+ * details to save and the team member to add or remove.
+ */
+
 // None of these carry a userId: the backend identifies the user from the Clerk
 // token and checks the company belongs to them.
 

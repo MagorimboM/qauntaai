@@ -1,3 +1,12 @@
+/**
+ * api.ts
+ *
+ * The front end's calls to the dashboard routes of the backend: the headline
+ * numbers, the recently updated projects and the recent activity of one
+ * company. The backend identifies the user from the Clerk token that apiClient
+ * attaches, so no call here sends a userId.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type { GetDashboardRequest } from "@/modules/dashboard/contracts/dashboard.request.contract";
 import type {

@@ -1,10 +1,20 @@
+/**
+ * recipeComponentPicker.tsx
+ *
+ * RecipeComponentPicker: the search-and-add part of the "Create recipe" form.
+ * It switches between materials, labour and overheads, searches the catalogue,
+ * adds an item to the recipe, and offers "Create new ..." when one is missing.
+ */
+
 import { MdAdd, MdOutlineSearch } from "react-icons/md";
-import type { CatalogueItem } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import type {
+  CatalogueItem,
+  ComponentSection,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
   COMPONENT_SECTIONS,
   SECTION_KIND,
   SECTION_LABEL,
-  type ComponentSection,
 } from "@/modules/quantityTakeoff/components/recipeComponents";
 
 // Search the catalogue and add materials, labour or overheads to the recipe.

@@ -1,3 +1,10 @@
+/**
+ * recipeDetailPanel.tsx
+ *
+ * RecipeDetailPanel: the selected recipe in full, with its Edit, Archive/Restore
+ * and Delete actions. EmptyRecipeDetail is shown when there is no recipe.
+ */
+
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { MdOutlineLayers } from "react-icons/md";
@@ -7,14 +14,8 @@ import type {
   Category,
   Recipe,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
-import { getRecipeClassNames } from "@/modules/recipeLibrary/contracts/recipeClassNames";
+import { getRecipeClassNames } from "@/modules/recipeLibrary/utils/recipeClassNames";
 import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
-import {
-  dangerButtonPanel,
-  panelClass,
-  primaryButtonFill,
-  secondaryButtonPanel,
-} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
@@ -53,7 +54,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 export function EmptyRecipeDetail() {
   return (
     <aside
-      className={`${panelClass} items-center justify-center gap-1.5 p-8 text-center`}
+      className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] items-center justify-center gap-1.5 p-8 text-center"
     >
       <span className="flex size-9 items-center justify-center rounded-[2px] border border-[#2e2e2e] bg-[#151515] text-[#8a8678]">
         <MdOutlineLayers size={18} />
@@ -144,7 +145,7 @@ export function RecipeDetailPanel({
   return (
     <aside
       aria-label="Recipe details"
-      className={`${panelClass} overflow-y-auto`}
+      className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] overflow-y-auto"
     >
       {/* name and actions */}
       <div className="flex flex-col gap-3.5 border-b border-[#2a2a2a] p-5">
@@ -162,7 +163,7 @@ export function RecipeDetailPanel({
             <button
               type="button"
               onClick={toggleArchived}
-              className={primaryButtonFill}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-10 flex-1 px-4 text-sm"
             >
               Restore
             </button>
@@ -171,14 +172,14 @@ export function RecipeDetailPanel({
               <button
                 type="button"
                 onClick={() => setShowEditForm(true)}
-                className={primaryButtonFill}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-10 flex-1 px-4 text-sm"
               >
                 Edit recipe
               </button>
               <button
                 type="button"
                 onClick={toggleArchived}
-                className={secondaryButtonPanel}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 border border-[#2e2e2e] bg-transparent text-[#f2efe6] hover:bg-[#262626] focus-visible:ring-[#f4e0ad]/30 h-10 px-4 text-sm"
               >
                 Archive
               </button>
@@ -187,7 +188,7 @@ export function RecipeDetailPanel({
           <button
             type="button"
             onClick={() => setShowDeleteConfirm(true)}
-            className={dangerButtonPanel}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 border border-[#ff8a7a] bg-transparent text-[#ff8a7a] hover:bg-[#ff8a7a]/10 focus-visible:ring-[#ff8a7a]/30 h-10 px-4 text-sm"
           >
             Delete
           </button>

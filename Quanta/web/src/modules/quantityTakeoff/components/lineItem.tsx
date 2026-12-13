@@ -1,28 +1,28 @@
+/**
+ * lineItem.tsx
+ *
+ * LineItem: one row of the takeoff grid. Measurement, location and notes are
+ * edited in place; the recipe and unit are fixed. The chevron opens a
+ * breakdown of every material, labour and overhead quantity the measurement
+ * works out to, and the bin deletes the line.
+ */
+
 import { Fragment, useEffect, useState } from "react";
 import { MdChevronRight, MdDeleteOutline } from "react-icons/md";
-import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import type {
+  ComponentRow,
+  GetBillOfQuantsResponse,
+  LineItemPatch,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
   calculateTotal,
   formatQuantity,
   formatRate,
 } from "@/modules/quantityTakeoff/components/takeOff.utils";
-import {
-  dataCell,
-  editCell,
-  gridCellInput,
-  gridCols,
-  noSpinner,
-} from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
 
 // NOTE :: "Location" in the UI is stored in the line item's existing
 // `description` column, so no migration is needed. Rename it later if the
 // column name starts to confuse.
-
-export type LineItemPatch = Partial<
-  Pick<GetBillOfQuantsResponse, "description" | "measurement" | "notes">
->;
-
-type ComponentRow = { id: string; name: string; unit: string; quantity: number };
 
 // The recipe's materials, labour and overheads with what this line needs of
 // each (the recipe's per-unit rate multiplied by the measurement).
@@ -64,12 +64,11 @@ function Breakdown({
   ].filter((group) => group.rows.length > 0);
 
   // Lines up under the recipe name: the 42px number column plus a little room
-  const line = "flex items-center gap-3 pl-[58px] pr-5";
 
   return (
     <div className="border-b border-[#2a2a2a] bg-[#1b1b1b]">
       <div
-        className={`${line} h-8 border-b border-[#2a2a2a] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]`}
+        className="flex items-center gap-3 pl-[58px] pr-5 h-8 border-b border-[#2a2a2a] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]"
       >
         <span className="min-w-0 flex-1">Component</span>
         <span className="w-20">Unit</span>
@@ -79,7 +78,7 @@ function Breakdown({
       {groups.map((group) => (
         <Fragment key={group.label}>
           <div
-            className={`${line} h-[30px] border-b border-[#2a2a2a] bg-[#151515] text-xs font-semibold text-[#f4e0ad]`}
+            className="flex items-center gap-3 pl-[58px] pr-5 h-[30px] border-b border-[#2a2a2a] bg-[#151515] text-xs font-semibold text-[#f4e0ad]"
           >
             {group.label}
             <span className="font-normal text-[#a8a496]">{group.rows.length}</span>
@@ -87,7 +86,7 @@ function Breakdown({
           {group.rows.map((row) => (
             <div
               key={row.id}
-              className={`${line} h-[38px] border-b border-[#2a2a2a] text-sm tabular-nums transition-colors hover:bg-[#242424]`}
+              className="flex items-center gap-3 pl-[58px] pr-5 h-[38px] border-b border-[#2a2a2a] text-sm tabular-nums transition-colors hover:bg-[#242424]"
             >
               <span className="min-w-0 flex-1 truncate">{row.name}</span>
               <span className="w-20 text-[#a8a496]">{row.unit}</span>
@@ -161,22 +160,22 @@ export function LineItem({
     });
   }
 
-  const rowTint = isNew
-    ? `transition-colors duration-[3500ms] ${flash ? "bg-[#2e2a1c]" : "bg-[#1f1f1f]"}`
-    : showComponents
-      ? "bg-[#242424] shadow-[inset_2px_0_0_#f4e0ad]"
-      : "hover:bg-[#242424]";
-
   return (
     <>
       <div
-        className={`group ${gridCols} h-10 border-b border-[#2a2a2a] text-sm text-[#f2efe6] tabular-nums ${rowTint}`}
+        className={`group grid grid-cols-[42px_minmax(220px,1.6fr)_120px_74px_minmax(150px,1fr)_minmax(150px,1fr)_56px] h-10 border-b border-[#2a2a2a] text-sm text-[#f2efe6] tabular-nums ${
+          isNew
+            ? `transition-colors duration-[3500ms] ${flash ? "bg-[#2e2a1c]" : "bg-[#1f1f1f]"}`
+            : showComponents
+              ? "bg-[#242424] shadow-[inset_2px_0_0_#f4e0ad]"
+              : "hover:bg-[#242424]"
+        }`}
       >
         <div className="flex items-center justify-end border-r border-[#2a2a2a] pr-2.5 text-[#8a8678]">
           {rowNumber}
         </div>
 
-        <div className={`${dataCell} font-medium`}>
+        <div className="flex min-w-0 items-center overflow-hidden whitespace-nowrap border-r border-[#2a2a2a] px-2.5 font-medium">
           {recipe ? (
             <button
               type="button"
@@ -198,7 +197,7 @@ export function LineItem({
           </span>
         </div>
 
-        <div className={editCell}>
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a]">
           <input
             type="number"
             min="0"
@@ -206,23 +205,23 @@ export function LineItem({
             value={measurementText}
             onChange={(e) => handleMeasurementChange(e.target.value)}
             aria-label="Measurement"
-            className={`${gridCellInput} text-right ${noSpinner}`}
+            className="h-full w-full min-w-0 truncate bg-transparent px-2.5 tabular-nums text-[#f2efe6] outline-0 [color-scheme:dark] placeholder:text-[#6b685c] focus:bg-[#151515] focus:outline-2 focus:-outline-offset-2 focus:outline-[#f4e0ad] text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
 
-        <div className={`${dataCell} text-[#a8a496]`}>{unit}</div>
+        <div className="flex min-w-0 items-center overflow-hidden whitespace-nowrap border-r border-[#2a2a2a] px-2.5 text-[#a8a496]">{unit}</div>
 
-        <div className={editCell}>
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a]">
           <input
             value={description}
             onChange={(e) => onUpdate(id, { description: e.target.value })}
             placeholder="Add location"
             aria-label="Location"
-            className={gridCellInput}
+            className="h-full w-full min-w-0 truncate bg-transparent px-2.5 tabular-nums text-[#f2efe6] outline-0 [color-scheme:dark] placeholder:text-[#6b685c] focus:bg-[#151515] focus:outline-2 focus:-outline-offset-2 focus:outline-[#f4e0ad]"
           />
         </div>
 
-        <div className={editCell}>
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a]">
           <input
             value={notes ?? ""}
             onChange={(e) =>
@@ -232,7 +231,7 @@ export function LineItem({
             }
             placeholder="Add notes"
             aria-label="Notes"
-            className={gridCellInput}
+            className="h-full w-full min-w-0 truncate bg-transparent px-2.5 tabular-nums text-[#f2efe6] outline-0 [color-scheme:dark] placeholder:text-[#6b685c] focus:bg-[#151515] focus:outline-2 focus:-outline-offset-2 focus:outline-[#f4e0ad]"
           />
         </div>
 

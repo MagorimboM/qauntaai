@@ -1,9 +1,19 @@
+/**
+ * takeOffSummary.tsx
+ *
+ * TakeoffSummary: the "Overall summary" view of the takeoff. Every material,
+ * labour item and overhead is added up across every line item, listed under
+ * its own label, and can be searched by name.
+ */
+
 import { useMemo } from "react";
-import type { GetBillOfQuantsResponse } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import type {
+  AggregatedComponent,
+  GetBillOfQuantsResponse,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
   aggregateQuantities,
   formatQuantity,
-  type AggregatedComponent,
 } from "@/modules/quantityTakeoff/components/takeOff.utils";
 
 // The overall bill of quantities: every component added up across every line
@@ -34,8 +44,6 @@ export function TakeoffSummary({
     }))
     .filter((group) => group.rows.length > 0);
 
-  const cols = "flex items-center gap-3 px-5";
-
   if (groups.length === 0) {
     return (
       <p className="px-3 py-10 text-center text-[#a8a496]">
@@ -49,7 +57,7 @@ export function TakeoffSummary({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
       <div
-        className={`${cols} sticky top-0 z-[2] h-8 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]`}
+        className="flex items-center gap-3 px-5 sticky top-0 z-[2] h-8 border-b border-[#2a2a2a] bg-[#1f1f1f] text-xs font-semibold uppercase tracking-[0.06em] text-[#a8a496]"
       >
         <span className="flex-1">Component</span>
         <span className="w-20">Unit</span>
@@ -69,7 +77,7 @@ export function TakeoffSummary({
           {group.rows.map((row) => (
             <div
               key={row.key}
-              className={`${cols} h-10 border-b border-[#2a2a2a] transition-colors hover:bg-[#242424]`}
+              className="flex items-center gap-3 px-5 h-10 border-b border-[#2a2a2a] transition-colors hover:bg-[#242424]"
             >
               <span className="min-w-0 flex-1 truncate">{row.name}</span>
               <span className="w-20 text-[#a8a496]">{row.unit}</span>

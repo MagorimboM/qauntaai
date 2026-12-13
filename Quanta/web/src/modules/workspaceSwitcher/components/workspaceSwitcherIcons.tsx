@@ -1,3 +1,9 @@
+/**
+ * workspaceSwitcherIcons.tsx
+ *
+ * The small SVG icons the workspace switcher uses: search, chevron and plus.
+ */
+
 // The icons take their colour from the surrounding text colour (currentColor),
 // so a parent decides it: a muted grey at rest, the accent on hover.
 

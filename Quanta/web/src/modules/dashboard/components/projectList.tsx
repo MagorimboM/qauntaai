@@ -1,3 +1,11 @@
+/**
+ * projectList.tsx
+ *
+ * The dashboard's Projects panel: the company's projects with a search box and
+ * paging. Search and paging run on the list that is already loaded. Clicking a
+ * project row opens that project's bill of quantities.
+ */
+
 import { useMemo, useState } from "react";
 import { MdSearch } from "react-icons/md";
 import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
@@ -8,7 +16,6 @@ import {
 } from "@/modules/dashboard/components/projectCard";
 import { PanelMessage } from "@/modules/dashboard/components/panelMessage";
 import { Pagination } from "@/modules/dashboard/components/pagination";
-import { scrollClass } from "@/modules/dashboard/components/darkTheme";
 
 // How many projects show on one page of the list
 const PAGE_SIZE = 10;
@@ -80,9 +87,7 @@ export function ProjectsList({
         </label>
       </div>
 
-      <div
-        className={`min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto ${scrollClass}`}
-      >
+      <div className="min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
         {isLoading ? (
           Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex min-h-14 items-center gap-3 px-5 py-3">

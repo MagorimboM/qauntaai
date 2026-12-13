@@ -1,36 +1,22 @@
+/**
+ * recipeForm.tsx
+ *
+ * RecipeForm: the dialog that edits an existing recipe (name, description,
+ * category and how much of each material goes into one unit of it).
+ */
+
 import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import { updateRecipe } from "@/modules/recipeLibrary/api/api";
 import type {
   Category,
+  EditableLine,
   Recipe,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
-import {
-  fontClass,
-  helpText,
-  iconButton,
-  inputClass,
-  labelClass,
-  modalOverlayClass,
-  modalPanelClass,
-  primaryButton,
-  secondaryButton,
-  stripClass,
-  textareaClass,
-} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 const ALL_CATEGORIES_ID = "all";
-
-// An ingredient line being edited. The quantity stays text while the user types
-// and becomes a number on save.
-type EditableLine = {
-  id: string;
-  name: string;
-  unit: string;
-  quantity: string;
-};
 
 /**
  * Edits an existing recipe: its name, description and category, and how much of
@@ -136,9 +122,9 @@ export function RecipeForm({
   );
 
   return (
-    <div className={`${fontClass} ${modalOverlayClass} p-6`}>
+    <div className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm p-6">
       <div
-        className={`${modalPanelClass} flex max-h-[90vh] w-full max-w-4xl flex-col`}
+        className="overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] flex max-h-[90vh] w-full max-w-4xl flex-col"
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
           <div className="flex min-w-0 items-baseline gap-3">
@@ -149,7 +135,7 @@ export function RecipeForm({
               Changes apply to your company&apos;s copy only.
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className={iconButton}>
+          <button onClick={onClose} aria-label="Close" className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none">
             <MdClose size={16} />
           </button>
         </div>
@@ -157,10 +143,10 @@ export function RecipeForm({
         <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto bg-[#151515] p-3.5 md:flex-row">
           {/* Left: the recipe's own details */}
           <section className="flex w-full shrink-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] md:w-[340px]">
-            <div className={stripClass}>Recipe details</div>
+            <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">Recipe details</div>
             <div className="flex flex-col gap-3 p-3">
               <div className="flex flex-col gap-1">
-                <label htmlFor="edit-recipe-name" className={labelClass}>
+                <label htmlFor="edit-recipe-name" className="text-[11px] font-medium text-[#a8a496]">
                   Recipe name
                 </label>
                 <input
@@ -169,19 +155,19 @@ export function RecipeForm({
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className={inputClass}
+                  className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label htmlFor="edit-recipe-category" className={labelClass}>
+                <label htmlFor="edit-recipe-category" className="text-[11px] font-medium text-[#a8a496]">
                   Category
                 </label>
                 <select
                   id="edit-recipe-category"
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className={inputClass}
+                  className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
                 >
                   {choosableCategories.map((category) => (
                     <option
@@ -195,11 +181,11 @@ export function RecipeForm({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className={labelClass}>Unit</span>
+                <span className="text-[11px] font-medium text-[#a8a496]">Unit</span>
                 <p className="text-xs font-medium text-[#f2efe6]">
                   {recipe.recipeUnit}
                 </p>
-                <p className={helpText}>
+                <p className="text-[11px] leading-relaxed text-[#a8a496]">
                   Fixed: changing it would change what every quantity means.
                 </p>
               </div>
@@ -207,7 +193,7 @@ export function RecipeForm({
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="edit-recipe-description"
-                  className={labelClass}
+                  className="text-[11px] font-medium text-[#a8a496]"
                 >
                   Description
                 </label>
@@ -216,7 +202,7 @@ export function RecipeForm({
                   title="recipe-description-input"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className={`${textareaClass} h-28`}
+                  className="w-full resize-none rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 py-2 text-xs leading-relaxed text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 h-28"
                 />
               </div>
             </div>
@@ -224,7 +210,7 @@ export function RecipeForm({
 
           {/* Right: how much of each material goes into one unit */}
           <section className="flex min-w-0 flex-1 flex-col border border-[#2a2a2a] bg-[#1f1f1f]">
-            <div className={stripClass}>
+            <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#a8a496]">
               <span>
                 Materials <span className="font-normal">{lines.length}</span>
               </span>
@@ -249,7 +235,7 @@ export function RecipeForm({
                     step="any"
                     value={line.quantity}
                     onChange={(e) => updateQuantity(line.id, e.target.value)}
-                    className={`${inputClass} w-24 text-right tabular-nums`}
+                    className="h-8 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-2.5 text-xs text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 w-24 text-right tabular-nums"
                   />
                   <span className="w-10 text-[11px] text-[#a8a496]">
                     {line.unit}
@@ -257,7 +243,7 @@ export function RecipeForm({
                   <button
                     onClick={() => removeLine(line.id)}
                     aria-label={`Remove ${line.name}`}
-                    className={`${iconButton} hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]`}
+                    className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
                   >
                     <MdClose size={14} />
                   </button>
@@ -276,10 +262,10 @@ export function RecipeForm({
             {errorMessage ?? "Nothing changes until you save."}
           </p>
           <div className="flex shrink-0 gap-2">
-            <button onClick={onClose} className={secondaryButton}>
+            <button onClick={onClose} className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 border border-[#2e2e2e] bg-transparent text-[#f2efe6] hover:bg-[#262626] focus-visible:ring-[#f4e0ad]/30 h-8 px-3 text-xs">
               Cancel
             </button>
-            <button onClick={save} disabled={isSaving} className={primaryButton}>
+            <button onClick={save} disabled={isSaving} className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-8 px-3 text-xs">
               Save changes
             </button>
           </div>

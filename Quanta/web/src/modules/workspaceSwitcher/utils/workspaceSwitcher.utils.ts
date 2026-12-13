@@ -1,4 +1,15 @@
-import type { ProjectSummary } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.types";
+/**
+ * workspaceSwitcher.utils.ts
+ *
+ * Helpers for the workspace switcher: a company's initials and colour, due
+ * date wording, and splitting the projects into overdue and upcoming.
+ */
+
+import type {
+  DeadlineSplit,
+  DueDateInfo,
+  ProjectSummary,
+} from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.response.contracts";
 
 // Shared helpers for the workspace switcher -- company color/initials are
 // generated client-side since the backend doesn't (and shouldn't need to)
@@ -25,8 +36,6 @@ export function getColorForName(name: string): string {
   return PALETTE[Math.abs(hash) % PALETTE.length];
 }
 
-export type DueUrgency = 'overdue' | 'soon' | 'normal';
-
 // Whole days from today to the due date (negative once it has passed)
 export function daysUntilDue(iso: string): number {
   const due = new Date(iso);
@@ -43,7 +52,7 @@ export function formatShortDate(iso: string): string {
   });
 }
 
-export function formatDueDate(iso: string): { label: string; urgency: DueUrgency } {
+export function formatDueDate(iso: string): DueDateInfo {
   const diffDays = daysUntilDue(iso);
 
   if (diffDays < 0) return { label: `${Math.abs(diffDays)}d overdue`, urgency: 'overdue' };
@@ -52,23 +61,12 @@ export function formatDueDate(iso: string): { label: string; urgency: DueUrgency
   return { label: formatShortDate(iso), urgency: 'normal' };
 }
 
-// Late is red, due within a week is gold, anything later is plain
-export const urgencyTextClass: Record<DueUrgency, string> = {
-  overdue: 'text-[#ff8a7a] font-medium',
-  soon: 'text-[#f4e0ad] font-medium',
-  normal: 'text-[#a8a496]',
-};
-
 // Splits the projects that have a due date into the two panels:
 //   overdue   -- the due date has passed, most overdue first
 //   upcoming  -- due today or later, soonest first
 // dueThisWeek counts the upcoming ones due within 7 days (today included).
 // Projects with no due date are in neither list.
-export function splitDeadlines(projects: ProjectSummary[]): {
-  overdue: ProjectSummary[];
-  upcoming: ProjectSummary[];
-  dueThisWeek: number;
-} {
+export function splitDeadlines(projects: ProjectSummary[]): DeadlineSplit {
   const dated = projects
     .filter((p) => Boolean(p.dueDate))
     .map((project) => ({

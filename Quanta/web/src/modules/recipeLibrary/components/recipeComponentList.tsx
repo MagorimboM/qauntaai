@@ -1,17 +1,20 @@
+/**
+ * recipeComponentList.tsx
+ *
+ * RecipeComponentList: what the recipe being created is made of so far,
+ * grouped into materials, labour and overheads, with the quantity 1 unit of the
+ * recipe needs and a remove button for each.
+ */
+
 import { MdClose } from "react-icons/md";
 import {
   COMPONENT_SECTIONS,
   SECTION_LABEL,
-  type ComponentSection,
-} from "@/modules/recipeLibrary/contracts/recipeComponents";
-
-export type RecipeComponentRow = {
-  section: ComponentSection;
-  itemId: string;
-  name: string;
-  unit: string;
-  quantity: string;
-};
+} from "@/modules/recipeLibrary/utils/recipeComponents";
+import type {
+  ComponentSection,
+  RecipeComponentRow,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // What the recipe is made of so far, grouped by section, with the quantity
 // 1 unit of the recipe needs. The unit shown is the item's own unit.

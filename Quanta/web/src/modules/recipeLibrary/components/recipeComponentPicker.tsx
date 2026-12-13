@@ -1,12 +1,21 @@
+/**
+ * recipeComponentPicker.tsx
+ *
+ * RecipeComponentPicker: the section tabs (materials, labour, overheads), the
+ * search box and the results list used to add catalogue items to the recipe being
+ * created.
+ */
+
 import { MdAdd, MdOutlineSearch } from "react-icons/md";
-import type { CatalogueItem } from "@/modules/recipeLibrary/contracts/createRecipe.types";
 import {
   COMPONENT_SECTIONS,
   SECTION_KIND,
   SECTION_LABEL,
-  type ComponentSection,
-} from "@/modules/recipeLibrary/contracts/recipeComponents";
-import { primaryButton } from "@/modules/recipeLibrary/components/recipeLibrary.styles";
+} from "@/modules/recipeLibrary/utils/recipeComponents";
+import type {
+  ComponentSection,
+  RecipeCatalogueItem,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // Search the catalogue and add materials, labour or overheads to the recipe.
 //
@@ -28,7 +37,7 @@ export function RecipeComponentPicker({
   section: ComponentSection;
   query: string;
   // Every catalogue item of this section; filtered here by the query
-  items: CatalogueItem[];
+  items: RecipeCatalogueItem[];
   addedIds: string[];
   addedCounts: Record<ComponentSection, number>;
   onSectionChange: (section: ComponentSection) => void;
@@ -127,7 +136,7 @@ export function RecipeComponentPicker({
               <button
                 type="button"
                 onClick={() => onCreate(typed)}
-                className={primaryButton}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-8 px-3 text-xs"
               >
                 {typed ? `Create “${typed}” as a new ${word}` : `Create new ${word}`}
               </button>

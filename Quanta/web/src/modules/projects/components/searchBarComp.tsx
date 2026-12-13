@@ -1,3 +1,11 @@
+/**
+ * searchBarComp.tsx
+ *
+ * SearchBarComp: the search box above the projects list. A search runs when
+ * the user presses Enter or clicks Search, and clearing the box shows the full
+ * list again.
+ */
+
 import { useState } from "react";
 import { MdOutlineSearch } from "react-icons/md";
 

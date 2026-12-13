@@ -1,21 +1,20 @@
+/**
+ * dashboard.page.tsx
+ *
+ * The dashboard page of a company workspace: a greeting, an "Open Projects"
+ * button, the company's projects list on the left and the overdue and upcoming
+ * deadline panels on the right. In a personal workspace (no company) it shows a
+ * message asking the user to select a company workspace.
+ */
+
 import { useNavigate } from "react-router";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { useRecentProjects } from "@/modules/dashboard/components/useRecentProjects";
 import { ProjectsList } from "@/modules/dashboard/components/projectList";
 import { DeadlinePanels } from "@/modules/dashboard/components/deadlinePanel";
 import { getActiveScope } from "@/common/storage/activeScope";
-import { fontClass } from "@/modules/dashboard/components/darkTheme";
 
-// Same size and look as the primary button in the header of Projects and Recipes
-const primaryButtonLarge =
-  "inline-flex h-10 cursor-pointer items-center gap-2 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none";
 
-function greeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 /**
  * Landing screen of a company workspace, for someone doing takeoffs: on the
@@ -38,7 +37,7 @@ export function DashBoardPage() {
   if (!companyId) {
     return (
       <div
-        className={`flex flex-1 items-center justify-center bg-[#151515] p-4 ${fontClass}`}
+        className="flex flex-1 items-center justify-center bg-[#151515] p-4 font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em]"
       >
         <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its dashboard.
@@ -54,10 +53,16 @@ export function DashBoardPage() {
 function CompanyDashboard({ companyId }: { companyId: string }) {
   const navigate = useNavigate();
   const { projects, isLoading, hasError, retry } = useRecentProjects(companyId);
+    function greeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
 
   return (
     <div
-      className={`flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6] ${fontClass}`}
+      className="flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-[#151515] text-sm text-[#f2efe6] font-['Inter',ui-sans-serif,system-ui,sans-serif] tracking-[-0.01em]"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         {/* title and the one primary action, laid out like Projects and Recipes */}
@@ -70,12 +75,13 @@ function CompanyDashboard({ companyId }: { companyId: string }) {
               {greeting()}. Let&apos;s build on your progress.
             </p>
           </div>
+          {/* Same size and look as the primary button in the header of Projects and Recipes */}
           <button
             type="button"
             onClick={() => {
               navigate("/projects");
             }}
-            className={primaryButtonLarge}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none"
           >
             Open Projects
             <MdOutlineArrowRightAlt size={18} />

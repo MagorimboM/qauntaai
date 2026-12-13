@@ -1,5 +1,11 @@
+/**
+ * workspaceEmptyState.tsx
+ *
+ * WorkspaceEmptyState: the welcome screen for a person with no workspaces yet,
+ * with a button to create the first one.
+ */
+
 import { PlusIcon } from "@/modules/workspaceSwitcher/components/workspaceSwitcherIcons";
-import { primaryButton } from "@/modules/workspaceSwitcher/components/workspaceSwitcher.styles";
 
 export function WorkspaceEmptyState({
   userName,
@@ -22,7 +28,10 @@ export function WorkspaceEmptyState({
         <p className="mb-5 text-sm leading-5 text-[#a8a496]">
           Your account is set up. Create your first workspace to begin.
         </p>
-        <button onClick={onCreateWorkspace} className={primaryButton}>
+        <button
+          onClick={onCreateWorkspace}
+          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <PlusIcon />
           Create your first workspace
         </button>

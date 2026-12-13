@@ -1,3 +1,10 @@
+/**
+ * workspaceSwitcherSidebar.tsx
+ *
+ * WorkspaceSwitcherSidebar: the top bar of the workspace switcher, with the
+ * Quanta name, Settings, Help & Support, the signed-in person and Log out.
+ */
+
 import { MdOutlineSettings, MdOutlineHelpOutline, MdLogout } from "react-icons/md";
 import { useNavigate } from "react-router";
 import { useUser, useClerk } from "@clerk/react";
@@ -5,9 +12,6 @@ import { useUser, useClerk } from "@clerk/react";
 // Settings opens the settings page and Log out signs the person out. Help &
 // Support has no destination in the app yet, so it is a TODO rather than a
 // link to a placeholder page.
-
-const barButton =
-  "flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 text-sm text-[#a8a496] transition-colors hover:bg-[#1f1f1f] hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40";
 
 export function WorkspaceSwitcherSidebar() {
   const navigate = useNavigate();
@@ -39,12 +43,15 @@ export function WorkspaceSwitcherSidebar() {
       </button>
 
       <div className="flex items-center gap-0.5">
-        <button onClick={() => navigate("/settings")} className={barButton}>
+        <button
+          onClick={() => navigate("/settings")}
+          className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 text-sm text-[#a8a496] transition-colors hover:bg-[#1f1f1f] hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40"
+        >
           <MdOutlineSettings size={16} className="text-[#a8a496]" />
           Settings
         </button>
         {/* TODO :: no Help & Support destination exists in the app yet */}
-        <button className={barButton}>
+        <button className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 text-sm text-[#a8a496] transition-colors hover:bg-[#1f1f1f] hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40">
           <MdOutlineHelpOutline size={16} className="text-[#a8a496]" />
           Help &amp; Support
         </button>

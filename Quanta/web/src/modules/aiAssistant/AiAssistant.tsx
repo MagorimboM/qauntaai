@@ -1,3 +1,13 @@
+/**
+ * AiAssistant.tsx
+ *
+ * The floating chat assistant shown in the workspace. It opens as a chat panel
+ * where the user asks questions about their uploaded documents, loads the saved
+ * conversation for the active company (and project, when inside one), sends each
+ * question to the backend and shows the assistant's reply. Hidden in a personal
+ * workspace, because it needs a company.
+ */
+
 import { useState, useRef, useEffect } from "react";
 import { Sparkles, X, Send } from "lucide-react";
 import {
@@ -6,9 +16,6 @@ import {
 } from "@/modules/aiAssistant/api/ai.assistant.api";
 import type { Message } from "@/modules/aiAssistant/contracts/aiAssistant.response.contract";
 import { getActiveScope } from "@/common/storage/activeScope";
-
-const fontClass =
-  "font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]";
 
 /**
  * Floating chat assistant.
@@ -84,7 +91,7 @@ export function AiAssistant() {
     <>
       {chatOpen && (
         <div
-          className={`${fontClass} absolute bottom-5 right-5 z-30 flex h-[540px] w-[380px] flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] shadow-[0_24px_60px_rgba(0,0,0,0.6)]`}
+          className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] absolute bottom-5 right-5 z-30 flex h-[540px] w-[380px] flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
         >
           {/* Header */}
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-3.5">
@@ -189,7 +196,7 @@ export function AiAssistant() {
         <button
           onClick={() => setChatOpen(true)}
           aria-label="Ask your assistant about your uploaded building spec"
-          className={`${fontClass} group absolute bottom-24 right-14 z-20 flex cursor-pointer items-center gap-2.5 focus-visible:outline-none`}
+          className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] group absolute bottom-24 right-14 z-20 flex cursor-pointer items-center gap-2.5 focus-visible:outline-none"
         >
           <span className="rounded-[2px] border border-[#2e2e2e] bg-[#1f1f1f] px-3 py-2 text-xs font-medium text-[#f2efe6] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-colors group-hover:border-[#f4e0ad]">
             Ask your assistant about your uploaded building spec

@@ -1,3 +1,11 @@
+/**
+ * recipeLibrary.page.tsx
+ *
+ * RecipeLibraryPage: the company's recipe library. Search and filter the
+ * recipes, see what the selected one is made of, and create, edit, archive,
+ * restore or delete recipes.
+ */
+
 import { useState, useEffect, useRef, useMemo } from "react";
 import type { ReactNode } from "react";
 import {
@@ -22,19 +30,12 @@ import {
 import type {
   BuildingClassItem,
   Category,
+  CreateRecipeApi,
   Recipe,
+  RecipeQuery,
   SiteClassItem,
 } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import { CreateRecipeModal } from "@/modules/recipeLibrary/components/createRecipeModal";
-import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";
-import {
-  fontClass,
-  inputClassLarge,
-  pageFontClass,
-  panelClass,
-  primaryButtonLarge,
-  secondaryButtonLarge,
-} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 import { getActiveScope } from "@/common/storage/activeScope";
 
 // TODO :: [backend] Recipes belong to a company here, so a personal workspace (no
@@ -70,9 +71,6 @@ function pageWindow(current: number, total: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
 
-const pageButton =
-  "h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent";
-
 // A labelled dropdown in the list's filter bar
 function FilterSelect({
   label,
@@ -91,23 +89,13 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${inputClassLarge} cursor-pointer`}
+        className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] placeholder:text-[#8a8678] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 cursor-pointer"
       >
         {children}
       </select>
     </label>
   );
 }
-
-// Everything that decides which recipes the list shows
-type RecipeQuery = {
-  categoryId: string;
-  page: number;
-  term: string;
-  archived: boolean;
-  buildingClassId: string;
-  siteClassId: string;
-};
 
 /**
  * The company's recipe library: look a recipe up, see what it is made of, and
@@ -449,7 +437,7 @@ export function RecipeLibraryPage() {
   if (!companyId) {
     return (
       <div
-        className={`${fontClass} flex flex-1 items-center justify-center bg-[#151515] p-4`}
+        className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] flex flex-1 items-center justify-center bg-[#151515] p-4"
       >
         <p className="text-xs text-[#a8a496]">
           Select a company workspace to see its recipes.
@@ -460,7 +448,7 @@ export function RecipeLibraryPage() {
 
   return (
     <div
-      className={`${pageFontClass} flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]`}
+      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-sm tracking-[-0.01em] flex h-full min-h-0 w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         {/* title and the actions */}
@@ -479,14 +467,14 @@ export function RecipeLibraryPage() {
             <button
               type="button"
               onClick={toggleArchivedView}
-              className={secondaryButtonLarge}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 border border-[#2e2e2e] bg-transparent text-[#f2efe6] hover:bg-[#262626] focus-visible:ring-[#f4e0ad]/30 h-9 px-4 text-sm"
             >
               {showArchived ? "Show active" : `Show archived (${archivedCount})`}
             </button>
             <button
               type="button"
               onClick={() => setShowRecipeBuilder(true)}
-              className={primaryButtonLarge}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[2px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 bg-[#f4e0ad] font-semibold text-[#1f1f1f] hover:bg-[#fff1cc] focus-visible:ring-[#f4e0ad]/40 h-9 px-4 text-sm"
             >
               + Create recipe
             </button>
@@ -497,7 +485,7 @@ export function RecipeLibraryPage() {
           {/* the list: search and dropdowns on top, rows, then the pages */}
           <section
             aria-label="Recipes"
-            className={`${panelClass} overflow-hidden`}
+            className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] overflow-hidden"
           >
             <div className="flex shrink-0 flex-col gap-3 border-b border-[#2a2a2a] px-5 py-3.5">
               <SearchBar onSearch={handleSearch} />
@@ -585,7 +573,7 @@ export function RecipeLibraryPage() {
                     type="button"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    className={pageButton}
+                    className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                   >
                     Previous
                   </button>
@@ -604,7 +592,7 @@ export function RecipeLibraryPage() {
                         key={page}
                         type="button"
                         onClick={() => goToPage(page)}
-                        className={pageButton}
+                        className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                       >
                         {page}
                       </button>
@@ -614,7 +602,7 @@ export function RecipeLibraryPage() {
                     type="button"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    className={pageButton}
+                    className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                   >
                     Next
                   </button>

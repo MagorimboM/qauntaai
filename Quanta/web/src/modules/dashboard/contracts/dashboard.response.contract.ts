@@ -1,3 +1,10 @@
+/**
+ * dashboard.response.contract.ts
+ *
+ * The shapes of what the dashboard routes send back: the headline numbers, the
+ * project rows and the recent activity items.
+ */
+
 // Headline numbers for one company. See metrics.tsx for what each one means.
 export type KPIInformationResponse = {
   activeProjects: number;

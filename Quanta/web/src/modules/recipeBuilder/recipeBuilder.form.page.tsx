@@ -1,3 +1,13 @@
+/**
+ * recipeBuilderFormPage.tsx
+ *
+ * RecipeBuilderFormPage: the pop-up form for building a recipe. The user
+ * names it, picks its recipe type and the unit its quantities are per,
+ * chooses the building and site classes it suits, optionally tags a site
+ * condition, then searches the company's materials and sets each one's
+ * quantity before saving.
+ */
+
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import {
@@ -12,6 +22,8 @@ import type {
   BuildingClassOption,
   Category,
   MaterialSearchResult,
+  RecipeForm,
+  SelectedIngredient,
   SiteClassOption,
   SiteCondition,
 } from "@/modules/recipeBuilder/contracts/recipeBuilder.response.contracts";
@@ -21,14 +33,6 @@ import { RecipeSuccessModal } from "@/modules/recipeBuilder/components/RecipeSuc
 import { LoadingModal } from "@/common/components/loadingModal";
 import { getActiveScope } from "@/common/storage/activeScope";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
-import {
-  chipClass,
-  chipTrayClass,
-  inputClass,
-  labelClass,
-  primaryButton,
-  secondaryButton,
-} from "@/modules/recipeBuilder/components/recipeBuilder.styles";
 
 // TODO :: [feature] A recipe is also labour (hours) and overheads (equipment hire).
 // The builder only adds materials today, so recipes made here have no labour or
@@ -37,44 +41,6 @@ import {
 // personal workspace yet, although recipes are meant to belong to the person.
 
 const SEARCH_DELAY_MS = 400;
-
-// One section of the form: a white panel with a grey title strip
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-xl border border-[#d4d4d8] bg-white">
-      <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
-        {title}
-      </h2>
-      <div className="space-y-3.5 p-3.5">{children}</div>
-    </section>
-  );
-}
-
-const overlayClass =
-  "fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]";
-const dialogShadow = "shadow-[0_24px_60px_rgba(24,24,27,0.18)]";
-
-type RecipeForm = {
-  name: string;
-  description: string;
-  unit: string;
-  categoryId: string;
-};
-
-// A material added to the recipe. The quantity stays text while the user types
-// (so "0." or an empty box is fine) and becomes a number on save.
-type SelectedIngredient = {
-  materialId: string;
-  name: string;
-  unit: string;
-  quantity: string;
-};
 
 /**
  * Builds a recipe: a named list of what goes into ONE unit of work, for
@@ -283,14 +249,14 @@ export function RecipeBuilderFormPage({
   // Recipes belong to a company, so without one there is nothing to build into
   if (!companyId) {
     return (
-      <div className={overlayClass}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]">
         <div
-          className={`flex flex-col items-center gap-4 rounded-xl border border-[#e4e4e7] bg-white p-6 text-[#18181b] ${dialogShadow}`}
+          className="flex flex-col items-center gap-4 rounded-xl border border-[#e4e4e7] bg-white p-6 text-[#18181b] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
         >
           <p className="text-xs text-[#71717a]">
             Select a company workspace to create a recipe.
           </p>
-          <button onClick={onClose} className={secondaryButton}>
+          <button onClick={onClose} className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5] disabled:cursor-not-allowed disabled:opacity-50">
             Close
           </button>
         </div>
@@ -299,9 +265,9 @@ export function RecipeBuilderFormPage({
   }
 
   return (
-    <div className={overlayClass}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181b]/30 p-6 backdrop-blur-sm font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em]">
       <div
-        className={`flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#e4e4e7] bg-white text-[#18181b] ${dialogShadow}`}
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#e4e4e7] bg-white text-[#18181b] shadow-[0_24px_60px_rgba(24,24,27,0.18)]"
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#e4e4e7] px-5">
           <h1 className="text-sm font-semibold tracking-[-0.01em]">
@@ -318,10 +284,14 @@ export function RecipeBuilderFormPage({
 
         <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[#f5f5f6] p-4 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]">
           {/* Recipe details */}
-          <Section title="Recipe details">
+          <section className="rounded-xl border border-[#d4d4d8] bg-white">
+            <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+              Recipe details
+            </h2>
+            <div className="space-y-3.5 p-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
-                <label htmlFor="recipe-name" className={labelClass}>
+                <label htmlFor="recipe-name" className="mb-1 block text-[11px] font-medium text-[#52525b]">
                   Recipe name<span className="ml-0.5 text-[#b91c1c]">*</span>
                 </label>
                 <input
@@ -331,12 +301,12 @@ export function RecipeBuilderFormPage({
                   value={form.name}
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="e.g. 110mm Brick Wall"
-                  className={inputClass}
+                  className="h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
                 />
               </div>
 
               <div className="col-span-2">
-                <label htmlFor="recipe-types" className={labelClass}>
+                <label htmlFor="recipe-types" className="mb-1 block text-[11px] font-medium text-[#52525b]">
                   Recipe type<span className="ml-0.5 text-[#b91c1c]">*</span>
                 </label>
                 <select
@@ -344,7 +314,7 @@ export function RecipeBuilderFormPage({
                   title="recipe-types"
                   value={form.categoryId}
                   onChange={(e) => updateField("categoryId", e.target.value)}
-                  className={inputClass}
+                  className="h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
                 >
                   <option value="">Select a type</option>
                   {categories.map((category) => (
@@ -356,7 +326,7 @@ export function RecipeBuilderFormPage({
               </div>
 
               <div className="col-span-2">
-                <label htmlFor="recipe-description" className={labelClass}>
+                <label htmlFor="recipe-description" className="mb-1 block text-[11px] font-medium text-[#52525b]">
                   Description
                 </label>
                 <input
@@ -366,14 +336,14 @@ export function RecipeBuilderFormPage({
                   value={form.description}
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="What this recipe covers…"
-                  className={inputClass}
+                  className="h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
                 />
               </div>
             </div>
 
             {/* Every ingredient quantity below is "per 1 of this unit" */}
             <div>
-              <label htmlFor="recipe-unit-measure" className={labelClass}>
+              <label htmlFor="recipe-unit-measure" className="mb-1 block text-[11px] font-medium text-[#52525b]">
                 Quantities are per
                 <span className="ml-0.5 text-[#b91c1c]">*</span>
               </label>
@@ -385,15 +355,20 @@ export function RecipeBuilderFormPage({
                   value={form.unit}
                   onChange={(e) => updateField("unit", e.target.value)}
                   placeholder="m²"
-                  className={`${inputClass} w-24 text-center`}
+                  className="h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10 w-24 text-center"
                 />
                 <span className="text-[11px] text-[#71717a]">of output</span>
               </div>
             </div>
-          </Section>
+          </div>
+          </section>
 
           {/* Where it applies: building classes and site classes */}
-          <Section title="Where it applies">
+          <section className="rounded-xl border border-[#d4d4d8] bg-white">
+            <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+              Where it applies
+            </h2>
+            <div className="space-y-3.5 p-3.5">
             <p className="text-[11px] leading-[16px] text-[#71717a]">
               Choose every type of building this recipe is used on, and the soil
               classes it suits. Leave site classes empty if it suits any site.
@@ -411,17 +386,22 @@ export function RecipeBuilderFormPage({
               onChangeSiteClassIds={setSiteClassIds}
               onSiteClassCreated={handleSiteClassCreated}
             />
-          </Section>
+          </div>
+          </section>
 
           {/* Site conditions */}
-          <Section title="Site conditions">
+          <section className="rounded-xl border border-[#d4d4d8] bg-white">
+            <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+              Site conditions
+            </h2>
+            <div className="space-y-3.5 p-3.5">
             <p className="text-[11px] leading-[16px] text-[#71717a]">
               Tag which ground this recipe is built for. Leave it untagged for a
               general recipe. With a condition chosen, materials made for that
               ground can be added as well as general ones.
             </p>
 
-            <div title="site-conditions-options" className={chipTrayClass}>
+            <div title="site-conditions-options" className="flex flex-wrap gap-1.5 rounded-lg border border-dashed border-[#d4d4d8] bg-[#fafafa] p-2.5">
               {siteConditions.length > 0 ? (
                 siteConditions.map((condition) => (
                   <button
@@ -433,7 +413,11 @@ export function RecipeBuilderFormPage({
                         prev === condition.id ? "" : condition.id,
                       )
                     }
-                    className={chipClass(siteConditionId === condition.id)}
+                    className={
+                      siteConditionId === condition.id
+                        ? "h-7 cursor-pointer rounded-lg border border-[#c2410c] bg-[#fff7ed] px-2.5 text-xs font-medium text-[#c2410c] transition-colors"
+                        : "h-7 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+                    }
                   >
                     {condition.name}
                   </button>
@@ -444,11 +428,16 @@ export function RecipeBuilderFormPage({
                 </span>
               )}
             </div>
-          </Section>
+          </div>
+          </section>
 
           {/* Ingredients */}
           <div title="add-materials">
-            <Section title="Ingredients">
+            <section className="rounded-xl border border-[#d4d4d8] bg-white">
+            <h2 className="flex h-8 items-center rounded-t-xl border-b border-[#d4d4d8] bg-[#f5f5f6] px-3 text-[11px] font-medium text-[#52525b]">
+              Ingredients
+            </h2>
+            <div className="space-y-3.5 p-3.5">
               {/* Narrow the search to one category; click again to clear */}
               <div title="material-category" className="flex flex-wrap gap-1.5">
                 {categories.map((category) => (
@@ -461,7 +450,11 @@ export function RecipeBuilderFormPage({
                         prev === category.id ? "" : category.id,
                       )
                     }
-                    className={chipClass(searchCategoryId === category.id)}
+                    className={
+                      searchCategoryId === category.id
+                        ? "h-7 cursor-pointer rounded-lg border border-[#c2410c] bg-[#fff7ed] px-2.5 text-xs font-medium text-[#c2410c] transition-colors"
+                        : "h-7 cursor-pointer rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#27272a] transition-colors hover:bg-[#f4f4f5]"
+                    }
                   >
                     {category.name}
                   </button>
@@ -475,7 +468,7 @@ export function RecipeBuilderFormPage({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search materials by name…"
-                className={inputClass}
+                className="h-8 w-full rounded-lg border border-[#d4d4d8] bg-white px-2.5 text-xs text-[#18181b] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a1a1aa] hover:border-[#a1a1aa] focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/10"
               />
 
               <div
@@ -527,7 +520,8 @@ export function RecipeBuilderFormPage({
                   </p>
                 )}
               </div>
-            </Section>
+            </div>
+          </section>
           </div>
         </div>
 
@@ -539,13 +533,13 @@ export function RecipeBuilderFormPage({
             {errorMessage}
           </p>
           <div className="flex shrink-0 gap-2">
-            <button onClick={onClose} className={secondaryButton}>
+            <button onClick={onClose} className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#d4d4d8] bg-white px-3 text-xs font-medium text-[#27272a] transition-colors hover:bg-[#f4f4f5] disabled:cursor-not-allowed disabled:opacity-50">
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={isSaving}
-              className={primaryButton}
+              className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Add new recipe
             </button>

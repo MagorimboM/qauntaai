@@ -1,17 +1,21 @@
+/**
+ * recipeComponentList.tsx
+ *
+ * RecipeComponentList: the "In this recipe" list of the "Create recipe" form.
+ * It shows what the recipe is made of so far, grouped into materials, labour
+ * and overheads, with an editable quantity per 1 unit and a remove button for
+ * each.
+ */
+
 import { MdClose } from "react-icons/md";
 import {
   COMPONENT_SECTIONS,
   SECTION_LABEL,
-  type ComponentSection,
 } from "@/modules/quantityTakeoff/components/recipeComponents";
-
-export type RecipeComponentRow = {
-  section: ComponentSection;
-  itemId: string;
-  name: string;
-  unit: string;
-  quantity: string;
-};
+import type {
+  ComponentSection,
+  RecipeComponentRow,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 
 // What the recipe is made of so far, grouped by section, with the quantity
 // 1 unit of the recipe needs. The unit shown is the item's own unit.

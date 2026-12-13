@@ -1,5 +1,11 @@
+/**
+ * RecipeSuccessModal.tsx
+ *
+ * RecipeSuccessModal: the "Recipe created" confirmation. Its "Done" button is
+ * what closes the recipe builder.
+ */
+
 import { Check } from "lucide-react";
-import { primaryButton } from "@/modules/recipeBuilder/components/recipeBuilder.styles";
 
 // Confirms the recipe was saved. "Done" is what closes the builder, so the
 // form never stays open holding the values of a recipe that already exists.
@@ -19,7 +25,10 @@ export function RecipeSuccessModal({
           <Check size={16} />
         </div>
         <p className="text-sm font-semibold tracking-[-0.01em]">Recipe created</p>
-        <button onClick={onClose} className={primaryButton}>
+        <button
+          onClick={onClose}
+          className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#c2410c] px-3 text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/30 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Done
         </button>
       </div>

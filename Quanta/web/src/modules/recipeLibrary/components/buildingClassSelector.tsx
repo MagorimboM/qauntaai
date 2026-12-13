@@ -1,5 +1,12 @@
+/**
+ * buildingClassSelector.tsx
+ *
+ * BuildingClassSelector: one tile per building class, to choose which class the
+ * recipe library is showing.
+ */
+
 import { MdCheck } from "react-icons/md";
-import { BUILDING_CLASSES } from "@/modules/recipeLibrary/contracts/recipeClassification";
+import { BUILDING_CLASSES } from "@/modules/recipeLibrary/utils/recipeClassification";
 import type { BuildingClassItem } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // The tile icon. The backend has no icons, so the glyph comes from the local

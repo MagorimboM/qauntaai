@@ -1,3 +1,11 @@
+/**
+ * rescipeResults.card.tsx
+ *
+ * RecipeResultCard: one recipe in the recipe library's search results, showing
+ * its name, unit, category, the start of its description and how many
+ * materials, labour items and overheads it contains. Clicking it selects it.
+ */
+
 import { MdCheck, MdOutlineLayers } from "react-icons/md";
 import type { RecipeOption } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 

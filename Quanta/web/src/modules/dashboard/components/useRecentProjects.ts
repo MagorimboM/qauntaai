@@ -1,3 +1,11 @@
+/**
+ * useRecentProjects.ts
+ *
+ * The useRecentProjects hook: loads the company's ten most recently updated
+ * projects that are not yet complete, and reports whether it is loading,
+ * whether the request failed, and a retry function.
+ */
+
 import { useEffect, useState } from "react";
 import { getRecentProjects } from "@/modules/dashboard/api/api";
 import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";

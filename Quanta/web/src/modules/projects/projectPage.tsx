@@ -1,15 +1,23 @@
+/**
+ * projects.page.tsx
+ *
+ * ProjectsPage: the projects page of a company workspace. A searchable,
+ * status-filtered, paged list of the company's projects on the left, the
+ * selected project's details on the right, and a "+ New project" button that
+ * opens the new project form. In a personal workspace (no company) it shows a
+ * message asking the user to select a company workspace.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { SearchBarComp } from "@/modules/projects/components/searchBarComp";
 import { ListOfProjects } from "@/modules/projects/components/listOfProjects";
 import { ProjectDetailCard } from "@/modules/projects/components/projectDetailCard";
 import { NewProjectForm } from "@/modules/projects/components/newProject.form";
-import {
-  pageFontClass,
-  panelClass,
-  primaryButtonLarge,
-} from "@/modules/projects/components/projects.styles";
 import { getListOfProjects } from "@/modules/projects/api/api";
-import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
+import type {
+  ProjectSummary,
+  StatusFilter,
+} from "@/modules/projects/contracts/projects.response.contracts";
 import { getActiveScope } from "@/common/storage/activeScope";
 
 const PAGE_SIZE = 10;
@@ -18,7 +26,6 @@ const PAGE_SIZE = 10;
 // "completed") and filter on it, and GetListOfProjectsRequest needs
 // `status?: string` (and api.ts must pass it as a param). Confirm these values
 // match what the database stores. Until then the pills have no effect.
-type StatusFilter = "all" | "in_progress" | "completed";
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "in_progress", label: "In progress" },
@@ -32,9 +39,6 @@ function pageWindow(current: number, total: number): number[] {
   const start = Math.max(1, end - size + 1);
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
-
-const pageButton =
-  "h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent";
 
 /**
  * The list of the company's projects, each one a quantity takeoff. The user
@@ -159,7 +163,7 @@ export function ProjectsPage() {
   if (!companyId) {
     return (
       <div
-        className={`${pageFontClass} flex flex-1 items-center justify-center bg-[#151515] p-4`}
+        className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-sm tracking-[-0.01em] flex flex-1 items-center justify-center bg-[#151515] p-4"
       >
         <p className="text-sm text-[#a8a496]">
           Select a company workspace to see its projects.
@@ -170,7 +174,7 @@ export function ProjectsPage() {
 
   return (
     <div
-      className={`${pageFontClass} flex h-full w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]`}
+      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-sm tracking-[-0.01em] flex h-full w-full flex-col overflow-y-auto bg-[#151515] text-[#f2efe6]"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-7 pb-7 pt-8">
         {/* title and the one primary action */}
@@ -187,7 +191,7 @@ export function ProjectsPage() {
           <button
             type="button"
             onClick={() => setShowNewProjectForm(true)}
-            className={primaryButtonLarge}
+            className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             + New project
           </button>
@@ -197,7 +201,7 @@ export function ProjectsPage() {
           {/* the list: search and filter on top, rows, then the pages */}
           <section
             aria-label="Projects"
-            className={`${panelClass} overflow-hidden`}
+            className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] overflow-hidden"
           >
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#2a2a2a] px-5 py-3.5">
               <div className="min-w-[220px] max-w-[340px] flex-1">
@@ -256,7 +260,7 @@ export function ProjectsPage() {
                     type="button"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    className={pageButton}
+                    className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                   >
                     Previous
                   </button>
@@ -275,7 +279,7 @@ export function ProjectsPage() {
                         key={page}
                         type="button"
                         onClick={() => goToPage(page)}
-                        className={pageButton}
+                        className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                       >
                         {page}
                       </button>
@@ -285,7 +289,7 @@ export function ProjectsPage() {
                     type="button"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    className={pageButton}
+                    className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border border-[#3a3a3a] bg-transparent px-2.5 text-[13px] text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#2a2a2a] disabled:text-[#8a8678] disabled:hover:bg-transparent"
                   >
                     Next
                   </button>

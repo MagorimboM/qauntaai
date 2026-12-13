@@ -1,9 +1,12 @@
+/**
+ * recipeCategoryList.tsx
+ *
+ * RecipeCategoryList: the list of categories with how many recipes each holds,
+ * the current scope and a note on what is being browsed.
+ */
+
 import { MdOutlineCategory, MdOutlineLayers } from "react-icons/md";
 import type { Category } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
-import {
-  panelClass,
-  panelTitleClass,
-} from "@/modules/recipeLibrary/components/recipeLibrary.styles";
 
 // The "All" entry is a filter, not a real category; it keeps the id "all"
 const ALL_CATEGORIES_ID = "all";
@@ -37,8 +40,8 @@ export function RecipeCategoryList({
   );
 
   return (
-    <aside className={`${panelClass} overflow-hidden`}>
-      <div className={panelTitleClass}>
+    <aside className="flex min-h-0 min-w-0 flex-col border border-[#2a2a2a] bg-[#1f1f1f] overflow-hidden">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[#2a2a2a] px-3 text-xs font-semibold text-[#f2efe6]">
         <span>Categories</span>
         <span className="tabular-nums text-[#71717a]">{total} total</span>
       </div>

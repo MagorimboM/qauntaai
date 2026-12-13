@@ -1,3 +1,12 @@
+/**
+ * api.ts
+ *
+ * The quantity takeoff module's calls to the backend: a project's bill of
+ * quantities (read, edit lines, add a line, delete lines, clear it, mark it
+ * complete), the recipe picker and catalogue (read, create items, categories
+ * and recipes), and the data for the bill of quantities PDF.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type {
   GetProjectBillOfQuantsRequest,

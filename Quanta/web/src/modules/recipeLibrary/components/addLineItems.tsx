@@ -1,3 +1,11 @@
+/**
+ * addLineItemModal.tsx
+ *
+ * AddLineItemModal: adds one line to the takeoff. Find a recipe, read what it
+ * contains, enter the measurement, add. Its Create recipe button opens the
+ * recipe library's shared form.
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import { MdAdd, MdClose, MdOutlineDescription, MdOutlineSearch } from "react-icons/md";
 import {
@@ -12,14 +20,14 @@ import type {
   GetBillOfQuantsResponse,
   RecipeOption,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
-import { RecipeResultCard } from "@/modules/quantityTakeoff/components/rescipeResults.card";
+import { RecipeResultCard } from "@/modules/quantityTakeoff/components/recipeResults.card";
 import { RecipePreview } from "@/modules/quantityTakeoff/components/recipePreview";
 import {
   AddToTakeoffBar,
   AddToTakeoffForm,
 } from "@/modules/quantityTakeoff/components/addToTakeOffForm";
 import { CreateRecipeModal } from "@/modules/recipeLibrary/components/createRecipeModal";
-import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";
+import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 

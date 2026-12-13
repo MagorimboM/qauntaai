@@ -1,3 +1,11 @@
+/**
+ * MaterialSearchResultsModal.tsx
+ *
+ * MaterialSearchResultsModal: the pop-up listing the materials a search found.
+ * Clicking one adds it to the recipe, the list stays open so several can be
+ * added in a row, and materials already in the recipe show as "Added".
+ */
+
 import { X } from "lucide-react";
 import type { MaterialSearchResult } from "@/modules/recipeBuilder/contracts/recipeBuilder.response.contracts";
 

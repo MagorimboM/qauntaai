@@ -1,3 +1,9 @@
+/**
+ * pagination.tsx
+ *
+ * Pagination: "1 to 10 of 25" with Previous, up to five page numbers and Next.
+ */
+
 // At most five page numbers, kept around the current page
 function pageWindow(current: number, total: number): number[] {
   const size = Math.min(5, total);
@@ -5,9 +11,6 @@ function pageWindow(current: number, total: number): number[] {
   start = Math.min(start, total - size + 1);
   return Array.from({ length: size }, (_, i) => start + i);
 }
-
-const pageButton =
-  "h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40";
 
 export function Pagination({
   page,
@@ -35,7 +38,7 @@ export function Pagination({
           <button
             onClick={() => onChange(page - 1)}
             disabled={page <= 1}
-            className={`${pageButton} border-[#2a2a2a] text-[#f2efe6] hover:bg-[#262626] disabled:cursor-not-allowed disabled:text-[#8a8678] disabled:hover:bg-transparent`}
+            className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 border-[#2a2a2a] text-[#f2efe6] hover:bg-[#262626] disabled:cursor-not-allowed disabled:text-[#8a8678] disabled:hover:bg-transparent"
           >
             Previous
           </button>
@@ -44,7 +47,7 @@ export function Pagination({
               key={n}
               onClick={() => onChange(n)}
               aria-current={n === page ? "page" : undefined}
-              className={`${pageButton} tabular-nums ${
+              className={`h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 tabular-nums ${
                 n === page
                   ? "border-transparent bg-[#f4e0ad] font-semibold text-[#1f1f1f]"
                   : "border-[#3a3a3a] text-[#f2efe6] hover:bg-[#262626]"
@@ -56,7 +59,7 @@ export function Pagination({
           <button
             onClick={() => onChange(page + 1)}
             disabled={page >= totalPages}
-            className={`${pageButton} border-[#2a2a2a] text-[#f2efe6] hover:bg-[#262626] disabled:cursor-not-allowed disabled:text-[#8a8678] disabled:hover:bg-transparent`}
+            className="h-[30px] min-w-[30px] cursor-pointer rounded-[2px] border px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 border-[#2a2a2a] text-[#f2efe6] hover:bg-[#262626] disabled:cursor-not-allowed disabled:text-[#8a8678] disabled:hover:bg-transparent"
           >
             Next
           </button>

@@ -1,3 +1,11 @@
+/**
+ * recentActivity.tsx
+ *
+ * RecentActivity: a dashboard panel listing the latest recorded changes for a
+ * company, newest first: who did what to which kind of record, and how long ago.
+ * It shows a loading skeleton, a load error with a retry, or an empty state.
+ */
+
 import { useEffect, useState } from "react";
 import { HiOutlineClock } from "react-icons/hi2";
 import { getRecentActivity } from "@/modules/dashboard/api/api";

@@ -1,12 +1,12 @@
+/**
+ * uploadModalComp.tsx
+ *
+ * UploadModalComp: a pop-up for picking one or more files and uploading them
+ * to the active project as project documents.
+ */
+
 import { useState } from "react";
 import { uploadFiles } from "@/modules/projects/api/api";
-import {
-  fontClass,
-  modalOverlayClass,
-  modalPanelClass,
-  primaryButton,
-  secondaryButton,
-} from "@/modules/projects/components/projects.styles";
 
 /**
  * Pick one or more files and upload them to the active project. They are saved
@@ -64,12 +64,12 @@ export function UploadModalComp({
 
   return (
     <div
-      className={`${fontClass} ${modalOverlayClass}`}
+      className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       // Don't let a stray click close the modal mid-upload
       onClick={isUploading ? undefined : closeModal}
     >
       <div
-        className={`${modalPanelClass} max-w-xl`}
+        className="w-full overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] max-w-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex h-12 items-center border-b border-[#2a2a2a] px-4">
@@ -112,14 +112,14 @@ export function UploadModalComp({
             <button
               onClick={closeModal}
               disabled={isUploading}
-              className={secondaryButton}
+              className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] border border-[#2e2e2e] bg-transparent px-3 text-xs font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               Cancel
             </button>
             <button
               onClick={uploadSelectedFiles}
               disabled={files.length === 0 || isUploading}
-              className={primaryButton}
+              className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-3 text-xs font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isUploading
                 ? "Uploading..."

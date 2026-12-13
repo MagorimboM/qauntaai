@@ -1,3 +1,10 @@
+/**
+ * companyTeamMembersList.tsx
+ *
+ * CompanyTeamMembers: the company's team list, with a form to add a person and
+ * a confirmation before removing one.
+ */
+
 import { useEffect, useState } from "react";
 import { AiOutlineTeam } from "react-icons/ai";
 import { FiTrash2 } from "react-icons/fi";
@@ -6,27 +13,25 @@ import {
   addTeamMember,
   deleteTeamMember,
 } from "@/modules/settings/api/api";
-import type { TeamMember } from "@/modules/settings/contracts/settings.response.contracts";
+import type {
+  NewMember,
+  TeamMember,
+} from "@/modules/settings/contracts/settings.response.contracts";
 import { ConfirmDeletionModal } from "@/modules/settings/components/confirmDeletion";
 import { LoadError } from "@/common/components/loadError";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 import {
   PanelCenter,
   SettingsPanel,
-  settingsInput,
-  settingsPrimaryButton,
-  settingsSecondaryButton,
 } from "@/modules/settings/components/settingsPanel";
 
-const EMPTY_MEMBER = {
+const EMPTY_MEMBER: NewMember = {
   name: "",
   lastName: "",
   email: "",
   phoneNumber: "",
   position: "",
 };
-
-type NewMember = typeof EMPTY_MEMBER;
 
 /**
  * The people on the company's team: a contact list (name, email, phone,
@@ -190,14 +195,14 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               aria-label="First name"
               value={newMember.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className={settingsInput}
+              className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
             />
             <input
               placeholder="Last name"
               aria-label="Last name"
               value={newMember.lastName}
               onChange={(e) => updateField("lastName", e.target.value)}
-              className={settingsInput}
+              className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
             />
             <input
               type="email"
@@ -205,7 +210,7 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               aria-label="Email"
               value={newMember.email}
               onChange={(e) => updateField("email", e.target.value)}
-              className={settingsInput}
+              className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
             />
             <input
               type="tel"
@@ -213,14 +218,14 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               aria-label="Phone"
               value={newMember.phoneNumber}
               onChange={(e) => updateField("phoneNumber", e.target.value)}
-              className={settingsInput}
+              className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
             />
             <input
               placeholder="Position (optional)"
               aria-label="Position"
               value={newMember.position}
               onChange={(e) => updateField("position", e.target.value)}
-              className={`${settingsInput} sm:col-span-2`}
+              className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20 sm:col-span-2"
             />
           </div>
 
@@ -235,14 +240,14 @@ export function CompanyTeamMembers({ companyId }: { companyId: string }) {
               <button
                 onClick={closeForm}
                 disabled={isAdding}
-                className={settingsSecondaryButton}
+                className="inline-flex h-9 cursor-pointer items-center rounded-[2px] border border-[#3a3a3a] bg-transparent px-4 text-sm font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 Cancel
               </button>
               <button
                 onClick={addMember}
                 disabled={isAdding}
-                className={settingsPrimaryButton}
+                className="inline-flex h-9 cursor-pointer items-center rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#f4e0ad]"
               >
                 {isAdding ? "Adding..." : "Add team member"}
               </button>

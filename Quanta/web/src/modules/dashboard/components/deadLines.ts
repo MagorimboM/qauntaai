@@ -1,3 +1,12 @@
+/**
+ * deadLines.ts
+ *
+ * Due-date helpers for the dashboard's Overdue and Upcoming deadlines panels:
+ * how many days remain until a due date, how a date is written ("4 Dec"), the
+ * label and urgency of a due date, and the split of a list of projects into
+ * overdue and upcoming.
+ */
+
 // Due-date helpers for the dashboard's Overdue and Upcoming deadlines panels.
 // Put this at @/common/utils/deadlines
 // (workspaceSwitcher.utils.ts has the same maths for its own project type; this
@@ -33,13 +42,6 @@ export function formatDueDate(iso: string): {
   if (diffDays <= 7) return { label: `Due in ${diffDays}d`, urgency: "soon" };
   return { label: formatShortDate(iso), urgency: "normal" };
 }
-
-// Late is red, due within a week is gold, anything later is plain
-export const urgencyTextClass: Record<DueUrgency, string> = {
-  overdue: "text-[#ff8a7a] font-medium",
-  soon: "text-[#f4e0ad] font-medium",
-  normal: "text-[#a8a496]",
-};
 
 // Splits the items that have a due date into the two panels:
 //   overdue   -- the due date has passed, most overdue first

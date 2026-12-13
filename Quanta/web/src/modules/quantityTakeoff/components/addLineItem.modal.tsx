@@ -13,7 +13,7 @@ import type {
   GetBillOfQuantsResponse,
   RecipeOption,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
-import { RecipeResultCard } from "@/modules/quantityTakeoff/components/rescipeResults.card";
+import { RecipeResultCard } from "@/modules/quantityTakeoff/components/recipeResults.card";
 import { RecipePreview } from "@/modules/quantityTakeoff/components/recipePreview";
 import {
   AddToTakeoffBar,

@@ -1,10 +1,18 @@
+/**
+ * deadlinePanel.tsx
+ *
+ * The right-hand column of the dashboard: two panels, "Overdue" (projects whose
+ * due date has passed) and "Upcoming deadlines" (projects due today or later).
+ * Each panel shows a loading skeleton, a load error with a retry, the list of
+ * projects, or a message when the list is empty.
+ */
+
 import { useMemo } from "react";
 import type { RecentProjectsResponse } from "@/modules/dashboard/contracts/dashboard.response.contract";
 import { DashboardPanel } from "@/modules/dashboard/components/dashboardPanel";
 import { DeadlineRow } from "@/modules/dashboard/components/deadlineRow";
 import { PanelMessage } from "@/modules/dashboard/components/panelMessage";
 import { splitDeadlines } from "@/modules/dashboard/components/deadLines";
-import { chipGold, chipRed, scrollClass } from "@/modules/dashboard/components/darkTheme";
 
 function SkeletonRows({ count }: { count: number }) {
   return (
@@ -47,8 +55,6 @@ export function DeadlinePanels({
   // untrue to claim
   const hasAnyDueDate = projects.some((project) => Boolean(project.dueDate));
 
-  const listClass = `min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto ${scrollClass}`;
-
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:flex-[2_1_0]">
       <DashboardPanel
@@ -58,11 +64,11 @@ export function DeadlinePanels({
         className="lg:max-h-[45%] lg:shrink-0"
         meta={
           !isLoading && overdue.length > 0 ? (
-            <span className={chipRed}>{overdue.length} overdue</span>
+            <span className="rounded-[2px] border border-[#ff8a7a] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#ff8a7a]">{overdue.length} overdue</span>
           ) : null
         }
       >
-        <div className={listClass}>
+        <div className="min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
           {isLoading ? (
             <SkeletonRows count={2} />
           ) : hasError ? (
@@ -93,11 +99,11 @@ export function DeadlinePanels({
         className="lg:flex-1"
         meta={
           !isLoading && dueThisWeek > 0 ? (
-            <span className={chipGold}>{dueThisWeek} due this week</span>
+            <span className="rounded-[2px] border border-[#f4e0ad] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#f4e0ad]">{dueThisWeek} due this week</span>
           ) : null
         }
       >
-        <div className={listClass}>
+        <div className="min-h-0 flex-1 divide-y divide-[#2a2a2a] overflow-y-auto [scrollbar-color:#3a3a3a_transparent] [scrollbar-width:thin]">
           {isLoading ? (
             <SkeletonRows count={4} />
           ) : hasError ? (

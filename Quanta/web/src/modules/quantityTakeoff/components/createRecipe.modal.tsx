@@ -1,3 +1,11 @@
+/**
+ * createRecipe.modal.tsx
+ *
+ * CreateRecipeModal: the takeoff's "Create recipe" form. It is the recipe
+ * library's shared form, bound to the takeoff's own routes for this project, so
+ * the two can't drift apart.
+ */
+
 import { useMemo } from "react";
 import { CreateRecipeModal as SharedCreateRecipeModal } from "@/modules/recipeLibrary/components/createRecipeModal";
 import type { CreateRecipeApi } from "@/modules/recipeLibrary/contracts/createRecipe.types";

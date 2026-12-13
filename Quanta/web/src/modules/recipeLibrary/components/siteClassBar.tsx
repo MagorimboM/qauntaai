@@ -1,3 +1,10 @@
+/**
+ * siteClassBar.tsx
+ *
+ * SiteClassBar: the strip of site (soil) class pills, with "All sites" first,
+ * to choose which class the recipe library is showing.
+ */
+
 import type { SiteClassItem } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // AS 2870 order, least reactive to most, then problem sites. Classes with other

@@ -1,9 +1,16 @@
+/**
+ * viewFileModalComp.tsx
+ *
+ * ViewFileModalComp: one document row in the project's document list. An eye
+ * opens the file in a full-screen PDF viewer; a bin asks for confirmation and
+ * then deletes it.
+ */
+
 import { useState } from "react";
 import { AiOutlineFile } from "react-icons/ai";
 import { Eye, TrashIcon, X } from "lucide-react";
 import { deleteFile } from "@/modules/projects/api/api";
 import type { StoredDocument } from "@/modules/projects/contracts/projects.response.contracts";
-import { iconButton } from "@/modules/projects/components/projects.styles";
 // Cross-module import for now: move confirmDeletion.tsx to @/common/components
 import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
@@ -76,7 +83,7 @@ export function ViewFileModalComp({
               type="button"
               onClick={() => setShowFile(false)}
               aria-label="Close viewer"
-              className={iconButton}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none"
             >
               <X size={16} />
             </button>
@@ -106,7 +113,7 @@ export function ViewFileModalComp({
             <button
               type="button"
               aria-label={`Open ${file.name}`}
-              className={`${iconButton} size-7`}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none size-7"
               onClick={() => setShowFile(true)}
             >
               <Eye size={14} />
@@ -114,7 +121,7 @@ export function ViewFileModalComp({
             <button
               type="button"
               aria-label={`Delete ${file.name}`}
-              className={`${iconButton} size-7 hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]`}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none size-7 hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
               onClick={() => setShowDeleteConfirm(true)}
             >
               <TrashIcon size={14} />

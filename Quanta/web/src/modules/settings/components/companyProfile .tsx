@@ -1,3 +1,10 @@
+/**
+ * companyProfile.tsx
+ *
+ * CompanyProfile: the company's details (name, type, address, contacts) in a
+ * form, saved with the Save button.
+ */
+
 import { useEffect, useState } from "react";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 import {
@@ -5,25 +12,19 @@ import {
   updateCompanyProfile,
 } from "@/modules/settings/api/api";
 import type { CompanyProfileFields } from "@/modules/settings/contracts/settings.request.contracts";
-import type { CompanyProfileDetails } from "@/modules/settings/contracts/settings.response.contracts";
+import type {
+  CompanyProfileDetails,
+  CompanyProfileFieldConfig,
+} from "@/modules/settings/contracts/settings.response.contracts";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 import {
   PanelCenter,
   SettingsPanel,
-  settingsInput,
-  settingsLabel,
-  settingsPrimaryButton,
-  settingsSecondaryButton,
 } from "@/modules/settings/components/settingsPanel";
 
 // The editable company details, in the order they are shown. `wide` fields take
 // the full row.
-const FIELDS: {
-  key: keyof CompanyProfileFields;
-  label: string;
-  type?: "text" | "email" | "tel";
-  wide?: boolean;
-}[] = [
+const FIELDS: CompanyProfileFieldConfig[] = [
   { key: "name", label: "Company Name", wide: true },
   { key: "companyType", label: "Company Type" },
   { key: "country", label: "Country" },
@@ -144,14 +145,14 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
               <button
                 onClick={cancelChanges}
                 disabled={!hasChanges || isSaving}
-                className={settingsSecondaryButton}
+                className="inline-flex h-9 cursor-pointer items-center rounded-[2px] border border-[#3a3a3a] bg-transparent px-4 text-sm font-medium text-[#f2efe6] transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 Cancel
               </button>
               <button
                 onClick={saveChanges}
                 disabled={!hasChanges || isSaving}
-                className={settingsPrimaryButton}
+                className="inline-flex h-9 cursor-pointer items-center rounded-[2px] bg-[#f4e0ad] px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#f4e0ad]"
               >
                 {isSaving ? "Saving..." : "Save changes"}
               </button>
@@ -164,7 +165,7 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
         <div className="grid grid-cols-1 gap-x-4 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           {FIELDS.map(({ key, label, type, wide }) => (
             <div key={key} className={wide ? "sm:col-span-2" : ""}>
-              <label htmlFor={`company-${key}`} className={settingsLabel}>
+              <label htmlFor={`company-${key}`} className="mb-1.5 block text-xs font-medium text-[#a8a496]">
                 {label}
               </label>
               <input
@@ -172,7 +173,7 @@ export function CompanyProfile({ companyId }: { companyId: string }) {
                 type={type ?? "text"}
                 value={form[key]}
                 onChange={(e) => updateField(key, e.target.value)}
-                className={settingsInput}
+                className="h-9 w-full rounded-[2px] border border-[#2e2e2e] bg-[#151515] px-3 text-sm text-[#f2efe6] outline-none [color-scheme:dark] transition-colors placeholder:text-[#8a8678] hover:border-[#3a3a3a] focus:border-[#f4e0ad] focus:ring-2 focus:ring-[#f4e0ad]/20"
               />
             </div>
           ))}

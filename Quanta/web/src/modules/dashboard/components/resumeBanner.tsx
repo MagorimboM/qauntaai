@@ -1,3 +1,10 @@
+/**
+ * resumeBanner.tsx
+ *
+ * ResumeBanner: the "Continue taking off" banner, showing the project worked on
+ * most recently with one button straight into its bill of quantities.
+ */
+
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { timeAgo } from "@/common/utils/timeAgo";
 import type { RecentProject } from "@/modules/dashboard/contracts/dashboard.response.contract";

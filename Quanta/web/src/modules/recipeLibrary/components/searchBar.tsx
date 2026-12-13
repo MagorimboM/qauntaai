@@ -1,3 +1,10 @@
+/**
+ * searchBar.tsx
+ *
+ * SearchBar: the search box above the recipe list. It waits until the user
+ * stops typing before it searches.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 

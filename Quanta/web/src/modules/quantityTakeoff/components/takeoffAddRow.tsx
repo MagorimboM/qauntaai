@@ -1,3 +1,12 @@
+/**
+ * takeoffAddRow.tsx
+ *
+ * TakeoffAddRow: the last row of the takeoff grid, where lines are added. The
+ * user searches a recipe in a dropdown (with a preview of what it contains),
+ * types a measurement, and presses Enter, or moves away and the row saves
+ * itself. It also opens the "Create recipe" form.
+ */
+
 import {
   useEffect,
   useMemo,
@@ -16,24 +25,12 @@ import {
 } from "@/modules/quantityTakeoff/api/api";
 import type {
   GetBillOfQuantsResponse,
+  RecipeGroup,
   RecipeOption,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import { formatRate } from "@/modules/quantityTakeoff/components/takeOff.utils";
 import { CreateRecipeModal } from "@/modules/quantityTakeoff/components/createRecipe.modal";
-import {
-  floatingShadow,
-  gridCols,
-  noSpinner,
-} from "@/modules/quantityTakeoff/components/takeoff.grid.styles";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
-
-type Group = [categoryName: string, recipes: RecipeOption[]];
-
-const addCell =
-  "relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad]";
-
-const addInput =
-  "h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678]";
 
 // What the highlighted recipe is made of, per 1 unit of the recipe
 function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
@@ -75,8 +72,6 @@ function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
     },
   ].filter((group) => group.rows.length > 0);
 
-  const cols = "grid min-h-[25px] grid-cols-[1fr_62px_37px] items-center";
-
   return (
     <div className="min-h-0 overflow-y-auto px-3.5 py-[13px] text-xs">
       <div className="mb-[11px] flex items-start justify-between gap-2 text-xs font-semibold">
@@ -86,7 +81,7 @@ function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
         </span>
       </div>
       <div
-        className={`${cols} border-y border-t-[#2a2a2a] border-b-[#2a2a2a] bg-[#151515] text-[11px] font-medium text-[#a8a496] [&>span]:px-[5px] [&>span:not(:first-child)]:text-right`}
+        className="grid min-h-[25px] grid-cols-[1fr_62px_37px] items-center border-y border-t-[#2a2a2a] border-b-[#2a2a2a] bg-[#151515] text-[11px] font-medium text-[#a8a496] [&>span]:px-[5px] [&>span:not(:first-child)]:text-right"
       >
         <span>Component</span>
         <span>Per {recipe.unit}</span>
@@ -105,7 +100,7 @@ function RecipeContents({ recipe }: { recipe: RecipeOption | null }) {
             {group.rows.map((row) => (
               <div
                 key={row.id}
-                className={`${cols} border-b border-[#2a2a2a] tabular-nums [&>span]:px-[5px] [&>span:not(:first-child)]:text-right [&>span:not(:first-child)]:text-[#a8a496]`}
+                className="grid min-h-[25px] grid-cols-[1fr_62px_37px] items-center border-b border-[#2a2a2a] tabular-nums [&>span]:px-[5px] [&>span:not(:first-child)]:text-right [&>span:not(:first-child)]:text-[#a8a496]"
               >
                 <span>{row.name}</span>
                 <span>{formatRate(row.quantity)}</span>
@@ -132,7 +127,7 @@ function RecipeDropdown({
   onCreate,
   position,
 }: {
-  groups: Group[];
+  groups: RecipeGroup[];
   flat: RecipeOption[];
   activeIndex: number;
   query: string;
@@ -160,7 +155,7 @@ function RecipeDropdown({
     <div
       onMouseDown={(e) => e.preventDefault()}
       style={position}
-      className={`fixed z-50 grid h-80 w-[720px] cursor-default grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-none border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] transition duration-200 starting:translate-y-1 starting:opacity-0 ${floatingShadow}`}
+      className="fixed z-50 grid h-80 w-[720px] cursor-default grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-none border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] transition duration-200 starting:translate-y-1 starting:opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
     >
       <div className="flex min-h-0 flex-col border-r border-[#2a2a2a]">
         <div className="min-h-0 flex-1 overflow-y-auto p-1.5" ref={listRef}>
@@ -293,7 +288,7 @@ export function TakeoffAddRow({
       const name = recipe.category.name;
       byName.set(name, [...(byName.get(name) ?? []), recipe]);
     }
-    const groups: Group[] = [...byName.entries()].sort((a, b) =>
+    const groups: RecipeGroup[] = [...byName.entries()].sort((a, b) =>
       a[0].localeCompare(b[0]),
     );
     return { groups, flat: groups.flatMap(([, items]) => items) };
@@ -435,7 +430,7 @@ export function TakeoffAddRow({
         ref={rowRef}
         onBlur={handleRowBlur}
         onKeyDown={handleRowKeyDown}
-        className={`relative z-[8] ${gridCols} h-11 shrink-0 border-t border-l-2 border-t-[#3a3a3a] border-l-[#f4e0ad] bg-[#151515] text-sm tabular-nums`}
+        className="relative z-[8] grid grid-cols-[42px_minmax(220px,1.6fr)_120px_74px_minmax(150px,1fr)_minmax(150px,1fr)_56px] h-11 shrink-0 border-t border-l-2 border-t-[#3a3a3a] border-l-[#f4e0ad] bg-[#151515] text-sm tabular-nums"
       >
         <div
           aria-hidden="true"
@@ -444,7 +439,7 @@ export function TakeoffAddRow({
           +
         </div>
 
-        <div ref={anchorRef} className={`${addCell} gap-1.5`}>
+        <div ref={anchorRef} className="relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad] gap-1.5">
           {selected ? (
             <button
               type="button"
@@ -475,7 +470,7 @@ export function TakeoffAddRow({
                 placeholder="Search recipes…"
                 aria-label="Search recipes"
                 autoComplete="off"
-                className={addInput}
+                className="h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678]"
               />
               {isOpen ? (
                 <RecipeDropdown
@@ -499,7 +494,7 @@ export function TakeoffAddRow({
           )}
         </div>
 
-        <div className={addCell}>
+        <div className="relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad]">
           <input
             ref={measurementRef}
             type="number"
@@ -511,33 +506,33 @@ export function TakeoffAddRow({
             placeholder="0.00"
             aria-label="Measurement"
             inputMode="decimal"
-            className={`${addInput} text-right ${noSpinner}`}
+            className="h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678] text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
 
-        <div className={`${addCell} ${selected ? "text-[#f2efe6]" : ""}`}>
+        <div className={`relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad] ${selected ? "text-[#f2efe6]" : ""}`}>
           {selected ? selected.unit : "Auto"}
         </div>
 
-        <div className={addCell}>
+        <div className="relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad]">
           <input
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             onKeyDown={commitOnEnter}
             placeholder="Location"
             aria-label="Location"
-            className={addInput}
+            className="h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678]"
           />
         </div>
 
-        <div className={addCell}>
+        <div className="relative mx-1 my-[3px] flex min-w-0 items-center rounded-[2px] border border-[#2a2a2a] bg-[#1f1f1f] px-1.5 text-[#8a8678] transition focus-within:border-[#f4e0ad] focus-within:ring-1 focus-within:ring-[#f4e0ad]">
           <input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             onKeyDown={commitOnEnter}
             placeholder="Notes"
             aria-label="Notes"
-            className={addInput}
+            className="h-full w-full min-w-0 bg-transparent tabular-nums text-[#f2efe6] outline-0 placeholder:text-[#8a8678]"
           />
         </div>
 

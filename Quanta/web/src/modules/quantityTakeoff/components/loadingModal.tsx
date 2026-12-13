@@ -1,3 +1,10 @@
+/**
+ * loadingModal.tsx
+ *
+ * LoadingModal: a full-screen "please wait" overlay with a message, used by
+ * every screen while something is saving, deleting or signing in.
+ */
+
 // Full-screen "please wait" with a message, shown while something is saving,
 // deleting or signing in, so the person can't click around mid-request.
 // One component for every screen; only the message changes.

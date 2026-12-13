@@ -1,3 +1,11 @@
+/**
+ * api.ts
+ *
+ * The projects module's calls to the backend: the company's project list, a
+ * project's documents (list, upload, delete), creating a new project, and the
+ * site and wind classes a new project can use.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 import type {
   GetFilesRequest,

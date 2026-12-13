@@ -1,12 +1,17 @@
+/**
+ * projectRow.tsx
+ *
+ * ProjectRow: one project in the Overdue or Upcoming deadlines panel. Clicking
+ * it opens the project's bill of quantities.
+ */
+
 import { useNavigate } from "react-router";
 import {
   formatDueDate,
   formatShortDate,
-  urgencyTextClass,
   getColorForName,
-} from "@/modules/workspaceSwitcher/components/workspaceSwitcher.utils";
-import { rowClass } from "@/modules/workspaceSwitcher/components/workspaceSwitcher.styles";
-import type { ProjectSummary } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.types";
+} from "@/modules/workspaceSwitcher/utils/workspaceSwitcher.utils";
+import type { ProjectSummary } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.response.contracts";
 
 // One project in the Overdue or Upcoming deadlines panel. An overdue row also
 // says when it was supposed to be submitted ("was due 4 Dec").
@@ -28,7 +33,10 @@ export function ProjectRow({
   }
 
   return (
-    <button onClick={handleClick} className={rowClass}>
+    <button
+      onClick={handleClick}
+      className="group flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-[#242424] focus-visible:bg-[#242424] focus-visible:outline-none"
+    >
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-[#f2efe6]">
           {project.name}
@@ -55,7 +63,13 @@ export function ProjectRow({
       <div className="min-w-16 shrink-0 text-right">
         {dateInfo ? (
           <span
-            className={`text-[13px] tabular-nums ${urgencyTextClass[dateInfo.urgency]}`}
+            className={`text-[13px] tabular-nums ${
+              dateInfo.urgency === "overdue"
+                ? "text-[#ff8a7a] font-medium"
+                : dateInfo.urgency === "soon"
+                  ? "text-[#f4e0ad] font-medium"
+                  : "text-[#a8a496]"
+            }`}
           >
             {dateInfo.label}
           </span>

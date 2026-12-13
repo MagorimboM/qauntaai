@@ -1,6 +1,13 @@
+/**
+ * listOfProjects.tsx
+ *
+ * ListOfProjects: the rows of the projects page's list. It shows a loading
+ * skeleton, a load error with a retry, a message when there are no projects
+ * (or none match the search or filter), or the project cards.
+ */
+
 import { ProjectCard } from "@/modules/projects/components/projectCard";
 import { LoadError } from "@/common/components/loadError";
-import { primaryButton } from "@/modules/projects/components/projects.styles";
 import type { ProjectSummary } from "@/modules/projects/contracts/projects.response.contracts";
 
 // The projects of the current page, or a message saying why there are none.
@@ -69,7 +76,11 @@ export function ListOfProjects({
               : "No projects yet."}
         </p>
         {!narrowed ? (
-          <button type="button" onClick={onCreate} className={primaryButton}>
+          <button
+            type="button"
+            onClick={onCreate}
+            className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-[#f4e0ad] px-3 text-xs font-semibold text-[#1f1f1f] transition-colors hover:bg-[#fff1cc] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+          >
             Create new project
           </button>
         ) : null}

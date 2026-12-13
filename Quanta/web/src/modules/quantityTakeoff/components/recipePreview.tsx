@@ -1,16 +1,21 @@
+/**
+ * recipePreview.tsx
+ *
+ * RecipePreview: the calculator column. It shows the selected recipe's name,
+ * category and description, the measurement card passed in as children, and a
+ * table of every material, labour and overhead with its total "for this job".
+ */
+
 import type { ReactNode } from "react";
-import type { RecipeOption } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
+import type {
+  ComponentRow,
+  RecipeOption,
+} from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import {
   calculateTotal,
   formatQuantity,
   formatRate,
 } from "@/modules/quantityTakeoff/components/takeOff.utils";
-import {
-  calculatedBadge,
-  kicker,
-} from "@/modules/quantityTakeoff/components/takeoff.styles";
-
-type Row = { id: string; name: string; unit: string; quantity: number };
 
 // The calculator column: the recipe's name, then whatever is passed as
 // `children` (the measurement card), then everything the recipe contains.
@@ -28,7 +33,7 @@ export function RecipePreview({
   measurement: number | null;
   children?: ReactNode;
 }) {
-  const groups: { label: string; rows: Row[] }[] = [
+  const groups: { label: string; rows: ComponentRow[] }[] = [
     {
       label: "Materials",
       rows: recipe.recipeMaterials.map((m) => ({
@@ -61,7 +66,7 @@ export function RecipePreview({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <span className={kicker}>Quantity calculator</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] leading-none text-[#A19A93]">Quantity calculator</span>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1917]">
             {recipe.name}
@@ -129,7 +134,7 @@ function GroupRows({
   measurement,
 }: {
   label: string;
-  rows: Row[];
+  rows: ComponentRow[];
   measurement: number | null;
 }) {
   return (
@@ -153,7 +158,7 @@ function GroupRows({
             {measurement === null ? (
               <span className="text-[#A8A29E]">—</span>
             ) : (
-              <span className={calculatedBadge}>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#D5F2E3] bg-[#ECFDF5] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-[#059669]">
                 {formatQuantity(
                   calculateTotal(row.quantity, measurement),
                   row.unit,

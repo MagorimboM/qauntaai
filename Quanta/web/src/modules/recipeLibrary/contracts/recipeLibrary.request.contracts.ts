@@ -1,3 +1,11 @@
+/**
+ * recipeLibrary.request.contracts.ts
+ *
+ * The shapes of everything the recipe library sends to the backend: the filters
+ * for the lists, an edited recipe, and the new classes, categories, cost
+ * centres, catalogue items and recipes.
+ */
+
 // None of these carry a userId: the backend identifies the user from the Clerk
 // token and checks the company belongs to them.
 //

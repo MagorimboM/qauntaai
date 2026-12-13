@@ -1,3 +1,10 @@
+/**
+ * recipeCard.tsx
+ *
+ * RecipeCard: one recipe as a card, with its Edit, Archive/Restore and Delete
+ * menu.
+ */
+
 import { useState } from "react";
 import { MdMoreVert, MdOutlineLayers } from "react-icons/md";
 import { FiEdit2, FiArchive, FiTrash2, FiRotateCcw } from "react-icons/fi";
@@ -10,9 +17,6 @@ import type {
 import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
-
-const menuItemClass =
-  "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF1E7] cursor-pointer";
 
 /**
  * One recipe in the library, with its menu:
@@ -113,13 +117,13 @@ export function RecipeCard({
                       setShowMenu(false);
                       setShowEditForm(true);
                     }}
-                    className={menuItemClass}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF1E7] cursor-pointer"
                   >
                     <FiEdit2 size={14} />
                     Edit
                   </button>
                 ) : null}
-                <button onClick={toggleArchived} className={menuItemClass}>
+                <button onClick={toggleArchived} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF1E7] cursor-pointer">
                   {isArchivedView ? (
                     <FiRotateCcw size={14} />
                   ) : (
@@ -132,7 +136,7 @@ export function RecipeCard({
                     setShowMenu(false);
                     setShowDeleteConfirm(true);
                   }}
-                  className={`${menuItemClass} text-red-600`}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-[#1C1917] transition-colors hover:bg-[#FFF1E7] cursor-pointer text-red-600"
                 >
                   <FiTrash2 size={14} />
                   Delete

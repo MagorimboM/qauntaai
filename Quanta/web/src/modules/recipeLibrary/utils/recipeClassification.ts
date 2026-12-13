@@ -1,4 +1,16 @@
-import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
+/**
+ * recipeClassification.ts
+ *
+ * The fixed building class and site class lists the library started with, and
+ * getRecipeClassification, which looks a recipe's classes up in them. Replaced
+ * by the user's own classes (see recipeClassNames.ts).
+ */
+
+import type {
+  BuildingClass,
+  Recipe,
+  SiteClass,
+} from "@/modules/recipeLibrary/contracts/recipeLibrary.response.contracts";
 
 // Building class and site class: the two ways the Recipe Library is meant to be
 // narrowed before categories. THE BACKEND DOESN'T HAVE THESE YET, so everything
@@ -10,22 +22,6 @@ import type { Recipe } from "@/modules/recipeLibrary/contracts/recipeLibrary.res
 // TODO :: [backend] getRecipes / getUserRecipeCategories should accept
 // `buildingClass` and `siteClass` filters, and return recipe counts per
 // building class so BuildingClassSelector can show "48 recipes".
-
-export type BuildingClass = {
-  id: string;
-  name: string;
-  // Shown in the tile's icon box
-  glyph: string;
-};
-
-export type SiteClass = {
-  id: string;
-  name: string;
-  // e.g. "Standard / Sand", shown after the name in the pill
-  detail?: string;
-  // Used in the detail panel's badge, e.g. "Class P (Muddy)"
-  badge: string;
-};
 
 export const BUILDING_CLASSES: BuildingClass[] = [
   { id: "residential", name: "Residential", glyph: "⌂" },

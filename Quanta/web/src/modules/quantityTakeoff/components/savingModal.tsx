@@ -1,3 +1,10 @@
+/**
+ * savingBillOfQuantsModal.tsx
+ *
+ * SavingBillOfQuantsModal: a "Saving items" pop-up with bouncing dots, shown
+ * while the bill of quantities is being saved.
+ */
+
 import {
   AlertDialog,
   AlertDialogContent,

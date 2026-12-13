@@ -1,5 +1,13 @@
+/**
+ * api.ts
+ *
+ * The workspace switcher's calls to the backend: the company workspaces, the
+ * personal workspace, creating a company workspace and the projects that are
+ * due.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
-import type { CompanyWorkspaceFields } from "@/modules/workspaceSwitcher/contracts/createCompanyWorkspace.schema";
+import type { CompanyWorkspaceFields } from "@/modules/workspaceSwitcher/contracts/workspaceSwitcher.request.contracts";
 
 export async function getWorkspaces() {
   const response = await apiClient.get("/workspaces");

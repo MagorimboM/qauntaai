@@ -1,3 +1,11 @@
+/**
+ * settingsFiles.api.ts
+ *
+ * Placeholder calls for restoring and saving the settings page's three
+ * sections together. Not used by the settings screen: each section loads and
+ * saves through api.ts instead.
+ */
+
 import { apiClient } from "@/core/api/axios.api";
 
 // ---settings page -------:
@@ -54,5 +62,4 @@ export async function updateFieldFiles({
     const response = await apiClient.put("/", standardAndComplianceUpdates);
     standardAndComplianceUpdater(response.data);
   }
-}; 
-
+};
