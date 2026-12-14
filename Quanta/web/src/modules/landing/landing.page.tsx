@@ -1,32 +1,83 @@
-import {Categories} from "@/modules/landing/components/Categories"
-import {CTASection} from "@/modules/landing/components/CTASection"
-import {Footer} from "@/modules/landing/components/Footer"
-import {Hero} from "@/modules/landing/components/Hero"
-import {HowItWorks} from "@/modules/landing/components/HowItWorks"
-import {Nav} from "@/modules/landing/components/Nav"
-import {PrivacySection} from "@/modules/landing/components/PrivacySection"
-import {ProblemSection} from "@/modules/landing/components/ProblemSection"
-import {SiteConditions} from "@/modules/landing/components/SiteConditions"
+/*
+ * landing.page.tsx
+ * What it does: assembles the Quanta landing page from its sections, in order, on the black-and-gold background.
+ * What it's for: the public front page visitors see before they register or log in.
+ */
 
-// The public page a visitor sees before signing in. The sections follow the
-// sales story, top to bottom:
-//   promise (Hero) -> pain (Problem) -> how it works -> the feature that
-//   sets it apart (Site conditions) -> organisation (Categories) ->
-//   trust (Privacy) -> ask (CTA).
-// Both calls to action (Hero, CTA) and the nav lead to /register; returning
-// users use LOG IN in the nav or footer.
+import Nav from "@/modules/landing/components/Nav";
+import Hero from "@/modules/landing/components/Hero";
+import ClipsSection from "@/modules/landing/components/ClipSection";
+import ProblemSection from "@/modules/landing/components/ProblemSection";
+import PhotoBand from "@/modules/landing/components/PhotoBand";
+import HowItWorks from "@/modules/landing/components/HowItWorks";
+import SiteConditions from "@/modules/landing/components/SiteConditions";
+import TradesSection from "@/modules/landing/components/TradeSections";
+import PrivacySection from "@/modules/landing/components/PrivacySection";
+import FounderSection from "@/modules/landing/components/FounderSections";
+import CTASection from "@/modules/landing/components/CTASection";
+import Footer from "@/modules/landing/components/Footer";
+import {useEffect} from "react"
+
 export function LandingPage() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    root.style.scrollBehavior = "smooth";
+    let target = window.scrollY;
+    let frame = 0;
+    let gliding = false;
+
+    const glide = () => {
+      const diff = target - window.scrollY;
+      if (Math.abs(diff) < 1) {
+        window.scrollTo({ top: target, behavior: "instant" });
+        gliding = false;
+        return;
+      }
+      const step = diff * 0.07;
+      window.scrollTo({ top: window.scrollY + Math.sign(diff) * Math.max(1, Math.abs(step)), behavior: "instant" });
+      frame = requestAnimationFrame(glide);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
+      event.preventDefault();
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      target = Math.min(Math.max(target + delta * 0.6, 0), root.scrollHeight - window.innerHeight);
+      if (!gliding) {
+        gliding = true;
+        frame = requestAnimationFrame(glide);
+      }
+    };
+
+    const onScroll = () => {
+      if (!gliding) target = window.scrollY;
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+      root.style.scrollBehavior = "";
+    };
+  }, []);
+
   return (
-    <div style={{ background: '#FFF8F0', color: '#2B1B0E' }}>
+    <main className="min-h-screen bg-[#151515] font-sans text-[#f2efe6]">
       <Nav />
       <Hero />
       <ProblemSection />
+      <PhotoBand />
       <HowItWorks />
+      <ClipsSection />
       <SiteConditions />
-      <Categories />
+      <TradesSection />
       <PrivacySection />
+      <FounderSection />
       <CTASection />
       <Footer />
-    </div>
-  )
+    </main>
+  );
 }

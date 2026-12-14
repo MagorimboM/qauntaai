@@ -1,46 +1,35 @@
-// The three pains a quantity surveyor recognises from doing takeoffs by hand.
-// Each one is something Quanta removes: repeated sums, cascading typos, and
-// templates that ignore site conditions.
-const PROBLEMS = [
-  {
-    n: '01',
-    title: "SAME CALCULATION. EVERY JOB.",
-    body: "How many bricks for 40m² of wall? You already know — you've done it a hundred times. But you're still working it out by hand every single time.",
-  },
-  {
-    n: '02',
-    title: 'ONE WRONG NUMBER. CASCADING ERRORS.',
-    body: "Brick count leads to mortar volume leads to delivery quantities. One typo in the spreadsheet and the whole takeoff is off. You don't catch it until the job is short on site.",
-  },
-  {
-    n: '03',
-    title: "GENERIC TEMPLATES DON'T FIT.",
-    body: 'A slab on muddy ground needs geotextile and extra sub-base. A coastal wall needs different mortar. But your spreadsheet has one column for everything.',
-  },
-]
+/*
+ * problemSection.tsx
+ * What it does: three short statements of the problem Quanta solves.
+ * What it's for: sets up why a builder or estimator would want the product, before the photo band and how-it-works.
+ */
 
-export function ProblemSection() {
+import SectionHead from "./SectionHead";
+import deskImage from "@/assets/quanta-desk.png";
+
+export default function ProblemSection() {
   return (
-    <section className="max-w-6xl mx-auto px-6 py-24">
-      <p className="font-mono text-xs mb-4" style={{ color: '#B89B6E' }}>THE PROBLEM</p>
-      <h2
-        className="font-display font-800 leading-none mb-14"
-        style={{ fontSize: 'clamp(32px, 4.5vw, 52px)', color: '#2B1B0E', letterSpacing: '-0.01em' }}
-      >
-        YOU'VE DONE EVERY
-        <br />
-        TAKEOFF TWICE.
-      </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px" style={{ background: '#F3DEC0' }}>
-        {PROBLEMS.map(problem => (
-          <div key={problem.n} className="p-8" style={{ background: '#FFF8F0' }}>
-            <div className="font-mono text-4xl font-400 mb-6" style={{ color: '#F3DEC0' }}>{problem.n}</div>
-            <h3 className="font-display font-700 text-base tracking-wide mb-4" style={{ color: '#2B1B0E' }}>{problem.title}</h3>
-            <p className="text-sm leading-relaxed" style={{ color: '#9C7B4F' }}>{problem.body}</p>
-          </div>
+    <section className="relative border-t border-[#2a2a2a] bg-cover bg-center px-[18px] py-[90px] md:px-[max(24px,calc((100vw-1272px)/2))] md:py-[100px]" style={{ backgroundImage: `url(${deskImage})` }}>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,21,21,.88),rgba(21,21,21,.62))]" />
+      <div className="relative mb-[50px] md:mb-[76px]">
+        <SectionHead label="THE PROBLEM" title="The plan changes. The maths starts again." />
+      </div>
+      <div className="relative grid grid-cols-1 md:ml-[220px] md:grid-cols-3">
+        {[
+          ["01", "Quantifying by hand takes hours", "Working out every material for every part of a build by hand is slow. One element can eat an hour, and the rest of the building is still waiting."],
+          ["02", "What gets missed gets paid for on site", "No one remembers everything. When something is left out of the takeoff, materials arrive late, work stalls, the rest of the schedule slips, and you pay to bring tradies back."],
+          ["03", "Every change means starting over", "When the design changes, even a little, the whole calculation has to be redone. You spend the same hours again, and the work never ends."],
+        ].map(([n, t, c]) => (
+          <article
+            className="grid grid-cols-[40px_1fr] border-t border-[#4a4842] py-[25px] md:block md:min-h-[210px] md:border-l md:border-t-0 md:px-8 md:pb-[18px] md:pt-0"
+            key={n}
+          >
+            <span className="font-mono text-base font-medium text-[#f4e0ad]">{n}</span>
+            <h3 className="mb-2.5 max-w-[260px] text-[22px] leading-[1.18] md:mb-4 md:mt-12 md:text-[25px]">{t}</h3>
+            <p className="col-start-2 text-sm leading-[1.65] text-[#e4dfd2] md:text-[15px] md:col-start-auto">{c}</p>
+          </article>
         ))}
       </div>
     </section>
-  )
+  );
 }

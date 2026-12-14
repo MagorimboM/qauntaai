@@ -1,81 +1,50 @@
-import { CheckIcon } from '@/modules/landing/components/Icons'
+/*
+ * privacySection.tsx
+ * What it does: a privacy statement list on the left and a mock-up of the AI assistant chat on the right.
+ * What it's for: tells visitors how their data is handled and shows what asking the AI looks like.
+ * The privacy statements and AI answer are [placeholders]; only write what is true of the product.
+ */
 
-// Why a quantity surveyor can trust Quanta with their methods. Quantity
-// surveyors move between employers and side jobs, so the pitch is that recipes
-// belong to the person, not the company, and nobody else can see them.
-// TODO :: [backend] The page promises "strictly private". That is only true once
-// every backend route checks the caller owns the company it is asked about.
-// The dashboard and assistant routes do; the rest still need it.
-const POINTS = [
-  "Your templates are yours — built once, usable on any job, for any company or none at all.",
-  "On-site for an employer today, quoting your own job tonight — the same recipes work either way.",
-  'Upload site documents and specs — the AI reads them, nothing else does.',
-  "No public marketplace. No community templates that expose your methods.",
-]
-
-export function PrivacySection() {
+export default function PrivacySection() {
   return (
-    <section className="py-24 max-w-6xl mx-auto px-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <div>
-          <p className="font-mono text-xs mb-4" style={{ color: '#B89B6E' }}>BUILT AROUND YOU</p>
-          <h2
-            className="font-display font-800 leading-none mb-6"
-            style={{ fontSize: 'clamp(32px, 3.5vw, 48px)', color: '#2B1B0E', letterSpacing: '-0.01em' }}
-          >
-            YOUR TEMPLATES.
-            <br />
-            ANY JOB.
-            <br />
-            ANYWHERE.
-          </h2>
-          <p className="text-sm leading-relaxed mb-10" style={{ color: '#9C7B4F' }}>
-            You turn up to a job — maybe it's for a company, maybe it's your own — and realise you need a template for this. That's the moment Quanta is built for. Your recipes belong to you, not your employer, and they're there whether you're on someone else's site or working for yourself after hours.
-          </p>
-          <div className="flex flex-col gap-3">
-            {POINTS.map(point => (
-              <div key={point} className="flex items-start gap-3">
-                <div
-                  className="w-5 h-5 flex-shrink-0 flex items-center justify-center mt-0.5 rounded"
-                  style={{ background: '#FFF3E5', border: '1px solid #F3DEC0', color: '#6B4F2E' }}
-                >
-                  <CheckIcon />
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: '#9C7B4F' }}>{point}</p>
-              </div>
-            ))}
-          </div>
+    <section className="mx-auto grid max-w-[1320px] grid-cols-1 gap-[60px] border-t border-[#2a2a2a] px-[18px] py-[90px] md:grid-cols-[1.1fr_.9fr] md:gap-[100px] md:px-6 md:py-[100px]">
+      <div>
+        <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">PRIVACY AND AI</span>
+        <h2 className="mt-6 max-w-[800px] text-[42px] font-medium leading-none tracking-[-.055em] md:text-[54px]">
+          Useful intelligence. No compromise.
+        </h2>
+        <div className="mt-[52px] border-t border-[#2a2a2a]">
+          {[
+            "[Privacy statement 1]",
+            "[Privacy statement 2]",
+            "[Privacy statement 3]",
+            "Your calculations remain editable and transparent",
+          ].map((x) => (
+            <div key={x} className="border-b border-[#2a2a2a] py-[19px] text-[13px] text-[#bdb9ab]">
+              <span className="mr-[18px] font-mono text-xs text-[#f4e0ad]">✓</span>
+              {x}
+            </div>
+          ))}
         </div>
-
-        <div className="flex flex-col gap-4">
-          {/* AI assistant: answers from the user's own uploaded documents, with the source */}
-          <div style={{ background: '#FFFFFF', border: '1px solid #F3DEC0', borderRadius: '6px', padding: '24px' }}>
-            <div className="font-display font-700 text-sm tracking-widest mb-2" style={{ color: '#2B1B0E' }}>
-              AI DOCUMENT ASSISTANT
-            </div>
-            <p className="text-sm leading-relaxed mb-4" style={{ color: '#9C7B4F' }}>
-              Upload site specs or engineer drawings. Ask natural-language questions. Get answers drawn from your actual project files.
-            </p>
-            <div className="font-mono text-xs p-3 rounded" style={{ background: '#FFEFDD', color: '#9C7B4F', border: '1px solid #F3DEC0' }}>
-              <span style={{ color: '#6B4F2E' }}>&gt; </span>
-              <span style={{ color: '#2B1B0E' }}>What concrete strength is specified for the ground floor slab?</span>
-              <br /><br />
-              <span style={{ color: '#B89B6E' }}>Reading site specification v4.2 …</span>
-              <br />
-              <span style={{ color: '#6B4F2E' }}>32 MPa as per clause 4.3.1, page 12.</span>
-            </div>
-          </div>
-
-          <div style={{ background: '#FFFFFF', border: '1px solid #F3DEC0', borderRadius: '6px', padding: '24px' }}>
-            <div className="font-display font-700 text-sm tracking-widest mb-2" style={{ color: '#2B1B0E' }}>
-              STRICTLY PRIVATE
-            </div>
-            <p className="text-sm leading-relaxed" style={{ color: '#9C7B4F' }}>
-              No other company sees your recipes, your measurements, or your project data. Your takeoff methods are yours — not shared, not benchmarked, not leaked.
-            </p>
-          </div>
+      </div>
+      <div className="min-h-[430px] self-center border border-[#353535] bg-[#1f1f1f] p-[25px] shadow-[0_30px_80px_rgba(0,0,0,.3)] md:min-h-[470px]">
+        <div className="flex justify-between border-b border-[#343434] pb-[22px] font-mono text-[9px]">
+          <b className="text-[#f4e0ad]">QUANTA AI</b>
+          <span className="text-[#7b786f]">PROJECT AWARE</span>
+        </div>
+        <div className="ml-auto mt-[34px] max-w-[82%] bg-[#2a2a2a] p-3.5 text-xs leading-[1.6]">
+          What changed between footing variants?
+        </div>
+        <div className="mt-[34px] grid max-w-[82%] grid-cols-[26px_1fr] gap-[11px] text-xs leading-[1.6]">
+          <span className="grid size-[26px] place-items-center bg-[#f4e0ad] font-mono text-[11px] text-[#181714]">Q</span>
+          <p>[AI answer shown here]</p>
+        </div>
+        <div className="ml-[37px] mt-4 font-mono text-[8px] text-[#77736a]">[SOURCES]</div>
+        <div className="mt-16 flex h-12 items-center justify-between border border-[#3b3b3b] px-[15px] text-[11px] text-[#6f6c65]">
+          Ask about this project…
+          <b className="grid size-[25px] place-items-center bg-[#f4e0ad] text-[#181714]">↑</b>
         </div>
       </div>
     </section>
-  )
+  );
 }

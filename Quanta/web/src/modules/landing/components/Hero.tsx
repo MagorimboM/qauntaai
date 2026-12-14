@@ -1,277 +1,55 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
-import {
-  DEMO_RECIPE,
-  DEMO_MEASUREMENT,
-  HERO_STATS,
-} from "@/modules/landing/auth/utils/data";
-import { fmt, typeTag, typeColor } from "@/modules/landing/components/Utils";
-import { ArrowRightIcon } from "@/modules/landing/components/Icons";
+/*
+ * hero.tsx
+ * What it does: the first screen of the landing page. A faint house floor plan sits behind the headline,
+ * with a sample recipe card floating on the right.
+ * What it's for: the main message and the two calls to action (Register, Watch it work).
+ */
 
-// Measurements the demo cycles through until the visitor types their own
-const DEMO_MEASUREMENTS = [DEMO_MEASUREMENT, 65.2, 28.5, 52.0];
-const DEMO_CYCLE_MS = 2200;
+import RecipeCard from "./RecipeCard";
+import { PlayButton } from "./LandingIcon";
+import planImage from "@/assets/quanta-plan.png";
 
-// The product in miniature: a brick wall recipe (per 1 m²) and one measurement.
-// Every quantity below is the recipe line multiplied by that measurement.
-// It cycles through example measurements by itself; the moment the visitor
-// clicks the box or types, it stops and follows what they enter.
-// Needs the pulseDemo and count-animate styles from the landing page CSS.
-function HeroDemo() {
-  const [area, setArea] = useState(DEMO_MEASUREMENT);
-  // Changing this key remounts the result rows, which replays their count-up animation
-  const [animationKey, setAnimationKey] = useState(0);
-  const [isAuto, setIsAuto] = useState(true);
-
-  useEffect(() => {
-    if (!isAuto) return;
-    let index = 0;
-    const interval = setInterval(() => {
-      index = (index + 1) % DEMO_MEASUREMENTS.length;
-      setArea(DEMO_MEASUREMENTS[index]);
-      setAnimationKey((key) => key + 1);
-    }, DEMO_CYCLE_MS);
-    return () => clearInterval(interval);
-  }, [isAuto]);
-
+export default function Hero() {
   return (
-    <div
-      style={{
-        background: "#FFFFFF",
-        border: "1px solid #F3DEC0",
-        borderRadius: "6px",
-        overflow: "hidden",
-      }}
-    >
-      {/* Header */}
-      <div className="px-5 py-4" style={{ borderBottom: "1px solid #F3DEC0" }}>
-        <div className="flex items-center justify-between mb-0.5">
-          <span
-            className="font-display font-700 text-sm tracking-widest"
-            style={{ color: "#2B1B0E" }}
-          >
-            {DEMO_RECIPE.name.toUpperCase()}
-          </span>
-          <div className="flex items-center gap-2">
-            {isAuto && (
-              <span
-                className="flex items-center gap-1.5 font-mono text-xs"
-                style={{ color: "#B89B6E" }}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{
-                    background: "#9C7B4F",
-                    animation: "pulseDemo 1.8s ease-in-out infinite",
-                  }}
-                />
-                LIVE
-              </span>
-            )}
-            <span
-              className="font-mono text-xs px-2 py-0.5"
-              style={{ background: "#F3DEC0", color: "#9C7B4F" }}
-            >
-              RECIPE
-            </span>
-          </div>
-        </div>
-        <p className="font-mono text-xs" style={{ color: "#B89B6E" }}>
-          {DEMO_RECIPE.category} · per {DEMO_RECIPE.unit}
+    <section className="relative mx-auto block min-h-[900px] max-w-[1320px] overflow-hidden border-b border-[#2a2a2a] px-[18px] pt-[86px] md:flex md:min-h-[640px] md:items-center md:px-6 md:pt-0">
+      <div className="absolute -left-[120px] -right-[220px] bottom-0 top-[210px] bg-cover bg-[position:60%_center] bg-no-repeat md:inset-0 md:bg-[position:right_center]" style={{ backgroundImage: `url(${planImage})` }} />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#151515_0%,rgba(21,21,21,.92)_40%,rgba(21,21,21,.35)_69%,#151515_100%)] md:bg-[linear-gradient(90deg,#151515_5%,rgba(21,21,21,.96)_33%,rgba(21,21,21,.25)_70%,rgba(21,21,21,.08)_100%),linear-gradient(0deg,#151515,transparent_22%,transparent_82%,rgba(21,21,21,.65))]" />
+      <div className="relative z-[2] md:w-[720px] md:pb-[38px]">
+        <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
+          AI-POWERED QUANTITY TAKEOFF
+        </span>
+        <h1 className="mb-6 mt-5 text-[47px] font-medium leading-[.98] tracking-[-.064em] md:mb-7 md:mt-[26px] md:text-[length:clamp(58px,5.65vw,82px)] md:leading-[.97]">
+          Measure once.
+          <br />
+          <em className="not-italic text-[#f4e0ad]">Quanta calculates</em>
+          <br />
+          everything else.
+        </h1>
+        <p className="max-w-[340px] text-sm leading-[1.6] text-[#bdb9ab] md:max-w-[540px] md:text-base md:leading-[1.65]">
+          Turn marked-up plans into precise material quantities. Draw it, define how it is built, and let Quanta do the maths.
         </p>
-      </div>
-
-      {/* The recipe: what goes into 1 unit of work.
-          Units are stored as "total unit/measurement unit"; only the first part is shown. */}
-      <div className="px-5 py-3" style={{ borderBottom: "1px solid #F3DEC0" }}>
-        <p className="font-mono text-xs mb-2" style={{ color: "#B89B6E" }}>
-          PER 1 {DEMO_RECIPE.unit}
-        </p>
-        {DEMO_RECIPE.items.map((item: any) => (
-          <div
-            key={item.name}
-            className="flex items-center justify-between py-1"
+        <div className="mt-[30px] flex w-full flex-col items-stretch gap-2.5 md:mt-10 md:w-auto md:flex-row">
+          <a
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
+            href="/register"
           >
-            <div className="flex items-center gap-2">
-              <span
-                className="font-mono text-xs w-7"
-                style={{ color: typeColor(item.type) }}
-              >
-                {typeTag(item.type)}
-              </span>
-              <span className="text-sm" style={{ color: "#6B4F2E" }}>
-                {item.name}
-              </span>
-            </div>
-            <span className="font-mono text-xs" style={{ color: "#B89B6E" }}>
-              {item.qty} {item.unit.split("/")[0]}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* The one measurement the user enters */}
-      <div className="px-5 py-4" style={{ borderBottom: "1px solid #F3DEC0" }}>
-        <p className="font-mono text-xs mb-2" style={{ color: "#B89B6E" }}>
-          MEASUREMENT
-        </p>
-        <div className="flex items-center gap-3">
-          <input
-            type="number"
-            value={area}
-            onFocus={() => setIsAuto(false)}
-            onChange={(e) => {
-              setIsAuto(false);
-              const n = parseFloat(e.target.value);
-              if (!isNaN(n) && n >= 0) {
-                setArea(n);
-                setAnimationKey((key) => key + 1);
-              }
-            }}
-            className="font-mono text-2xl font-500 w-28 bg-transparent outline-none text-right border-b pb-1"
-            style={{ color: "#2B1B0E", borderColor: "#F3DEC0" }}
-            min="0"
-            step="0.1"
-          />
-          <span
-            className="font-display font-600 text-lg"
-            style={{ color: "#9C7B4F" }}
+            REGISTER ↗
+          </a>
+          <a
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-[#4a4842] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#f2efe6] transition-colors hover:border-[#f4e0ad] hover:text-[#f4e0ad]"
+            href="#clips"
           >
-            {DEMO_RECIPE.unit}
-          </span>
+            <PlayButton small /> WATCH IT WORK
+          </a>
         </div>
       </div>
-
-      {/* The result: every recipe line multiplied by the measurement */}
-      <div className="px-5 py-4">
-        <p className="font-mono text-xs mb-3" style={{ color: "#9C7B4F" }}>
-          QUANTITIES
-        </p>
-        {DEMO_RECIPE.items.map((item: any) => (
-          <div
-            key={`${animationKey}-${item.name}`}
-            className="flex items-center justify-between py-1 count-animate"
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className="font-mono text-xs w-7"
-                style={{ color: typeColor(item.type) }}
-              >
-                {typeTag(item.type)}
-              </span>
-              <span className="text-sm" style={{ color: "#6B4F2E" }}>
-                {item.name}
-              </span>
-            </div>
-            <span
-              className="font-mono font-500 text-sm"
-              style={{ color: "#2B1B0E" }}
-            >
-              {fmt(item.qty * area)}{" "}
-              <span style={{ color: "#B89B6E", fontSize: "11px" }}>
-                {item.unit.split("/")[0]}
-              </span>
-            </span>
-          </div>
-        ))}
+      <div className="absolute right-[14px] top-[530px] z-[3] origin-top-right scale-[.78] md:right-[38px] md:top-[40px] md:rotate-1 md:scale-100">
+        <RecipeCard />
       </div>
-    </div>
-  );
-}
-
-// First screen of the landing page: the promise (measure once), the single
-// call to action (register), and the demo that proves it.
-export function Hero() {
-  const navigate = useNavigate();
-
-  return (
-    <section className="relative min-h-screen flex flex-col justify-center pt-14">
-      <div className="max-w-6xl mx-auto px-6 w-full grid grid-cols-1 md:grid-cols-2 gap-16 items-center py-24">
-        <div>
-          <div
-            className="inline-flex items-center gap-2 text-xs font-mono mb-8 px-3 py-1.5 rounded"
-            style={{ border: "1px solid #F3DEC0", color: "#9C7B4F" }}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: "#B89B6E" }}
-            />
-            QUANTITY TAKEOFF SOFTWARE
-          </div>
-
-          <h1
-            className="font-display font-900 leading-none mb-6"
-            style={{
-              fontSize: "clamp(48px, 6.5vw, 80px)",
-              color: "#2B1B0E",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            MEASURE ONCE.
-            <br />
-            QUANTA
-            <br />
-            CALCULATES
-            <br />
-            EVERYTHING ELSE.
-          </h1>
-
-          <p
-            className="text-base mb-8 max-w-md leading-relaxed"
-            style={{ color: "#9C7B4F" }}
-          >
-            Build a recipe for each type of work. Enter one measurement on site.
-            Get every material quantity, labour hour, and overhead worked out
-            automatically.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            {/* The one orange element in this section: the action we want */}
-            <button
-              onClick={() => navigate("/register")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 font-display font-700 text-sm tracking-widest transition-all duration-150 rounded cursor-pointer"
-              style={{ background: "#FF6B35", color: "#FFFFFF" }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = "#E85A28")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "#FF6B35")
-              }
-            >
-              REGISTER <ArrowRightIcon />
-            </button>
-            <a
-              href="#how-it-works"
-              className="text-sm transition-opacity hover:opacity-70"
-              style={{ color: "#B89B6E" }}
-            >
-              See how it works →
-            </a>
-          </div>
-
-          <div
-            className="flex items-center gap-10 mt-12 pt-8"
-            style={{ borderTop: "1px solid #F3DEC0" }}
-          >
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label}>
-                <div
-                  className="font-display font-800 text-xl"
-                  style={{ color: "#2B1B0E" }}
-                >
-                  {stat.value}
-                </div>
-                <div className="text-xs" style={{ color: "#B89B6E" }}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="w-full max-w-md mx-auto md:mx-0 md:ml-auto">
-          <HeroDemo />
-        </div>
+      <div className="absolute bottom-7 right-6 hidden gap-[34px] font-mono text-[10px] text-[#777369] md:flex">
+        <span>01 / DRAW</span>
+        <span>02 / DEFINE</span>
+        <span>03 / QUANTIFY</span>
       </div>
     </section>
   );

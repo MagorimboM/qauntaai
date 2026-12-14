@@ -1,41 +1,32 @@
-import { useNavigate } from 'react-router'
+/*
+ * ctaSection.tsx
+ * What it does: a full-width photo with the closing message and a Register button.
+ * What it's for: the last call to action before the footer. The image file /assets/quanta-site.png must be added.
+ */
 
-// The closing ask at the bottom of the page. Same single action as the hero:
-// register.
-export function CTASection() {
-  const navigate = useNavigate()
+import siteImage from "@/assets/quanta-site.png";
 
+export default function CTASection() {
   return (
-    <section id="cta" className="py-32" style={{ background: '#FFFFFF' }}>
-      <div className="max-w-2xl mx-auto px-6 text-center">
-        <h2
-          className="font-display font-900 leading-none mb-6"
-          style={{ fontSize: 'clamp(44px, 6vw, 80px)', color: '#2B1B0E', letterSpacing: '-0.02em' }}
-        >
-          STOP DOING
+    <section className="relative flex h-[650px] items-center bg-cover bg-[position:65%_center] md:h-[620px] md:bg-center" style={{ backgroundImage: `url(${siteImage})` }}>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,10,.9),rgba(10,10,10,.25)),linear-gradient(0deg,rgba(10,10,10,.75),transparent)] md:bg-[linear-gradient(90deg,rgba(10,10,10,.8),rgba(10,10,10,.05)),linear-gradient(0deg,rgba(10,10,10,.55),transparent)]" />
+      <div className="relative mx-auto w-[calc(100%-36px)] md:w-[min(1272px,calc(100%-48px))]">
+        <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">EARLY ACCESS</span>
+        <h2 className="my-[30px] text-[62px] font-medium leading-[.9] tracking-[-.07em] md:text-[length:clamp(70px,8vw,116px)] md:leading-[.85]">
+          Stop doing
           <br />
-          THE MATHS
-          <br />
-          TWICE.
+          the maths twice.
         </h2>
-        <p className="text-sm mb-10 max-w-md mx-auto leading-relaxed" style={{ color: '#9C7B4F' }}>
-          Create your account and start building your own recipe library today.
+        <p className="mb-8 max-w-[460px] leading-[1.6] text-[#c2beb3]">
+          Join the builders and estimators shaping the next generation of takeoff.
         </p>
-
-        <button
-          onClick={() => navigate('/register')}
-          className="px-6 py-3 font-display font-700 text-sm tracking-widest rounded transition-colors duration-150 cursor-pointer"
-          style={{ background: '#FF6B35', color: '#FFFFFF' }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#E85A28')}
-          onMouseLeave={e => (e.currentTarget.style.background = '#FF6B35')}
+        <a
+          className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
+          href="/register"
         >
-          REGISTER
-        </button>
-
-        <p className="mt-5 font-mono text-xs" style={{ color: '#B89B6E' }}>
-          No spam. No sales calls. Just Quanta.
-        </p>
+          REGISTER ↗
+        </a>
       </div>
     </section>
-  )
+  );
 }

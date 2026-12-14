@@ -1,24 +1,25 @@
-import { useNavigate } from 'react-router'
+/*
+ * footer.tsx
+ * What it does: the bottom of the landing page with the wordmark, section links and copyright line.
+ * What it's for: closes the page and repeats the main section links. The copyright text is a [placeholder].
+ */
 
-// Page footer. "Log in" is the second place (after the nav) a returning user can sign in.
-export function Footer() {
-  const navigate = useNavigate()
-
+export default function Footer() {
   return (
-    <footer className="py-8" style={{ background: '#FFF8F0', borderTop: '1px solid #FFFFFF' }}>
-      <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="font-display font-800 text-base tracking-widest" style={{ color: '#2B1B0E' }}>QUANTA</div>
-        <p className="font-mono text-xs" style={{ color: '#B89B6E' }}>
-          © {new Date().getFullYear()} Quanta. Quantity takeoff software.
-        </p>
-        {/* TODO :: [content] Privacy, Terms and Contact pages don't exist yet; these links go nowhere */}
-        <div className="flex items-center gap-6 font-mono text-xs" style={{ color: '#B89B6E' }}>
-          <button onClick={() => navigate('/login')} className="hover:opacity-70 transition-opacity cursor-pointer">Log in</button>
-          <a href="#" className="hover:opacity-70 transition-opacity">Privacy</a>
-          <a href="#" className="hover:opacity-70 transition-opacity">Terms</a>
-          <a href="#" className="hover:opacity-70 transition-opacity">Contact</a>
-        </div>
+    <footer className="mx-auto flex max-w-[1320px] flex-col items-start gap-[34px] px-[18px] py-[55px] md:grid md:min-h-[220px] md:grid-cols-[1fr_auto_1fr] md:items-center md:px-6 md:py-0">
+      <a className="text-xl font-semibold tracking-[-.04em]" href="/">
+        QUANTA<span className="text-[#f4e0ad]">.</span>
+      </a>
+      <div className="flex flex-wrap gap-x-7 gap-y-[18px] text-[11px] text-[#a8a496] md:gap-[30px]">
+        <a href="#process">How it works</a>
+        <a href="#trades">Trades</a>
+        <a href="#story">Our story</a>
       </div>
+      <p className="font-mono text-[8px] leading-[1.8] text-[#716e67] md:justify-self-end md:text-right">
+        © [YEAR] [COMPANY NAME]
+        <br />
+        [CITY, COUNTRY]
+      </p>
     </footer>
-  )
+  );
 }
