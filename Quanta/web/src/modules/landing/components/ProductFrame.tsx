@@ -6,7 +6,6 @@
  */
 
 import RecipeCard from "./RecipeCard";
-import planImage from "@/assets/quanta-measure.jpg";
 import QuantitiesTable from "@/modules/landing/components/quantitiesTable"
 
 import measuringImage from "@/assets/measuring-plan.png";
