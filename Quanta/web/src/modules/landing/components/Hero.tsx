@@ -37,7 +37,7 @@ export default function Hero() {
           </a>
           <a
             className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-[#4a4842] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#f2efe6] transition-colors hover:border-[#f4e0ad] hover:text-[#f4e0ad]"
-            href="#clips"
+            href="#process"
           >
             <PlayButton small /> WATCH IT WORK
           </a>

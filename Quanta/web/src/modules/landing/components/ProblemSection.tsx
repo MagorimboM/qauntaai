@@ -9,7 +9,7 @@ import deskImage from "@/assets/quanta-desk.png";
 
 export default function ProblemSection() {
   return (
-    <section className="relative border-t border-[#2a2a2a] bg-cover bg-center px-[18px] py-[90px] md:px-[max(24px,calc((100vw-1272px)/2))] md:py-[100px]" style={{ backgroundImage: `url(${deskImage})` }}>
+    <section className="relative bg-cover bg-center px-[18px] py-[90px] md:px-[max(24px,calc((100vw-1272px)/2))] md:py-[100px]" style={{ backgroundImage: `url(${deskImage})` }}>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,21,21,.88),rgba(21,21,21,.62))]" />
       <div className="relative mb-[50px] md:mb-[76px]">
         <SectionHead label="THE PROBLEM" title="The plan changes. The maths starts again." />

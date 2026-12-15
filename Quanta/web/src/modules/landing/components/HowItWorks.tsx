@@ -51,6 +51,14 @@ export default function HowItWorks() {
           </article>
         ))}
       </div>
+      <div className="mt-[60px] md:mt-[90px]">
+        <a
+          className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
+          href="/register"
+        >
+          REGISTER ↗
+        </a>
+      </div>
     </section>
   );
 }

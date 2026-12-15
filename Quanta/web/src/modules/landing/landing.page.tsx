@@ -6,7 +6,6 @@
 
 import Nav from "@/modules/landing/components/Nav";
 import Hero from "@/modules/landing/components/Hero";
-import ClipsSection from "@/modules/landing/components/ClipSection";
 import ProblemSection from "@/modules/landing/components/ProblemSection";
 import PhotoBand from "@/modules/landing/components/PhotoBand";
 import HowItWorks from "@/modules/landing/components/HowItWorks";
@@ -18,7 +17,7 @@ import CTASection from "@/modules/landing/components/CTASection";
 import Footer from "@/modules/landing/components/Footer";
 import {useEffect} from "react"
 
-export function LandingPage() {
+export default function LandingPage() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.documentElement;
@@ -71,7 +70,6 @@ export function LandingPage() {
       <ProblemSection />
       <PhotoBand />
       <HowItWorks />
-      <ClipsSection />
       <SiteConditions />
       <TradesSection />
       <PrivacySection />

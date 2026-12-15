@@ -26,6 +26,12 @@ export default function PrivacySection() {
             </div>
           ))}
         </div>
+        <a
+          className="mt-10 inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
+          href="/register"
+        >
+          REGISTER ↗
+        </a>
       </div>
       <div className="min-h-[430px] self-center border border-[#353535] bg-[#1f1f1f] p-[25px] shadow-[0_30px_80px_rgba(0,0,0,.3)] md:min-h-[470px]">
         <div className="flex justify-between border-b border-[#343434] pb-[22px] font-mono text-[9px]">

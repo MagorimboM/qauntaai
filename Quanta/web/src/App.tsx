@@ -10,7 +10,7 @@ import { Routes, Route, Navigate, Outlet } from "react-router";
 import { useAuth } from "@clerk/react";
 import { WorksSpaceShell } from "@/common/components/WorksSpaceShell";
 import { GlobalErrorComp } from "@/common/components/globalError";
-import { LandingPage } from "@/modules/landing/landing.page";
+import  LandingPage  from "@/modules/landing/landing.page";
 import { RegisterPage } from "@/modules/landing/auth/register/RegisterPage";
 import { LoginPage } from "@/modules/landing/auth/login/LoginPage";
 import { WorkspaceSwitcherPage } from "@/modules/workspaceSwitcher/workspace.page";
