@@ -10,7 +10,7 @@ import { Routes, Route, Navigate, Outlet } from "react-router";
 import { useAuth } from "@clerk/react";
 import { WorksSpaceShell } from "@/common/components/WorksSpaceShell";
 import { GlobalErrorComp } from "@/common/components/globalError";
-import  LandingPage  from "@/modules/landing/landing.page";
+import LandingPage from "@/modules/landing/landing.page";
 import { RegisterPage } from "@/modules/landing/auth/register/RegisterPage";
 import { LoginPage } from "@/modules/landing/auth/login/LoginPage";
 import { WorkspaceSwitcherPage } from "@/modules/workspaceSwitcher/workspace.page";
@@ -20,6 +20,8 @@ import { RecipeLibraryPage } from "@/modules/recipeLibrary/recipeLibrary.page";
 import { BillOfQuantsPage } from "@/modules/quantityTakeoff/quantityTakeOff.page";
 import { SettingsPage } from "@/modules/settings/settings.page";
 import { ensureScopeBelongsTo } from "@/common/storage/activeScope";
+import { TermsPage } from "@/modules/landing/terms.page";
+import { PrivacyPage } from "@/modules/landing/privacy.page";
 
 // The frame (sidebar and top bar) shared by every page inside a workspace. As a
 // layout route it stays mounted while the user moves between pages, so the
@@ -62,6 +64,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
       </Routes>
     );
   }
@@ -78,7 +82,10 @@ function App() {
         <Route element={<WorkspaceLayout />}>
           <Route path="/dashboard" element={<DashBoardPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/bill-of-quants" element={<BillOfQuantsPage />} />
+          <Route
+            path="/projects/bill-of-quants"
+            element={<BillOfQuantsPage />}
+          />
           <Route path="/recipes" element={<RecipeLibraryPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
