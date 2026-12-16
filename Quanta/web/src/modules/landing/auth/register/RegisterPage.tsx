@@ -1,98 +1,36 @@
+/*
+ * register.page.tsx
+ * What it does: the register page. Left: the form. Right: a site photo with "Good call. You're about to stop doing the maths
+ * twice." and three short promises. Sign-up runs in two steps because Clerk verifies every email address:
+ *   1. details: name, email, password. Clerk creates a pending sign-up and emails a 6-digit code.
+ *   2. code: the person types the code. Clerk then creates the account and starts a session, and they go to the workspace
+ *      switcher, where a new user with no workspaces is asked to create their first one.
+ * Our own users table is not written from this page. Clerk's webhook creates the matching row (see the backend AuthService).
+ * What it's for: new users creating their Quanta account.
+ */
+
+// TODO :: [clerk] confirm first and last name reach Clerk with signUp.password()
+// (open a new user in the Clerk dashboard and check). The local users row is
+// filled from Clerk by the webhook, so empty names there would trace back to here.
+// TODO :: [backend] That row can arrive a moment after the first request from
+// the switcher. If the backend can't find the user yet, create it on that first
+// request instead of failing with "not found".
+
 import { useState } from "react";
 import { useSignUp } from "@clerk/react";
 import { useNavigate } from "react-router";
 import { AuthLayout } from "@/modules/landing/auth/components/authLayout";
 import { AuthField } from "@/modules/landing/auth/components/authField";
+import { AuthCodeField } from "@/modules/landing/auth/components/authCodeField";
 import { LoadingModal } from "@/common/components/loadingModal";
 import { readableError } from "@/modules/landing/auth/authErrors";
 import type {
   RegisterRequest,
   VerifyEmailCodeRequest,
-} from "@/modules/landing/auth/contracts/landing.request.contracts"
+} from "@/modules/landing/auth/contracts/landing.request.contracts";
+import registerImage from "@/assets/quanta-register.png";
 import { clearActiveScope } from "@/common/storage/activeScope";
 
-// TODO :: [clerk] confirm first and last name reach Clerk with signUp.password()
-// (open a new user in the Clerk dashboard and check). The local users row is
-// filled from Clerk by the webhook, so empty names there would trace back to here.
-
-// What a new user is promised. Each one maps to a real feature of the app.
-const BENEFITS = [
-  {
-    title: "Get it out the door sooner",
-    body: "One measurement, every ingredient calculated at once, instead of the same multiplication repeated per material.",
-  },
-  {
-    title: "Stop hunting through specs",
-    body: "Upload a document, ask the AI assistant your question, get the answer with the source. No more losing an hour searching through for one clause.",
-  },
-  {
-    title: "Build it once, use it everywhere",
-    body: "Your recipes belong to you, not your employer. Create them once, reuse them on any job, for any company or none at all.",
-  },
-  {
-    title: "The right recipe for the right ground",
-    body: "Keep site-specific variants ready to go, so you're never over-ordering or coming up short on materials.",
-  },
-];
-
-// Left column: what the person gets by signing up.
-function RegisterIntro() {
-  return (
-    <>
-      <p className="mb-2 font-mono text-xs text-muted-foreground">
-        YOU'RE ABOUT TO SAVE YOURSELF SOME TIME
-      </p>
-      <h1
-        className="mb-3 font-display font-800 leading-tight text-foreground"
-        style={{ fontSize: "clamp(24px, 2.5vw, 32px)", letterSpacing: "-0.01em" }}
-      >
-        Good call.
-        <br />
-        Here's what you're getting.
-      </h1>
-      <p className="mb-6 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        Less time on quants means more time to yourself. That's the whole point
-        of Quanta, and it starts the moment you create your first recipe.
-      </p>
-
-      <div className="flex flex-col gap-4">
-        {BENEFITS.map((benefit, index) => (
-          <div key={benefit.title} className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary font-mono text-xs font-medium text-primary">
-              {index + 1}
-            </div>
-            <div>
-              <p className="font-display font-700 text-xs text-foreground sm:text-sm">
-                {benefit.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
-                {benefit.body}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-const submitButtonClass =
-  "mt-1 w-full rounded-md bg-primary px-4 py-2 font-mono text-xs font-medium text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
-
-/**
- * Sign-up, in two steps because Clerk verifies every email address:
- *   1. details: name, email, password. Clerk creates a pending sign-up and
- *      emails a 6-digit code.
- *   2. code: the person types the code. Clerk then creates the account and
- *      starts a session, and they go to the workspace switcher, where a new
- *      user with no workspaces is asked to create their first one.
- *
- * Our own users table is not written from this page. Clerk's webhook creates
- * the matching row (see the backend AuthService).
- * TODO :: [backend] That row can arrive a moment after the first request from
- * the switcher. If the backend can't find the user yet, create it on that first
- * request instead of failing with "not found".
- */
 export function RegisterPage() {
   const navigate = useNavigate();
   const { signUp } = useSignUp();
@@ -108,6 +46,13 @@ export function RegisterPage() {
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // 0 = empty, 1 = weak, 2 = fair, 3 = strong. Only a hint; Clerk enforces the real rules.
+  const strength = form.password
+    ? 1 +
+      Number(form.password.length >= 8) +
+      Number(form.password.length >= 8 && /[A-Z]/.test(form.password) && /[^a-z]/i.test(form.password))
+    : 0;
 
   function updateField(field: keyof RegisterRequest, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -189,109 +134,193 @@ export function RegisterPage() {
 
   return (
     <>
-      <AuthLayout intro={<RegisterIntro />}>
+      <AuthLayout
+        side="right"
+        image={registerImage}
+        imageAlt="Builder in a hard hat holding plans at a timber-framed construction site"
+        imagePosition="50% 25%"
+        intro={
+          <>
+            <h2 className="max-w-[600px] text-[clamp(2.15rem,4vw,3.7rem)] font-semibold leading-[1.02] tracking-[-.055em]">
+              Good call.
+              <br />
+              <span className="text-[#f4e0ad]">You're about to stop doing the maths twice.</span>
+            </h2>
+            <p className="mt-5 text-sm leading-relaxed text-[#e4dfd0] lg:text-base">
+              Measure once. Build your recipes once. Take them everywhere.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {["Quantities in minutes", "Nothing missed", "Your recipes, yours"].map((chip) => (
+                <li
+                  key={chip}
+                  className="rounded-[2px] border border-[#f4e0ad] bg-[#151515]/70 px-3 py-2 font-mono text-xs text-[#f4e0ad]"
+                >
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          </>
+        }
+      >
         {!awaitingCode ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleRegister();
-            }}
-            className="flex flex-col gap-3"
-          >
-            <div className="flex flex-col gap-0.5 border-b pb-2">
-              <h2 className="font-display text-base font-semibold text-foreground">
-                Create an account
-              </h2>
-              <p className="font-mono text-xs text-muted-foreground">
-                Get started with Quanta
-              </p>
-            </div>
+          <>
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+              CREATE YOUR ACCOUNT
+            </p>
+            <h1 className="mb-2 text-[38px] font-semibold leading-[1.04] tracking-[-.055em] lg:text-[46px]">
+              Get started.
+            </h1>
+            <p className="mb-6 text-sm leading-relaxed text-[#bdb9ab]">Set up your Quanta account.</p>
 
-            {errorMessage ? (
-              <p className="font-mono text-xs text-destructive">{errorMessage}</p>
-            ) : null}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleRegister();
+              }}
+              className="grid gap-4"
+            >
+              {errorMessage ? (
+                <p
+                  role="alert"
+                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                >
+                  {errorMessage}
+                </p>
+              ) : null}
 
-            <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <AuthField
+                  label="First name"
+                  title="register-first-name"
+                  autoComplete="given-name"
+                  placeholder="First name"
+                  value={form.firstName}
+                  onChange={(value) => updateField("firstName", value)}
+                />
+                <AuthField
+                  label="Last name"
+                  title="register-last-name"
+                  autoComplete="family-name"
+                  placeholder="Last name"
+                  value={form.lastName}
+                  onChange={(value) => updateField("lastName", value)}
+                />
+              </div>
               <AuthField
-                label="First name"
-                title="register-first-name"
-                autoComplete="given-name"
-                value={form.firstName}
-                onChange={(value) => updateField("firstName", value)}
+                label="Work email"
+                title="register-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
+                value={form.email}
+                onChange={(value) => updateField("email", value)}
               />
-              <AuthField
-                label="Last name"
-                title="register-last-name"
-                autoComplete="family-name"
-                value={form.lastName}
-                onChange={(value) => updateField("lastName", value)}
-              />
-            </div>
-            <AuthField
-              label="Email"
-              title="register-email"
-              type="email"
-              autoComplete="email"
-              value={form.email}
-              onChange={(value) => updateField("email", value)}
-            />
-            <AuthField
-              label="Password"
-              title="register-password"
-              type="password"
-              autoComplete="new-password"
-              value={form.password}
-              onChange={(value) => updateField("password", value)}
-            />
+              <div>
+                <AuthField
+                  label="Password"
+                  title="register-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  value={form.password}
+                  onChange={(value) => updateField("password", value)}
+                />
+                <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-1.5">
+                  {[1, 2, 3].map((level) => (
+                    <span
+                      key={level}
+                      className={`h-0.5 ${
+                        level <= strength
+                          ? strength === 1
+                            ? "bg-[#ff9f95]"
+                            : "bg-[#f4e0ad]"
+                          : "bg-[#47443d]"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-[#bdb9ab]">
+                  Password strength: {["not set", "weak", "fair", "strong"][strength]}
+                </p>
+              </div>
 
-            <button type="submit" disabled={isSubmitting} className={submitButtonClass}>
-              {isSubmitting ? "Creating account..." : "Create account"}
-            </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  "REGISTERING…"
+                ) : (
+                  <>
+                    REGISTER
+                    <span aria-hidden="true" className="absolute right-4 text-lg">
+                      ↗
+                    </span>
+                  </>
+                )}
+              </button>
+            </form>
 
-            <p className="text-center font-mono text-xs text-muted-foreground">
+            <p className="mt-4 text-center text-sm text-[#bdb9ab]">
               Already have an account?{" "}
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="font-medium text-foreground underline cursor-pointer"
+                className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
               >
                 Log in
               </button>
             </p>
-          </form>
+          </>
         ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleVerifyCode();
-            }}
-            className="flex flex-col gap-3"
-          >
-            <div className="flex flex-col gap-0.5 border-b pb-2">
-              <h2 className="font-display text-base font-semibold text-foreground">
-                Check your email
-              </h2>
-              <p className="font-mono text-xs text-muted-foreground">
-                Enter the code we just sent to {form.email.trim()}
-              </p>
-            </div>
+          <>
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+              VERIFY YOUR EMAIL
+            </p>
+            <h1 className="mb-2 text-[38px] font-semibold leading-[1.04] tracking-[-.055em] lg:text-[46px]">
+              Check your email
+            </h1>
+            <p className="mb-6 mt-4 break-words text-sm leading-relaxed text-[#bdb9ab]">
+              Enter the six-digit verification code for{" "}
+              <strong className="text-[#f2efe6]">{form.email.trim()}</strong>.
+            </p>
 
-            {errorMessage ? (
-              <p className="font-mono text-xs text-destructive">{errorMessage}</p>
-            ) : null}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleVerifyCode();
+              }}
+              className="grid gap-4"
+            >
+              {errorMessage ? (
+                <p
+                  role="alert"
+                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                >
+                  {errorMessage}
+                </p>
+              ) : null}
 
-            <AuthField
-              label="Verification code"
-              title="register-verification-code"
-              autoComplete="one-time-code"
-              value={verification.code}
-              onChange={(value) => setVerification({ code: value })}
-            />
+              <AuthCodeField
+                label="Verification code"
+                title="register-verification-code"
+                invalid={Boolean(errorMessage)}
+                value={verification.code}
+                onChange={(value) => setVerification({ code: value })}
+              />
 
-            <button type="submit" disabled={isSubmitting} className={submitButtonClass}>
-              {isSubmitting ? "Verifying..." : "Verify and finish"}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? "VERIFYING…" : "VERIFY AND FINISH"}
+              </button>
+            </form>
+          </>
         )}
       </AuthLayout>
 

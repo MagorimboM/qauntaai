@@ -5,6 +5,7 @@
  */
 
 import siteImage from "@/assets/quanta-site.png";
+import { Link } from "react-router";
 
 export default function CTASection() {
   return (
@@ -20,12 +21,12 @@ export default function CTASection() {
         <p className="mb-8 max-w-[460px] leading-[1.6] text-[#c2beb3]">
           Join the builders and estimators shaping the next generation of takeoff.
         </p>
-        <a
+        <Link
           className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
-          href="/register"
+          to="/register"
         >
           REGISTER ↗
-        </a>
+        </Link>
       </div>
     </section>
   );

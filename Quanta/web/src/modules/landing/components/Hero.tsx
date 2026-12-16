@@ -8,6 +8,7 @@
 import RecipeCard from "./RecipeCard";
 import { PlayButton } from "./LandingIcon";
 import planImage from "@/assets/quanta-plan.png";
+import { Link } from "react-router";
 
 export default function Hero() {
   return (
@@ -25,16 +26,17 @@ export default function Hero() {
           <br />
           everything else.
         </h1>
+        <p className="-mt-2 mb-5 text-sm font-medium text-[#f4e0ad] md:mb-6 md:text-base">Built by a quantity surveyor.</p>
         <p className="max-w-[340px] text-sm leading-[1.6] text-[#bdb9ab] md:max-w-[540px] md:text-base md:leading-[1.65]">
           Turn marked-up plans into precise material quantities. Draw it, define how it is built, and let Quanta do the maths.
         </p>
         <div className="mt-[30px] flex w-full flex-col items-stretch gap-2.5 md:mt-10 md:w-auto md:flex-row">
-          <a
+          <Link
             className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
-            href="/register"
+            to="/register"
           >
             REGISTER ↗
-          </a>
+          </Link>
           <a
             className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-[#4a4842] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#f2efe6] transition-colors hover:border-[#f4e0ad] hover:text-[#f4e0ad]"
             href="#process"

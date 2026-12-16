@@ -1,62 +1,31 @@
+/*
+ * login.page.tsx
+ * What it does: the log in page. Left: a site photo with "Welcome back. Let's knock out these projects fast." Right: the log in
+ * form, in up to two steps:
+ *   1. email and password. Clerk checks them; this page never sees or stores them beyond the form.
+ *   2. a code, only on a browser Clerk hasn't seen for this account. The password was right, but Clerk (its "Client Trust"
+ *      protection) wants proof that the person also controls the email address before it trusts the new browser, so it emails a
+ *      code. A stolen password alone is then not enough to get in.
+ * Once Clerk is satisfied it starts a session. App then swaps the signed-out routes for the signed-in ones, which unmounts this
+ * page, so there is no confirmation screen: the person goes straight to the workspace switcher (the signed-in "/") to pick the
+ * company or personal workspace they want to work in.
+ * What it's for: returning users getting back into their projects.
+ */
+
 import { useState } from "react";
 import { useSignIn } from "@clerk/react";
 import { useNavigate } from "react-router";
 import { AuthLayout } from "@/modules/landing/auth/components/authLayout";
 import { AuthField } from "@/modules/landing/auth/components/authField";
+import { AuthCodeField } from "@/modules/landing/auth/components/authCodeField";
 import { LoadingModal } from "@/common/components/loadingModal";
 import type {
   LoginRequest,
   VerifyEmailCodeRequest,
 } from "@/modules/landing/auth/contracts/landing.request.contracts";
+import loginImage from "@/assets/quanta-login.png";
 import { clearActiveScope } from "@/common/storage/activeScope";
 
-// Left column: reminds a returning quantity surveyor what Quanta saves them.
-function LoginIntro() {
-  return (
-    <>
-      <p className="mb-2 font-mono text-xs text-muted-foreground">
-        WELCOME BACK
-      </p>
-      <h1
-        className="mb-3 font-display font-800 leading-tight text-foreground"
-        style={{ fontSize: "clamp(24px, 2.5vw, 32px)", letterSpacing: "-0.01em" }}
-      >
-        100m² of wall.
-        <br />
-        Same sand, cement,
-        <br />
-        rods, every time.
-      </h1>
-      <p className="mb-6 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        You already know how much sand, cement, 6mm rods and Alcor flashing that
-        wall needs. You worked it out once. Quanta remembers it, so you're not
-        recalculating the same numbers by hand on every job.
-      </p>
-
-      <div className="flex items-center gap-3 rounded-md border bg-secondary px-3.5 py-2.5">
-        <span className="font-mono text-base text-primary">⏱</span>
-        <p className="font-mono text-xs text-foreground/80">
-          Finish the estimate sooner, submit it sooner, and keep what's left of
-          the hour for yourself.
-        </p>
-      </div>
-    </>
-  );
-}
-/**
- * Sign-in, in up to two steps:
- *   1. email and password. Clerk checks them; this page never sees or stores them
- *      beyond the form.
- *   2. a code, only on a browser Clerk hasn't seen for this account. The password
- *      was right, but Clerk (its "Client Trust" protection) wants proof that the
- *      person also controls the email address before it trusts the new browser, so
- *      it emails a code. A stolen password alone is then not enough to get in.
- *
- * Once Clerk is satisfied it starts a session. App then swaps the signed-out
- * routes for the signed-in ones, which unmounts this page, so there is no
- * confirmation screen: the person goes straight to the workspace switcher (the
- * signed-in "/") to pick the company or personal workspace they want to work in.
- */
 export function LoginPage() {
   const navigate = useNavigate();
   const { signIn } = useSignIn();
@@ -70,7 +39,7 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   function updateField(field: keyof LoginRequest, value: string) {
-    setForm((prev:any) => ({ ...prev, [field]: value }));
+    setForm((prev: any) => ({ ...prev, [field]: value }));
   }
 
   // The session is ready: forget any workspace saved by a previous person on this
@@ -167,123 +136,173 @@ export function LoginPage() {
 
   return (
     <>
-      <AuthLayout intro={<LoginIntro />}>
+      <AuthLayout
+        side="left"
+        image={loginImage}
+        imageAlt="Timber house frame and crane at a residential construction site at golden hour"
+        imagePosition="50% 35%"
+        intro={
+          <>
+            <h2 className="max-w-[590px] text-[clamp(1.65rem,3.95vw,3.75rem)] font-semibold leading-[1.05] tracking-[-.055em]">
+              Welcome back.
+              <br />
+              <span className="text-[#f4e0ad]">Let's knock out these projects fast.</span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#ddd8ca] lg:text-base">
+              Your recipes and quantities are right where you left them.
+            </p>
+          </>
+        }
+      >
         {!awaitingCode ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleLogin();
-            }}
-            className="flex flex-col gap-3.5"
-          >
-            <div className="flex flex-col gap-0.5 border-b pb-2">
-              <h2 className="font-display text-base font-semibold text-foreground">
-                Log in
-              </h2>
-              <p className="font-mono text-xs text-muted-foreground">
-                Welcome back to Quanta
-              </p>
-            </div>
+          <>
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+              LOG IN
+            </p>
+            <h1 className="mb-7 text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
+              Log in to Quanta.
+            </h1>
 
-            {loginFailed ? (
-              <p className="font-mono text-xs text-destructive">
-                Log in failed. Check your email and password and try again.
-              </p>
-            ) : null}
-
-            <AuthField
-              label="Email"
-              title="login-email"
-              type="email"
-              autoComplete="email"
-              value={form.email}
-              onChange={(value) => updateField("email", value)}
-            />
-            <AuthField
-              label="Password"
-              title="login-password"
-              type="password"
-              autoComplete="current-password"
-              value={form.password}
-              onChange={(value) => updateField("password", value)}
-            />
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mt-1 w-full rounded-md bg-primary px-4 py-2 font-mono text-xs font-medium text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleLogin();
+              }}
+              className="grid gap-4"
             >
-              {isSubmitting ? "Logging in..." : "Log in"}
-            </button>
+              {loginFailed ? (
+                <p
+                  role="alert"
+                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                >
+                  Log in failed. Check your email and password and try again.
+                </p>
+              ) : null}
 
-            <p className="text-center font-mono text-xs text-muted-foreground">
+              <AuthField
+                label="Email"
+                title="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
+                value={form.email}
+                onChange={(value) => updateField("email", value)}
+              />
+              <div>
+                <AuthField
+                  label="Password"
+                  title="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={(value) => updateField("password", value)}
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/recover")}
+                    className="inline-flex min-h-11 cursor-pointer items-center text-sm text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  "LOGGING IN…"
+                ) : (
+                  <>
+                    LOG IN
+                    <span aria-hidden="true" className="absolute right-4 text-lg">
+                      ↗
+                    </span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-4 text-center text-sm text-[#bdb9ab]">
               New to Quanta?{" "}
               <button
                 type="button"
                 onClick={() => navigate("/register")}
-                className="font-medium text-foreground underline cursor-pointer"
+                className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
               >
-                Create an account
+                Register
               </button>
             </p>
-          </form>
+          </>
         ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleVerifyCode();
-            }}
-            className="flex flex-col gap-3.5"
-          >
-            <div className="flex flex-col gap-0.5 border-b pb-2">
-              <h2 className="font-display text-base font-semibold text-foreground">
-                Check your email
-              </h2>
-              <p className="font-mono text-xs text-muted-foreground">
-                This browser is new to your account. Enter the code we sent to{" "}
-                {form.email.trim()}.
-              </p>
-            </div>
-
-            {codeFailed ? (
-              <p className="font-mono text-xs text-destructive">
-                That code didn't work. Check it and try again.
-              </p>
-            ) : null}
-
-            <AuthField
-              label="Verification code"
-              title="login-verification-code"
-              autoComplete="one-time-code"
-              value={verification.code}
-              onChange={(value) => setVerification({ code: value })}
-            />
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mt-1 w-full rounded-md bg-primary px-4 py-2 font-mono text-xs font-medium text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-            >
-              {isSubmitting ? "Verifying..." : "Verify and log in"}
-            </button>
-
-            <p className="flex justify-between font-mono text-xs text-muted-foreground">
-              <button
-                type="button"
-                onClick={sendNewCode}
-                className="font-medium text-foreground underline cursor-pointer"
-              >
-                Send a new code
-              </button>
-              <button
-                type="button"
-                onClick={backToPassword}
-                className="font-medium text-foreground underline cursor-pointer"
-              >
-                Back
-              </button>
+          <>
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+              VERIFY YOUR EMAIL
             </p>
-          </form>
+            <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
+              Check your email
+            </h1>
+            <p className="mb-7 mt-4 break-words text-sm leading-relaxed text-[#bdb9ab]">
+              This browser is new to your account. Enter the six-digit code we sent to{" "}
+              <strong className="text-[#f2efe6]">{form.email.trim()}</strong>.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleVerifyCode();
+              }}
+              className="grid gap-4"
+            >
+              {codeFailed ? (
+                <p
+                  role="alert"
+                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                >
+                  That code didn't work. Check it and try again.
+                </p>
+              ) : null}
+
+              <AuthCodeField
+                label="Verification code"
+                title="login-verification-code"
+                invalid={codeFailed}
+                value={verification.code}
+                onChange={(value) => setVerification({ code: value })}
+              />
+
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <button
+                  type="button"
+                  onClick={sendNewCode}
+                  className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                >
+                  Send a new code
+                </button>
+                <button
+                  type="button"
+                  onClick={backToPassword}
+                  className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                >
+                  Back
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? "VERIFYING…" : "VERIFY AND LOG IN"}
+              </button>
+            </form>
+          </>
         )}
       </AuthLayout>
 

@@ -1,14 +1,19 @@
-import { useId } from "react";
+/*
+ * authField.tsx
+ * What it does: a labelled text box for the auth forms. The label is tied to the input so clicking it focuses the box, and
+ * `autoComplete` lets browsers and password managers fill the right value ("email", "new-password", "one-time-code"...).
+ * Password boxes get a Show / Hide button. The value is passed through exactly as typed; trimming happens on submit.
+ * What it's for: the email, name and password boxes on the log in, register and recovery pages.
+ */
 
-// A labelled text box for the auth forms. The label is tied to the input so
-// clicking it focuses the box, and `autoComplete` lets browsers and password
-// managers fill the right value ("email", "new-password", "one-time-code"...).
-// The value is passed through exactly as typed; trimming happens on submit.
+import { useId, useState } from "react";
+
 export function AuthField({
   label,
   title,
   type = "text",
   autoComplete,
+  placeholder,
   value,
   onChange,
 }: {
@@ -16,28 +21,42 @@ export function AuthField({
   title: string;
   type?: "text" | "email" | "password";
   autoComplete?: string;
+  placeholder?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   const id = useId();
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="mb-1 block font-mono text-xs font-medium text-muted-foreground"
-      >
+      <label htmlFor={id} className="mb-2 block text-sm text-[#f2efe6]">
         {label}
       </label>
-      <input
-        id={id}
-        title={title}
-        type={type}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-border bg-background px-3 py-1.5 font-mono text-xs text-foreground outline-none focus:border-primary sm:text-sm"
-      />
+      <div className="relative">
+        <input
+          id={id}
+          title={title}
+          type={type === "password" && showPassword ? "text" : type}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`h-12 w-full min-w-0 rounded-[2px] border border-[#53514b] bg-[#1f1f1f] px-3 text-sm text-[#f2efe6] outline-none placeholder:text-[#77736a] focus:border-[#f4e0ad] ${
+            type === "password" ? "pr-16" : ""
+          }`}
+        />
+        {type === "password" ? (
+          <button
+            type="button"
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute inset-y-0 right-0 min-w-14 cursor-pointer px-2 text-sm text-[#f4e0ad]"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

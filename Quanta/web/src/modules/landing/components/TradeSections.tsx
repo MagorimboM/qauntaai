@@ -10,7 +10,7 @@ import tradesImage from "@/assets/quanta-trades.png";
 
 export default function TradesSection() {
   return (
-    <section className="scroll-mt-[68px] md:scroll-mt-[84px] relative overflow-hidden md:aspect-[3/2]" id="trades">
+    <section className="scroll-mt-[68px] md:scroll-mt-[84px] relative overflow-hidden md:min-h-[calc(100svh-230px)]" id="trades">
       <div className="relative z-[2] px-[18px] pb-10 pt-[90px] md:absolute md:inset-x-0 md:top-0 md:px-[max(24px,calc((100vw-1272px)/2))] md:pb-0 md:pt-[100px]">
         <SectionHead label="EVERY STAGE OF THE BUILD" title="One tool. Every trade." />
       </div>
@@ -25,7 +25,7 @@ export default function TradesSection() {
         ].map(([name, position], i) => (
           <article
             key={name}
-            className={`group relative grid grid-cols-1 content-end overflow-hidden bg-[length:300%_200%] ${position} p-4 md:p-6`}
+            className={`group relative grid grid-cols-1 content-end overflow-hidden bg-[length:300%_200%] md:bg-[length:300%_auto] ${position} p-4 md:p-6`}
             style={{ backgroundImage: `url(${tradesImage})` }}
           >
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,10,10,.7),rgba(10,10,10,0)_55%)] group-hover:bg-[linear-gradient(0deg,rgba(10,10,10,.75),rgba(244,224,173,.08))]" />

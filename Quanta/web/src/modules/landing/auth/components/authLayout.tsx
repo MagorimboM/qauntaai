@@ -1,58 +1,80 @@
+/*
+ * authLayout.tsx
+ * What it does: the frame shared by the log in, register and account recovery pages. A split screen: a full-height site photo
+ * with a headline over it on one side, and the form on the other. `side` says which side the photo is on, and the QUANTA
+ * wordmark (which goes back to the landing page) sits on the photo when the photo is on the left, or above the form when it is
+ * on the right. On phones the two sides stack.
+ *  - `intro`: the headline and supporting line shown over the photo
+ *  - `children`: the form
+ * What it's for: gives the three auth pages one consistent look, so each page only holds its own form and Clerk logic.
+ */
+
 import { useNavigate } from "react-router";
 
-// The frame shared by the login and register pages: a QUANTA header that goes
-// back to the landing page, a two-column body, and a footer.
-//  - left column (`intro`): why the person is here (what they get)
-//  - right column (`children`): the form
 export function AuthLayout({
+  image,
+  imageAlt,
+  imagePosition = "50% 40%",
+  side,
   intro,
   children,
 }: {
+  image: string;
+  imageAlt: string;
+  imagePosition?: string;
+  side: "left" | "right";
   intro: React.ReactNode;
   children: React.ReactNode;
 }) {
   const navigate = useNavigate();
 
+  const logo = (
+    <button
+      type="button"
+      onClick={() => navigate("/")}
+      aria-label="Quanta home"
+      className="inline-flex min-h-11 cursor-pointer items-center self-start text-2xl font-semibold tracking-[-.04em] text-[#f2efe6]"
+    >
+      QUANTA<span className="text-[#f4e0ad]">.</span>
+    </button>
+  );
+
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground">
-      <div className="flex h-12 shrink-0 items-center border-b px-6">
-        <button
-          onClick={() => navigate("/")}
-          className="font-display font-800 text-lg tracking-widest text-foreground cursor-pointer"
-        >
-          QUANTA
-        </button>
-      </div>
-
-      <div className="mx-auto grid min-h-0 max-w-5xl flex-1 grid-cols-1 items-center gap-8 overflow-y-auto px-6 py-4 md:grid-cols-2">
-        <div>{intro}</div>
-        <div className="flex w-full flex-col gap-3.5 rounded-lg border bg-card p-5 shadow-sm">
-          {children}
+    <main className="grid min-h-svh bg-[#151515] text-[#f2efe6] md:grid-cols-2">
+      <aside
+        className={`relative isolate flex min-h-[300px] min-w-0 flex-col overflow-hidden bg-[#20201d] p-6 md:min-h-svh md:p-10 xl:p-14 ${
+          side === "left"
+            ? "order-1 justify-between"
+            : "order-2 justify-end border-t border-[#2a2a2a] md:border-l md:border-t-0"
+        }`}
+      >
+        <img
+          src={image}
+          alt={imageAlt}
+          style={{ objectPosition: imagePosition }}
+          className="absolute inset-0 -z-30 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-20 bg-[#151515]/50" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#151515]/90 via-[#151515]/20 to-transparent" />
+        {side === "left" ? logo : null}
+        <div className="mt-12 w-full">
+          <div aria-hidden="true" className="mb-5 h-px w-10 bg-[#f4e0ad]" />
+          {intro}
         </div>
-      </div>
+      </aside>
 
-      <footer className="shrink-0 border-t py-3">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 sm:flex-row">
-          <div className="font-display font-800 text-sm tracking-widest text-foreground">
-            QUANTA
-          </div>
-          <p className="font-mono text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Quanta. Quantity takeoff software.
-          </p>
-          {/* TODO :: [content] Privacy, Terms and Contact pages don't exist yet; these links go nowhere */}
-          <div className="flex items-center gap-6 font-mono text-xs text-muted-foreground">
-            <a href="#" className="hover:opacity-70 transition-opacity">
-              Privacy
-            </a>
-            <a href="#" className="hover:opacity-70 transition-opacity">
-              Terms
-            </a>
-            <a href="#" className="hover:opacity-70 transition-opacity">
-              Contact
-            </a>
-          </div>
+      <section
+        className={`flex min-w-0 flex-col px-6 py-9 md:px-10 md:py-12 ${
+          side === "left"
+            ? "order-2 border-t border-[#2a2a2a] md:border-l md:border-t-0"
+            : "order-1"
+        }`}
+      >
+        {side === "right" ? <div className="mb-6">{logo}</div> : null}
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-[380px]">{children}</div>
         </div>
-      </footer>
-    </div>
+      </section>
+    </main>
   );
 }

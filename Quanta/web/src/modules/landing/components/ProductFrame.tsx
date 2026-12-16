@@ -40,7 +40,7 @@ export default function ProductFrame({
         <span className="ml-3">[PROJECT NAME] / TAKEOFF</span>
         <i className="ml-auto mr-3 size-1 bg-[#8dae7e]" />
       </div>
-      <div className={`flex ${large ? "h-[510px] md:h-[580px]" : "h-[190px]"}`}>
+      <div className={`flex ${large ? "h-[510px] md:h-[500px]" : "h-[190px]"}`}>
         <div
           className={`flex flex-col items-center gap-[15px] border-r border-[#303030] pt-[15px] ${
             large ? "w-[34px] md:w-[46px]" : "w-[34px]"
@@ -63,7 +63,7 @@ export default function ProductFrame({
             </>
           )}
           {step === 2 && (
-            <div className="max-md:scale-[.8]">
+            <div className="scale-[.8]">
               <RecipeCard onShownChange={onShownChange} />
             </div>
           )}
