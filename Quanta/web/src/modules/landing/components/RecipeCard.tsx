@@ -1,9 +1,8 @@
 /*
  * recipeCard.tsx
- * What it does: an interactive sample "recipe" card. Visitors can type a measured area and a bricks-per-m² rate and every
- * quantity (bricks, sand, cement, lime, wall ties, damp-proof course, labour) counts smoothly to its new value. If nobody
- * has touched it, the area changes by itself every 3 to 5 seconds so the card always looks alive. A white-on-black
- * "TYPE A NUMBER" tag with a bouncing arrow points at the area box until visitors start typing.
+ * What it does: an interactive sample "recipe" card. Visitors type a measured area and a bricks-per-m² rate and every
+ * quantity (bricks, sand, cement, lime, wall ties, damp-proof course, labour) is worked out from them. An
+ * "ENTER NUMBER" tag with a bouncing arrow points at the area box until visitors start typing.
  * onShownChange reports the numbers currently on screen, so another part of the page (the bill of quantities) can follow them.
  * What it's for: shows visitors how a recipe turns a measurement into an order list. The figures are sample data only.
  */
@@ -39,7 +38,7 @@ export default function RecipeCard({
   return (
     <article
       className={`border border-[#3a3935] bg-[rgba(31,31,31,.96)] shadow-[0_20px_70px_rgba(0,0,0,.45)] ${
-        small ? "w-[290px] p-[18px]" : "w-[330px] p-[22px]"
+        small ? "w-[290px] max-w-full p-[18px]" : "w-[330px] max-w-full p-[22px]"
       }`}
     >
       <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-[18px]">

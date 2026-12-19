@@ -22,7 +22,7 @@ import { SettingsPage } from "@/modules/settings/settings.page";
 import { ensureScopeBelongsTo } from "@/common/storage/activeScope";
 import { TermsPage } from "@/modules/landing/terms.page";
 import { PrivacyPage } from "@/modules/landing/privacy.page";
-
+import {RecoverPage} from "@/modules/landing/auth/recover/recoverPage"
 // The frame (sidebar and top bar) shared by every page inside a workspace. As a
 // layout route it stays mounted while the user moves between pages, so the
 // sidebar keeps its state, such as being collapsed.
@@ -63,6 +63,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+           <Route path="/recover" element={<RecoverPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />

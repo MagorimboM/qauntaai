@@ -1,78 +1,53 @@
 /*
- * siteConditions.tsx
- * What it does: two footing drawings (firm ground, soft ground) side by side with a recipe card between them.
- * What it's for: shows that changing the site condition changes the whole material recipe, not just one number.
- * Dimensions and quantities are [placeholders] to be filled with real values.
+ * siteConditions.tsx (the result section)
+ * What it does: a cream band that fades into a site photo on the right, with the result headline, three benefit
+ * cards and a Register button.
+ * What it's for: shows what changes for the visitor once their quantities come from Quanta.
  */
 
-import SectionHead from "./SectionHead";
-import resultImage from "@/assets/quanta-result.jpg";
 import { Link } from "react-router";
+import resultImage from "@/assets/quanta-result.jpg";
+import SectionHead from "./SectionHead";
+import Photo from "./Photo";
+import { Arrow } from "./LandingIcon";
+import { band, darkButton, mono, wrap } from "./landingStyles";
+
+const benefits = [
+  ["01", "Quantities in minutes", "Hours of takeoff become minutes, so you can price the job while it is still open."],
+  ["02", "Start sooner", "Quantities ready early means quotes out earlier and jobs started sooner."],
+  ["03", "Order exactly what you need", "Nothing missed and nothing re-measured, so no surprise orders on site."],
+];
 
 export default function SiteConditions() {
   return (
-    <>
-      <section
-        className="relative bg-cover bg-center md:min-h-[calc(100svh-230px)] md:bg-[position:center_25%]"
-        style={{ backgroundImage: `url(${resultImage})` }}
-      >
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(21,21,21,.6),rgba(21,21,21,.6))] md:bg-[radial-gradient(ellipse_48%_30%_at_32%_36%,rgba(21,21,21,.85),rgba(21,21,21,0))]" />
-        <div className="relative flex flex-col justify-center gap-12 md:min-h-[calc(100svh-230px)] px-[18px] py-[90px] md:px-[max(24px,calc((100vw-1272px)/2))] md:py-12">
-          <div className="[&_p]:text-[#f2efe6]">
-            <SectionHead
-              label="THE RESULT"
-              title="Measure once. Never do the maths twice."
-              copy="Your quantities are done in minutes, not hours. You price and order sooner, and nothing gets missed."
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-3.5 md:ml-[220px] md:grid-cols-3">
-            <div className="border border-[#2a2a2a] bg-[#1f1f1f] p-5 md:p-7">
-              <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
-                01
-              </span>
-              <strong className="mb-1.5 mt-3 block text-xl">
-                Quantities in minutes
-              </strong>
-              <small className="text-[#bdb9ab]">
-                Hours of takeoff become minutes, so you can price the job while
-                it is still open.
-              </small>
-            </div>
-            <div className="border border-[#2a2a2a] bg-[#1f1f1f] p-5 md:p-7">
-              <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
-                02
-              </span>
-              <strong className="mb-1.5 mt-3 block text-xl">
-                Start sooner
-              </strong>
-              <small className="text-[#bdb9ab]">
-                Quantities ready early means quotes out earlier and jobs started
-                sooner.
-              </small>
-            </div>
-            <div className="border border-[#2a2a2a] bg-[#1f1f1f] p-5 md:p-7">
-              <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
-                03
-              </span>
-              <strong className="mb-1.5 mt-3 block text-xl">
-                Order exactly what you need
-              </strong>
-              <small className="text-[#bdb9ab]">
-                Nothing missed and nothing re-measured, so no surprise orders on
-                site.
-              </small>
-            </div>
-          </div>
-          <div className="md:ml-[220px]">
-            <Link
-              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#f4e0ad] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#181713] transition-colors hover:bg-[#fff0c9]"
-              to="/register"
-            >
-              REGISTER ↗
-            </Link>
-          </div>
+    <section className={`${band} bg-[#f4efe4] text-[#151515]`}>
+      <Photo src={resultImage} alt="" fallback="" className="absolute inset-0 -z-20 h-full w-full object-[65%_center]" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#f4efe4]/95 via-[#f4efe4]/85 to-[#f4efe4]/40 md:via-[#f4efe4]/70 md:to-transparent" />
+      <div className={wrap}>
+        <SectionHead
+          light
+          label="04 / THE RESULT"
+          title="Measure once. Never do the maths twice."
+          copy="Your quantities are done in minutes, not hours. You price and order sooner, and nothing gets missed."
+        />
+        <div className="mt-9 grid max-w-[880px] gap-2 sm:grid-cols-3">
+          {benefits.map(([n, title, copy]) => (
+            <article key={n} className="border border-[#a89a79] bg-[#f4efe4]/95 p-4 lg:p-5">
+              <p className={`${mono} text-[#735c25]`}>
+                <span aria-hidden="true" className="mr-2">✓</span>
+                {n}
+              </p>
+              <h3 className="mt-2 text-base font-semibold">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#514d43]">{copy}</p>
+            </article>
+          ))}
         </div>
-      </section>
-    </>
+        <div className="mt-8">
+          <Link to="/register" className={darkButton}>
+            REGISTER <Arrow />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

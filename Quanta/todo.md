@@ -8,9 +8,9 @@ Tick a box with `[x]`. Work top to bottom: items 1 and 2 unblock the rest.
 
 **Back end (NestJS)**
 
-- [ ] Choose how to build the PDF (for example `pdfkit`, or HTML to PDF with Puppeteer) and install it with `bun add`
-- [ ] Add `GET /companies/:companyId/projects/:projectId/bill-of-quantities/pdf`
-- [ ] Check the user may read this project (same guard as the takeoff endpoints)
+- [x ] Choose how to build the PDF (for example `pdfkit`, or HTML to PDF with Puppeteer) and install it with `bun add`
+- [x ] Add `GET /companies/:companyId/projects/:projectId/bill-of-quantities/pdf`
+- [x ] Check the user may read this project (same guard as the takeoff endpoints)
 - [ ] Build the PDF content:
   - [ ] Header: client name, building class, site class, wind class, address
   - [ ] Line items grouped by category (recipe, measurement, unit, location, notes)

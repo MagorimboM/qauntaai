@@ -1,3 +1,19 @@
+-- ============================================================
+-- 04_seed.sql
+-- Local development seed data for Quanta. Runs once, on an empty
+-- database, after 01_migrate.sql and 03_vector.sql.
+--
+-- Runs inside one transaction: if any insert fails, nothing is
+-- kept, so the database is never left half-seeded.
+--
+-- Insert order follows the foreign keys:
+--   users -> companies -> workspaces / team / classes / categories
+--   -> cost_centers -> materials / labour / overheads -> recipes
+--   -> recipe line items and class links -> projects -> takeoffs
+-- ============================================================
+
+BEGIN;
+
 TRUNCATE TABLE
   conversations,
   document_embeddings,
@@ -5,9 +21,11 @@ TRUNCATE TABLE
   takeoff_items,
   recipe_site_classes,
   recipe_building_classes,
+  recipe_wind_classes,
   site_classes,
   building_classes,
   wind_classes,
+  cost_centers,
   recipe_overheads,
   recipe_labour,
   recipe_materials,
@@ -143,31 +161,43 @@ VALUES
   ('seed-cat-003', 'seed-user-001', 'seed-company-001', 'General',  'General labour and overheads', true, NOW(), NOW());
 
 -- ============================================================
+-- COST CENTERS
+-- Every material, labour and overhead item belongs to one (the
+-- costCenterId column is required). Codes are unique per company.
+-- ============================================================
+
+INSERT INTO cost_centers (id, "userId", "companyId", code, "subCode", name, description, "createdAt", "updatedAt")
+VALUES
+  ('seed-cc-001', 'seed-user-001', 'seed-company-001', '01', NULL, 'General',  'General labour and overheads', NOW(), NOW()),
+  ('seed-cc-002', 'seed-user-001', 'seed-company-001', '03', NULL, 'Concrete', 'Concrete and reinforcement',   NOW(), NOW()),
+  ('seed-cc-003', 'seed-user-001', 'seed-company-001', '04', NULL, 'Masonry',  'Bricks, blocks and mortar',    NOW(), NOW());
+
+-- ============================================================
 -- MATERIALS
 -- ============================================================
 
-INSERT INTO materials (id, "userId", "companyId", "categoryId", "siteClassId", name, description, unit, "createdAt", "updatedAt")
+INSERT INTO materials (id, "userId", "companyId", "categoryId", "siteClassId", "costCenterId", name, description, unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-mat-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Clay Brick',     'Standard clay brick 230x110x76mm', 'Nr', NOW(), NOW()),
-  ('seed-mat-002', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Cement Mix',     'General purpose mortar mix',       'm³', NOW(), NOW()),
-  ('seed-mat-003', 'seed-user-001', 'seed-company-001', 'seed-cat-002', NULL, 'Concrete 25MPa', 'Ready mix concrete 25MPa',         'm³', NOW(), NOW());
+  ('seed-mat-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'seed-cc-003', 'Clay Brick',     'Standard clay brick 230x110x76mm', 'Nr', NOW(), NOW()),
+  ('seed-mat-002', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'seed-cc-003', 'Cement Mix',     'General purpose mortar mix',       'm³', NOW(), NOW()),
+  ('seed-mat-003', 'seed-user-001', 'seed-company-001', 'seed-cat-002', NULL, 'seed-cc-002', 'Concrete 25MPa', 'Ready mix concrete 25MPa',         'm³', NOW(), NOW());
 
 -- ============================================================
 -- LABOUR
 -- ============================================================
 
-INSERT INTO labour (id, "userId", "companyId", "categoryId", "siteClassId", name, description, "labourType", unit, "createdAt", "updatedAt")
+INSERT INTO labour (id, "userId", "companyId", "categoryId", "siteClassId", "costCenterId", name, description, "labourType", unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-lab-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'Bricklayer', 'Qualified bricklayer', 'trade',    'hr', NOW(), NOW()),
-  ('seed-lab-002', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'Labourer',   'General labourer',     'labourer', 'hr', NOW(), NOW());
+  ('seed-lab-001', 'seed-user-001', 'seed-company-001', 'seed-cat-001', NULL, 'seed-cc-003', 'Bricklayer', 'Qualified bricklayer', 'trade',    'hr', NOW(), NOW()),
+  ('seed-lab-002', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'seed-cc-001', 'Labourer',   'General labourer',     'labourer', 'hr', NOW(), NOW());
 
 -- ============================================================
 -- OVERHEADS
 -- ============================================================
 
-INSERT INTO overheads (id, "userId", "companyId", "categoryId", "siteClassId", name, description, unit, "createdAt", "updatedAt")
+INSERT INTO overheads (id, "userId", "companyId", "categoryId", "siteClassId", "costCenterId", name, description, unit, "createdAt", "updatedAt")
 VALUES
-  ('seed-ovh-001', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'Scaffolding', 'External scaffolding hire', 'week', NOW(), NOW());
+  ('seed-ovh-001', 'seed-user-001', 'seed-company-001', 'seed-cat-003', NULL, 'seed-cc-001', 'Scaffolding', 'External scaffolding hire', 'week', NOW(), NOW());
 
 -- ============================================================
 -- RECIPES
@@ -291,5 +321,7 @@ VALUES
   ('seed-takeoff-113', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Site clearance and levelling', 120.0, 'm²', 'No recipe assigned yet — pending scope confirmation', NOW(), NOW()),
   ('seed-takeoff-114', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Fence removal and disposal',    18.0, 'm',  'No recipe assigned yet',                           NOW(), NOW()),
   ('seed-takeoff-115', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',                            NOW(), NOW());
+
+COMMIT;
 
 SELECT 'Quanta seed complete!' AS status;
