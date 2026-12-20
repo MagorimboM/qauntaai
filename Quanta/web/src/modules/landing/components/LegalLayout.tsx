@@ -29,7 +29,6 @@ export default function LegalLayout({
     <main className="min-h-svh bg-[#151515] font-body text-[#f2efe6]">
       <header className="sticky top-0 z-50 border-b border-[#33312b] bg-[#151515]/95 backdrop-blur-md">
         <div className={`${wrap} flex min-h-[72px] items-center justify-between gap-3`}>
-          <Wordmark />
           <Link to="/" className={`${mono} inline-flex min-h-11 items-center text-[#bdb9ab] hover:text-[#f4e0ad]`}>
             ← BACK TO HOME
           </Link>
