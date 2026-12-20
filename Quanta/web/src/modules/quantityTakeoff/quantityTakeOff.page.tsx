@@ -460,7 +460,7 @@ function TakeoffEditor({
               className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <MdOutlineUploadFile size={16} className="text-[#a8a496]" />
-              Upload document
+              Upload Project Spec
             </button>
             <button
               type="button"
@@ -468,18 +468,8 @@ function TakeoffEditor({
               className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
             >
               <FiFolder size={16} className="text-[#a8a496]" />
-              View documents
+              View Project Spec
             </button>
-            <button
-              type="button"
-              disabled
-              title="Not available yet"
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
-            >
-              <MdOutlineVisibility size={16} className="text-[#a8a496]" />
-              Document contents
-            </button>
-
             {/* ! TODO :: if line items.length is greater than 0 then dont disable */}
             <BillOfQuantitiesPdf
               projectDetails={projectDetails}

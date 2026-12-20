@@ -3,7 +3,7 @@
  *
  * FileModalComp: a pop-up that lists the active project's uploaded document
  * (the building spec). Each document can be opened in a viewer or deleted. The
- * list is loaded when the pop-up opens.
+ * list is loaded each time the pop-up opens.
  */
 
 import { useEffect, useState } from "react";
@@ -33,96 +33,107 @@ export function FileModalComp({
   projectId: string;
   onClose: () => void;
 }) {
-  const [files, setFiles] = useState<GetFilesResponse>([]);
+  const [projectFiles, setProjectFiles] = useState<GetFilesResponse>();
 
-  // Load when opened, not when the page loads: the list is then fresh after an
-  // upload or delete, and nothing is downloaded until someone asks to see it.
+  // Load the list every time the pop-up opens (not just once), so a file that
+  // was uploaded or deleted since is reflected without refreshing the browser
   useEffect(() => {
     if (!open) return;
-
-    // `cancelled` stops a slow answer from landing after the modal was closed
-    // or the project changed
-    let cancelled = false;
-
-    async function fetchDocuments() {
-      try {
-        const result = await getFiles({ companyId, projectId });
-        if (!cancelled) setFiles(result);
-      } catch {
-        // apiClient already reports the failure; the list keeps what it had
-      }
+    async function getCurrentProjectFiles() {
+      const response = await getFiles({
+        companyId: companyId,
+        projectId: projectId,
+      });
+      // store project details
+      setProjectFiles(response);
+      console.log("here are the files", response[0].document);
     }
-
-    fetchDocuments();
-    return () => {
-      cancelled = true;
-    };
+    getCurrentProjectFiles();
   }, [open, companyId, projectId]);
 
-  // Stop the page behind from scrolling while the modal is open
-  useEffect(() => {
-    if (!open) return;
-    const original = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = original;
-    };
-  }, [open]);
-
-  // Called by a row after the backend has deleted its file
-  function removeFromList(documentId: string) {
-    setFiles((prev) => prev.filter((item) => item.document.id !== documentId));
-  }
-
-  // Only this project's own document is shown
-  const projectFiles = files.filter(
-    (item) => item.document.documentType === "projectDocument",
-  );
-
-  if (!open) return null;
-
-  return (
-    <div className="font-['Inter',ui-sans-serif,system-ui,sans-serif] text-xs tracking-[-0.01em] fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] text-[#f2efe6] flex max-h-[80vh] max-w-md flex-col">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
-          <h2 className="text-sm font-semibold text-[#f2efe6]">
-            Project document
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#151515] p-3.5">
-          {projectFiles.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-[#a8a496]">
-              <AiOutlineFile size={28} className="text-[#8a8678]" />
-              <p className="text-xs">No document uploaded yet</p>
-              <p className="text-[11px] text-[#8a8678]">
-                Use Upload document to add the building spec.
+  if (open == true) {
+    if (projectFiles != undefined && projectFiles.length == 0) {
+      return (
+        <div className="fixed inset-0 z-100 flex h-full w-full items-center justify-center bg-[#151515]/60 p-3 backdrop-blur-md font-['Inter',ui-sans-serif,system-ui,sans-serif]">
+          <div className="flex w-full max-w-[460px] flex-col border border-[#2a2a2a] bg-[#1f1f1f] shadow-[0_20px_70px_rgba(0,0,0,.5)]">
+            <div className="flex h-12 shrink-0 items-center justify-end border-b border-[#2a2a2a] px-4">
+              <button
+                type="button"
+                aria-label="Close"
+                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f2efe6]/30 focus-visible:outline-none"
+                onClick={() => onClose()}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex flex-col items-center gap-3 px-8 py-10 text-center">
+              <span className="flex size-12 items-center justify-center border border-[#3a3935] bg-[#242424] text-[#8a8678]">
+                <AiOutlineFile size={22} />
+              </span>
+              <h1 className="text-base font-semibold text-[#f2efe6]">
+                It appears you have not loaded up your project spec
+              </h1>
+              <p className="max-w-[340px] text-xs leading-[1.7] text-[#a8a496]">
+                Upload 1 project spec to view its contents and for ai to answer
+                the questions based off it.
               </p>
             </div>
-          ) : (
-            <div title="docs-container" className="flex flex-col gap-1.5">
-              {projectFiles.map(({ document: file, bytes }) => (
-                <ViewFileModalComp
-                  key={file.id}
-                  file={file}
-                  bytes={bytes}
-                  companyId={companyId}
-                  projectId={projectId}
-                  onDeleted={removeFromList}
-                />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
-      </div>
-    </div>
-  );
+      );
+    } else {
+      return (
+        <>
+          <div className="fixed inset-0 z-100 flex h-full w-full items-center justify-center bg-[#151515]/60 p-3 backdrop-blur-md font-['Inter',ui-sans-serif,system-ui,sans-serif]">
+            <div className="flex max-h-full w-full max-w-[560px] flex-col border border-[#2a2a2a] bg-[#1f1f1f] shadow-[0_20px_70px_rgba(0,0,0,.5)]">
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#2a2a2a] px-5 py-4">
+                <div className="flex flex-col">
+                  <h1 className="text-lg font-semibold tracking-[-.02em] text-[#f2efe6]">
+                    Uploaded Project Documents
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f2efe6]/30 focus-visible:outline-none"
+                  onClick={() => onClose()}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="overflow-y-auto p-5">
+                {projectFiles === undefined ? (
+                  <p className="text-xs text-[#a8a496]">Loading documents…</p>
+                ) : null}
+                <ul className="flex flex-col gap-2">
+                  {projectFiles?.map((file, key) => (
+                    <li key={key}>
+                      <ViewFileModalComp
+                        file={file.document}
+                        bytes={file.bytes}
+                        companyId={companyId}
+                        projectId={projectId}
+                        onDeleted={(documentId) =>
+                          setProjectFiles((files) =>
+                            files?.filter((f) => f.document.id !== documentId),
+                          )
+                        }
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="shrink-0 border-t border-[#2a2a2a] px-5 py-3 text-[11px] leading-[1.6] text-[#8a8678]">
+                The AI assistant reads this document to answer your questions.
+              </p>
+            </div>
+          </div>
+        </>
+      );
+    }
+  }
+
+  return null;
 }

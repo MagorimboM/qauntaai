@@ -13,16 +13,17 @@
 //                     (policies, standards)
 //  - userDocument:    personal, kept outside any company or project
 // The AI assistant reads all three.
-export type DocumentType =
+export type fileType =
   | "projectDocument"
   | "companyDocument"
-  | "userDocument";
+  | "userDocument"
+  | "application/pdf";
 
 // The fields of a stored document that the screens use
 export type StoredDocument = {
   id: string;
   name: string;
-  documentType: DocumentType | null;
+  documentType: fileType;
 };
 
 // A document together with its file. `bytes` is the file base64-encoded, or

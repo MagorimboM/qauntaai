@@ -2,11 +2,12 @@
  * viewFileModalComp.tsx
  *
  * ViewFileModalComp: one document row in the project's document list. An eye
- * opens the file in a full-screen PDF viewer; a bin asks for confirmation and
- * then deletes it.
+ * opens the file in a full-screen PDF viewer over a blurred, dimmed backdrop that covers the whole screen; a
+ * bin asks for confirmation and then deletes it.
  */
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { AiOutlineFile } from "react-icons/ai";
 import { Eye, TrashIcon, X } from "lucide-react";
 import { deleteFile } from "@/modules/projects/api/api";
@@ -32,7 +33,7 @@ export function ViewFileModalComp({
   onDeleted,
 }: {
   file: StoredDocument;
-  bytes: string | null;
+  bytes: string | null
   companyId: string;
   projectId: string;
   onDeleted: (documentId: string) => void;
@@ -71,7 +72,13 @@ export function ViewFileModalComp({
   return (
     <>
       {showFile ? (
-        <div className="fixed inset-3 z-100 flex flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] font-['Inter',ui-sans-serif,system-ui,sans-serif]">
+        // Portaled to <body> so no parent (overflow, transform, z-index) can trap it:
+        // it always sits above every other div and covers the whole screen
+        createPortal(
+        <>
+        {/* Blurred, dimmed backdrop: the page behind softens so the viewer stays the main thing */}
+        <div aria-hidden="true" className="fixed inset-0 z-[9998] h-screen w-screen bg-[#151515]/60 backdrop-blur-md" />
+        <div className="fixed inset-3 z-[9999] flex flex-col overflow-hidden border border-[#2a2a2a] bg-[#1f1f1f] shadow-[0_20px_70px_rgba(0,0,0,.5)] font-['Inter',ui-sans-serif,system-ui,sans-serif]">
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2a2a2a] px-4">
             <h1
               title="view-doc-modal-header"
@@ -83,7 +90,7 @@ export function ViewFileModalComp({
               type="button"
               onClick={() => setShowFile(false)}
               aria-label="Close viewer"
-              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none"
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f2efe6]/30 focus-visible:outline-none"
             >
               <X size={16} />
             </button>
@@ -103,6 +110,9 @@ export function ViewFileModalComp({
             )}
           </div>
         </div>
+        </>,
+        document.body,
+        )
       ) : (
         <div className="flex h-9 items-center justify-between gap-3 border border-[#2a2a2a] bg-[#1f1f1f] pl-2.5 pr-1 transition-colors hover:bg-[#242424]">
           <div className="flex min-w-0 items-center gap-2 text-xs text-[#f2efe6]">
@@ -113,7 +123,7 @@ export function ViewFileModalComp({
             <button
               type="button"
               aria-label={`Open ${file.name}`}
-              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none size-7"
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f2efe6]/30 focus-visible:outline-none size-7"
               onClick={() => setShowFile(true)}
             >
               <Eye size={14} />
@@ -121,7 +131,7 @@ export function ViewFileModalComp({
             <button
               type="button"
               aria-label={`Delete ${file.name}`}
-              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 focus-visible:outline-none size-7 hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-[#a8a496] transition-colors hover:bg-[#262626] hover:text-[#f2efe6] focus-visible:ring-2 focus-visible:ring-[#f2efe6]/30 focus-visible:outline-none size-7 hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a]"
               onClick={() => setShowDeleteConfirm(true)}
             >
               <TrashIcon size={14} />

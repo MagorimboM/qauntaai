@@ -9,7 +9,7 @@
 import { MdOutlineDownload } from "react-icons/md";
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import type {  
+import type {
   billOfQuantsPdfItemsResponse,
   PDFProjectDetailsResponse,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
@@ -206,7 +206,7 @@ export function BillOfQuantitiesPdf({
           className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 disabled:cursor-not-allowed disabled:opacity-50 h-9 border border-[#2e2e2e] bg-transparent px-4 font-medium text-[#f2efe6] hover:bg-[#262626] disabled:hover:bg-transparent"
         >
           <MdOutlineDownload size={16} className="text-[#a8a496]" />
-          Download PDF
+          Download BOQ PDF
         </button>
       </div>
       {/* kept in the DOM so it can be printed, but never shown on screen */}
