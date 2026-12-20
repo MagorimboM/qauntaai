@@ -7,7 +7,6 @@
 
 import { Link } from "react-router";
 import Footer from "./Footer";
-import { Wordmark } from "./LandingIcon";
 import { mono, wrap } from "./landingStyles";
 
 export type LegalSection = { title: string; body: string[]; list?: string[] };
