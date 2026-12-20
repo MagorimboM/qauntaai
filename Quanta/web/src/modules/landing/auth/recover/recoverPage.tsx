@@ -212,13 +212,13 @@ export function RecoverPage() {
         {step === 0 ? (
           <>
             <div className="mb-4 flex items-center justify-between gap-3 font-mono text-xs font-medium tracking-[.12em]">
-              <span className="text-[#f4e0ad]">RECOVER YOUR ACCOUNT</span>
-              <span className="shrink-0 text-[#bdb9ab]">01 / 03</span>
+              <span className="text-[#8a6a1f]">RECOVER YOUR ACCOUNT</span>
+              <span className="shrink-0 text-[#5b5a55]">01 / 03</span>
             </div>
             <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
               Forgot your password?
             </h1>
-            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#bdb9ab]">
+            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#5b5a55]">
               Enter your email and we'll send you a code.
             </p>
 
@@ -232,7 +232,7 @@ export function RecoverPage() {
               {errorMessage ? (
                 <p
                   role="alert"
-                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                  className="border-l-2 border-[#c0392b] bg-[#fdf1ef] px-3 py-2 text-sm text-[#8f2a1e]"
                 >
                   {errorMessage}
                 </p>
@@ -251,7 +251,7 @@ export function RecoverPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   "SENDING CODE…"
@@ -269,7 +269,7 @@ export function RecoverPage() {
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="mt-3 inline-flex min-h-11 cursor-pointer items-center text-sm text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+              className="mt-3 inline-flex min-h-11 cursor-pointer items-center text-sm text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f]"
             >
               ← Back to log in
             </button>
@@ -277,15 +277,15 @@ export function RecoverPage() {
         ) : step === 1 ? (
           <>
             <div className="mb-4 flex items-center justify-between gap-3 font-mono text-xs font-medium tracking-[.12em]">
-              <span className="text-[#f4e0ad]">VERIFY YOUR EMAIL</span>
-              <span className="shrink-0 text-[#bdb9ab]">02 / 03</span>
+              <span className="text-[#8a6a1f]">VERIFY YOUR EMAIL</span>
+              <span className="shrink-0 text-[#5b5a55]">02 / 03</span>
             </div>
             <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
               Check your email
             </h1>
-            <p className="mb-7 mt-4 break-words text-sm leading-relaxed text-[#bdb9ab]">
+            <p className="mb-7 mt-4 break-words text-sm leading-relaxed text-[#5b5a55]">
               Enter the six-digit code for{" "}
-              <strong className="text-[#f2efe6]">{form.email.trim()}</strong>.
+              <strong className="text-[#151515]">{form.email.trim()}</strong>.
             </p>
 
             <form
@@ -298,7 +298,7 @@ export function RecoverPage() {
               {errorMessage ? (
                 <p
                   role="alert"
-                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                  className="border-l-2 border-[#c0392b] bg-[#fdf1ef] px-3 py-2 text-sm text-[#8f2a1e]"
                 >
                   {errorMessage}
                 </p>
@@ -316,7 +316,7 @@ export function RecoverPage() {
                 type="button"
                 disabled={isSubmitting || seconds > 0}
                 onClick={sendNewCode}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-self-start text-sm text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad] disabled:cursor-default disabled:text-[#bdb9ab] disabled:no-underline"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-self-start text-sm text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f] disabled:cursor-default disabled:text-[#5b5a55] disabled:no-underline"
               >
                 {seconds > 0 ? `Resend code (${seconds}s)` : "Resend code"}
               </button>
@@ -324,7 +324,7 @@ export function RecoverPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "VERIFYING…" : "VERIFY"}
               </button>
@@ -333,13 +333,13 @@ export function RecoverPage() {
         ) : step === 2 ? (
           <>
             <div className="mb-4 flex items-center justify-between gap-3 font-mono text-xs font-medium tracking-[.12em]">
-              <span className="text-[#f4e0ad]">RESET YOUR PASSWORD</span>
-              <span className="shrink-0 text-[#bdb9ab]">03 / 03</span>
+              <span className="text-[#8a6a1f]">RESET YOUR PASSWORD</span>
+              <span className="shrink-0 text-[#5b5a55]">03 / 03</span>
             </div>
             <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
               Choose a new password
             </h1>
-            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#bdb9ab]">
+            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#5b5a55]">
               Use at least 8 characters for your new password.
             </p>
 
@@ -353,7 +353,7 @@ export function RecoverPage() {
               {errorMessage ? (
                 <p
                   role="alert"
-                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                  className="border-l-2 border-[#c0392b] bg-[#fdf1ef] px-3 py-2 text-sm text-[#8f2a1e]"
                 >
                   {errorMessage}
                 </p>
@@ -375,14 +375,14 @@ export function RecoverPage() {
                       className={`h-0.5 ${
                         level <= strength
                           ? strength === 1
-                            ? "bg-[#ff9f95]"
-                            : "bg-[#f4e0ad]"
-                          : "bg-[#47443d]"
+                            ? "bg-[#c0392b]"
+                            : "bg-[#8a6a1f]"
+                          : "bg-[#d9d8d2]"
                       }`}
                     />
                   ))}
                 </div>
-                <p className="mt-2 text-sm text-[#bdb9ab]">
+                <p className="mt-2 text-sm text-[#5b5a55]">
                   Password strength: {["not set", "weak", "fair", "strong"][strength]}
                 </p>
               </div>
@@ -398,7 +398,7 @@ export function RecoverPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   "RESETTING PASSWORD…"
@@ -417,20 +417,20 @@ export function RecoverPage() {
           <>
             <div
               aria-hidden="true"
-              className="mb-6 grid size-12 place-items-center rounded-[2px] bg-[#f4e0ad] text-2xl text-[#151515]"
+              className="mb-6 grid size-12 place-items-center rounded-[2px] bg-[#151515] text-2xl text-white"
             >
               ✓
             </div>
             <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
               Password updated
             </h1>
-            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#bdb9ab]">
+            <p className="mb-7 mt-4 text-sm leading-relaxed text-[#5b5a55]">
               You're back in. Your projects, recipes and quantities are right where you left them.
             </p>
             <button
               type="button"
               onClick={startSession}
-              className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9]"
+              className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935]"
             >
               CONTINUE
               <span aria-hidden="true" className="absolute right-4 text-lg">

@@ -7,44 +7,62 @@
 
 import { Link } from "react-router";
 import resultImage from "@/assets/quanta-result.jpg";
-import SectionHead from "./SectionHead";
-import Photo from "./Photo";
-import { Arrow } from "./LandingIcon";
-import { band, darkButton, mono, wrap } from "./landingStyles";
-
-const benefits = [
-  ["01", "Quantities in minutes", "Hours of takeoff become minutes, so you can price the job while it is still open."],
-  ["02", "Start sooner", "Quantities ready early means quotes out earlier and jobs started sooner."],
-  ["03", "Order exactly what you need", "Nothing missed and nothing re-measured, so no surprise orders on site."],
-];
 
 export default function SiteConditions() {
   return (
-    <section className={`${band} bg-[#f4efe4] text-[#151515]`}>
-      <Photo src={resultImage} alt="" fallback="" className="absolute inset-0 -z-20 h-full w-full object-[65%_center]" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#f4efe4]/95 via-[#f4efe4]/85 to-[#f4efe4]/40 md:via-[#f4efe4]/70 md:to-transparent" />
-      <div className={wrap}>
-        <SectionHead
-          light
-          label="04 / THE RESULT"
-          title="Measure once. Never do the maths twice."
-          copy="Your quantities are done in minutes, not hours. You price and order sooner, and nothing gets missed."
-        />
-        <div className="mt-9 grid max-w-[880px] gap-2 sm:grid-cols-3">
-          {benefits.map(([n, title, copy]) => (
-            <article key={n} className="border border-[#a89a79] bg-[#f4efe4]/95 p-4 lg:p-5">
-              <p className={`${mono} text-[#735c25]`}>
-                <span aria-hidden="true" className="mr-2">✓</span>
-                {n}
-              </p>
-              <h3 className="mt-2 text-base font-semibold">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#514d43]">{copy}</p>
-            </article>
-          ))}
+    <section className="relative bg-cover bg-center md:h-[min(66.67vw,calc(100svh-140px))] md:min-h-[640px]" style={{ backgroundImage: `url(${resultImage})` }}>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,21,21,.82),rgba(21,21,21,.55)_60%,rgba(21,21,21,.3))]" />
+      <div className="relative flex flex-col justify-center gap-12 px-[18px] py-[90px] md:h-full md:gap-8 md:px-[max(24px,calc((100vw-1272px)/2))] md:py-8">
+        <div>
+          <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">THE RESULT</span>
+          <h2 className="mt-5 max-w-[800px] text-[42px] font-medium leading-none tracking-[-.055em] text-white md:text-[length:clamp(40px,4.2vw,60px)]">
+            Measure once. Never do the maths twice.
+          </h2>
+          <p className="mt-5 max-w-[570px] leading-[1.65] text-[#f2efe6]">
+            Your quantities are done in minutes, not hours. Nothing gets missed, and site never waits on the office.
+          </p>
         </div>
-        <div className="mt-8">
-          <Link to="/register" className={darkButton}>
-            REGISTER <Arrow />
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+          <div className="border border-white/25 bg-[rgba(21,21,21,.72)] p-5 md:p-7">
+            <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
+              01
+            </span>
+            <strong className="mb-1.5 mt-3 block text-xl text-white">
+              Quantities in minutes
+            </strong>
+            <small className="text-sm leading-[1.6] text-[#e4dfd0]">
+              Hours of calculating the dependencies become minutes, so your estimate goes out sooner and you spend your time on the problems that win the job.
+            </small>
+          </div>
+          <div className="border border-white/25 bg-[rgba(21,21,21,.72)] p-5 md:p-7">
+            <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
+              02
+            </span>
+            <strong className="mb-1.5 mt-3 block text-xl text-white">
+              Nothing missed
+            </strong>
+            <small className="text-sm leading-[1.6] text-[#e4dfd0]">
+              Every dependency is in the list, and the spec's details are one question away, so there's nothing to pay for later.
+            </small>
+          </div>
+          <div className="border border-white/25 bg-[rgba(21,21,21,.72)] p-5 md:p-7">
+            <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
+              03
+            </span>
+            <strong className="mb-1.5 mt-3 block text-xl text-white">
+              No waiting on site
+            </strong>
+            <small className="text-sm leading-[1.6] text-[#e4dfd0]">
+              Supervisors enter the quantity and get the full list on the spot, so crews keep working and your margin stays where it should be.
+            </small>
+          </div>
+        </div>
+        <div>
+          <Link
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-white px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#151515] transition-colors hover:bg-[#f4e0ad]"
+            to="/register"
+          >
+            REGISTER ↗
           </Link>
         </div>
       </div>

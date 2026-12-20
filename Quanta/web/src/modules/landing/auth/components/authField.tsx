@@ -30,7 +30,7 @@ export function AuthField({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm text-[#f2efe6]">
+      <label htmlFor={id} className="mb-2 block text-sm text-[#151515]">
         {label}
       </label>
       <div className="relative">
@@ -42,7 +42,7 @@ export function AuthField({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`h-12 w-full min-w-0 rounded-[2px] border border-[#53514b] bg-[#1f1f1f] px-3 text-sm text-[#f2efe6] outline-none placeholder:text-[#77736a] focus:border-[#f4e0ad] ${
+          className={`h-12 w-full min-w-0 rounded-[2px] border border-[#c9c8c2] bg-white px-3 text-sm text-[#151515] outline-none placeholder:text-[#8b8a84] focus:border-[#151515] ${
             type === "password" ? "pr-16" : ""
           }`}
         />
@@ -51,7 +51,7 @@ export function AuthField({
             type="button"
             aria-pressed={showPassword}
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 right-0 min-w-14 cursor-pointer px-2 text-sm text-[#f4e0ad]"
+            className="absolute inset-y-0 right-0 min-w-14 cursor-pointer px-2 text-sm text-[#8a6a1f]"
           >
             {showPassword ? "Hide" : "Show"}
           </button>

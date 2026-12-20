@@ -7,56 +7,50 @@
  */
 
 import { Link } from "react-router";
-import planImage from "@/assets/quanta-plan.png";
+
 import RecipeCard from "./RecipeCard";
-import Photo from "./Photo";
-import { Arrow, PlayButton } from "./LandingIcon";
-import { band, goldButton, mono, outlineButton, wrap } from "./landingStyles";
+import { PlayButton } from "./LandingIcon";
+import heroImage from "@/assets/quanta-hero.png";
 
 export default function Hero() {
   return (
-    <section className={`${band} border-b border-[#39352c] md:min-h-[calc(93svh-72px)]`}>
-      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-12`}>
-        <div>
-          <p className={`${mono} mb-5 text-[#f4e0ad]`}>AI-POWERED QUANTITY TAKEOFF</p>
-          <h1 className="text-[clamp(2.65rem,5.15vw,5rem)] leading-[0.99] font-medium tracking-[-0.068em]">
-            Measure once.
-            <br />
-            <span className="text-[#f4e0ad]">Quanta calculates</span>
-            <br />
-            everything else.
-          </h1>
-          <p className="mt-6 text-base font-medium text-[#f2efe6]">Built by a quantity surveyor.</p>
-          <p className="mt-3 max-w-[540px] text-base leading-relaxed text-[#bdb9ab]">
-            Turn marked-up plans into precise material quantities. Draw it, define how it is built, and let Quanta do
-            the maths.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2.5">
-            <Link to="/register" className={goldButton}>
-              REGISTER FOR EARLY ACCESS <Arrow />
-            </Link>
-            <a href="#process" className={outlineButton}>
-              <PlayButton small /> WATCH IT WORK
-            </a>
-          </div>
+    <section className="relative mx-auto max-w-[1320px] px-[18px] pb-[640px] pt-[60px] md:flex md:min-h-[660px] md:items-center md:px-6 md:py-[40px]">
+      <div
+        className="absolute inset-x-0 bottom-[60px] h-[520px] bg-contain bg-[position:center_bottom] bg-no-repeat md:inset-y-[40px] md:left-auto md:right-6 md:h-auto md:w-[430px] md:bg-[position:right_center]"
+        style={{ backgroundImage: `url(${heroImage})` }}
+      />
+      <div className="relative z-[2] md:w-[640px]">
+        <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#8a6a1f]">
+          AI-POWERED QUANTITY TAKEOFF
+        </span>
+        <h1 className="mb-6 mt-5 text-[47px] font-medium leading-[.98] tracking-[-.064em] text-[#151515] md:mb-7 md:mt-[26px] md:text-[length:clamp(44px,4.4vw,64px)] md:leading-[.97]">
+          Measure once.
+          <br />
+          <em className="not-italic text-[#8a6a1f]">Quanta calculates</em>
+          <br />
+          everything else.
+        </h1>
+        <p className="max-w-[340px] text-sm leading-[1.6] text-[#5b5a55] md:max-w-[540px] md:text-base md:leading-[1.65]">
+          Enter a quantity. Quanta works out everything that depends on it, so your estimate is out in minutes, not hours.
+        </p>
+        <p className="mt-4 text-sm font-medium text-[#8a6a1f] md:text-base">Built by a quantity surveyor.</p>
+        <div className="mt-[30px] flex w-full flex-col items-stretch gap-2.5 md:mt-10 md:w-auto md:flex-row">
+          <Link
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-transparent bg-[#151515] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-white transition-colors hover:bg-[#3a3935]"
+            to="/register"
+          >
+            REGISTER ↗
+          </Link>
+          <a
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[2px] border border-[#c9c8c2] px-5 font-mono text-[10px] font-medium tracking-[.08em] text-[#151515] transition-colors hover:border-[#151515]"
+            href="#process"
+          >
+            <PlayButton small /> WATCH IT WORK
+          </a>
         </div>
-
-        <div className="relative">
-          <figure className="relative h-[340px] overflow-hidden border border-[#474031] bg-[#21201b] sm:h-[560px]">
-            <Photo
-              src={planImage}
-              alt="Architectural floor plan drawn in pale lines on dark paper"
-              className="absolute inset-0 h-full w-full object-[70%_center]"
-              eager
-            />
-            <figcaption className={`${mono} absolute top-4 left-4 bg-[#151515] px-2 py-1 text-[#f4e0ad]`}>
-              01 / FLOOR PLAN
-            </figcaption>
-          </figure>
-          <div className="relative z-10 -mt-24 flex justify-center px-3 sm:absolute sm:right-5 sm:bottom-5 sm:mt-0 sm:px-0">
-            <RecipeCard />
-          </div>
-        </div>
+      </div>
+      <div className="absolute bottom-[100px] left-[18px] z-[3] origin-bottom-left scale-[.78] md:bottom-[70px] md:left-auto md:right-[185px] md:rotate-1 md:scale-100">
+        <RecipeCard />
       </div>
     </section>
   );

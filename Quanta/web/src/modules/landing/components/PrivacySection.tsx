@@ -7,57 +7,35 @@
 
 import { Link } from "react-router";
 import SectionHead from "./SectionHead";
-import { Arrow } from "./LandingIcon";
-import { band, darkButton, mono, wrap } from "./landingStyles";
-
-const points = [
-  "Upload a company's policies and standards",
-  "Quanta AI reads them, so you never search a PDF again",
-  "Create a portfolio for each company you work with",
-  "Your calculations remain editable and transparent",
-];
 
 export default function PrivacySection() {
   return (
-    <section id="privacy" className={`${band} bg-[#f4efe4] text-[#151515]`}>
-      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16`}>
-        <div>
-          <SectionHead light label="06 / PRIVACY AND AI" title="Your knowledge belongs to you, not the company." />
-          <ul className="mt-7 divide-y divide-[#c7bead] border-y border-[#c7bead]">
-            {points.map((point) => (
-              <li key={point} className="flex gap-3 py-3 text-sm font-medium">
-                <span aria-hidden="true" className="text-[#735c25]">✓</span>
-                {point}
-              </li>
-            ))}
-          </ul>
-          <Link to="/register" className={`${darkButton} mt-8`}>
-            REGISTER <Arrow />
+    <section className="border-t border-[#e3e3e0] bg-[#f6f6f4]">
+      <div className="mx-auto max-w-[1320px] px-[18px] py-[90px] md:px-6 md:py-14">
+        <SectionHead
+          label="PRIVACY AND AI"
+          title="Your data stays yours."
+          copy="Straight answers to what people ask before they upload anything."
+        />
+        <div className="mt-12 grid grid-cols-1 gap-x-10 md:ml-[220px] md:mt-10 md:grid-cols-2">
+          {[
+            ["Will anyone else use my data?", "No. Your projects, recipes and documents are used only to run Quanta for you. We don't sell your data."],
+            ["Who can see it?", "Only you, and the people you add to a workspace. Your personal workspace is private to you."],
+            ["Does the AI learn from what I upload?", "No. Quanta AI reads your spec only to answer your questions. Your content is never used to train AI models."],
+            ["Do my recipes belong to my employer?", "No. Your knowledge belongs to you, not the company, so you take it with you from job to job."],
+            ["Can I check the calculations?", "Yes. Every calculation stays editable and transparent."],
+          ].map(([q, a]) => (
+            <div key={q} className="border-t border-[#c9c8c2] py-6">
+              <h3 className="text-[19px] font-medium leading-[1.25] text-[#151515]">{q}</h3>
+              <p className="mt-2 max-w-[460px] text-sm leading-[1.65] text-[#5b5a55]">{a}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 md:ml-[220px]">
+          <Link className="font-mono text-[10px] font-medium tracking-[.08em] text-[#151515] underline underline-offset-4 hover:text-[#8a6a1f]" to="/privacy">
+            READ OUR PRIVACY POLICY →
           </Link>
         </div>
-
-        <article className="border border-[#bdb19a] bg-[#fffcf5] p-4 shadow-[0_24px_60px_rgba(60,45,20,.12)] sm:p-6">
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4cab8] pb-4">
-            <h3 className={`${mono} text-[#735c25]`}>QUANTA AI</h3>
-            <span className="text-sm text-[#514d43]">Project aware</span>
-          </header>
-          <p className="mt-5 ml-auto w-fit max-w-[85%] bg-[#ece3d1] px-4 py-3 text-sm">
-            What does this company's standard say about wall waste allowances?
-          </p>
-          <div className="mt-3 flex max-w-[90%] gap-3">
-            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center bg-[#151515] font-mono text-xs text-[#f4e0ad]">
-              Q
-            </span>
-            <p className="border-l-2 border-[#a98b4a] bg-[#f4efe4] px-4 py-3 text-sm leading-relaxed">
-              [AI answer from the uploaded standard]
-            </p>
-          </div>
-          <p className="mt-3 ml-10 text-sm font-medium text-[#735c25]">[Source: document and page]</p>
-          <div className="mt-8 flex h-12 items-center justify-between border border-[#d4cab8] px-4 text-sm text-[#6f6a60]">
-            Ask about this project…
-            <span aria-hidden="true" className="grid size-7 place-items-center bg-[#151515] text-[#f4e0ad]">↑</span>
-          </div>
-        </article>
       </div>
     </section>
   );

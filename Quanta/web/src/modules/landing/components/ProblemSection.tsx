@@ -4,45 +4,30 @@
  * What it's for: sets up why a builder or estimator would want the product, before the cost band and how-it-works.
  */
 
-import deskImage from "@/assets/quanta-desk.png";
-import SectionHead from "./SectionHead";
-import Photo from "./Photo";
-import { band, mono, wrap } from "./landingStyles";
 
-const problems = [
-  [
-    "01",
-    "Quantifying by hand takes hours",
-    "Working out every material for every part of a build by hand is slow. One element can eat an hour, and the rest of the building is still waiting.",
-  ],
-  [
-    "02",
-    "What gets missed gets paid for on site",
-    "No one remembers everything. When something is left out of the takeoff, materials arrive late, work stalls, the rest of the schedule slips, and you pay to bring tradies back.",
-  ],
-  [
-    "03",
-    "Every change means starting over",
-    "When the design changes, even a little, the whole calculation has to be redone. You spend the same hours again, and the work never ends.",
-  ],
-];
+import SectionHead from "./SectionHead";
+
 
 export default function ProblemSection() {
   return (
-    <section className={`${band} border-b border-white/15 bg-[#26231e]`}>
-      <Photo src={deskImage} alt="" fallback="" className="absolute inset-0 -z-20 h-full w-full" />
-      <div className="absolute inset-0 -z-10 bg-[#151515]/70" />
-      <div className={wrap}>
-        <SectionHead label="01 / THE PROBLEM" title="The plan changes. The maths starts again." />
-        <div className="mt-10 grid border-y border-white/40 md:mt-16 md:grid-cols-3">
-          {problems.map(([n, title, copy]) => (
+    <section className="border-t border-[#e3e3e0]">
+      <div className="mx-auto max-w-[1320px] px-[18px] py-[90px] md:px-6 md:py-14">
+        <div className="mb-[50px] md:mb-[52px]">
+          <SectionHead label="THE PROBLEM" title="The plan changes. The maths starts again." />
+        </div>
+        <div className="grid grid-cols-1 md:ml-[220px] md:grid-cols-3">
+          {[
+            ["01", "What gets missed gets paid for on site", "No one remembers everything all the time. When something is left out of the takeoff, materials arrive late, work stalls, the rest of the schedule slips, and you pay from your margins to bring tradies back or recover the time lost on site."],
+            ["02", "Every change means spending hours calculating the dependencies", "For example, lengthen a wall. The bricks change, and so do the mortar, the ties and the damp-proof course. Each one is worked out by hand, one by one, and every change starts the list again."],
+            ["03", "Site waits on the office", "The supervisor can't move until someone in the office predicts the quantities and organises the delivery. Every handoff is a chance for a delay."],
+          ].map(([n, t, c]) => (
             <article
+              className="grid grid-cols-[40px_1fr] border-t border-[#c9c8c2] py-[25px] md:block md:min-h-[210px] md:border-l md:border-t-0 md:px-8 md:pb-[18px] md:pt-0"
               key={n}
-              className="border-b border-white/40 bg-[#151515]/40 p-5 last:border-b-0 md:border-r md:border-b-0 md:p-7 md:last:border-r-0"
             >
-              <span className={`${mono} text-[#f4e0ad]`}>{n}</span>
-              <h3 className="mt-2 text-xl font-medium">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#f2efe6]">{copy}</p>
+              <span className="font-mono text-base font-medium text-[#8a6a1f]">{n}</span>
+              <h3 className="mb-2.5 max-w-[280px] text-[22px] leading-[1.18] text-[#151515] md:mb-4 md:mt-12 md:text-[25px]">{t}</h3>
+              <p className="col-start-2 text-sm leading-[1.65] text-[#5b5a55] md:text-[15px] md:col-start-auto">{c}</p>
             </article>
           ))}
         </div>

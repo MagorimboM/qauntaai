@@ -1,10 +1,10 @@
 /*
  * recipeCard.tsx
- * What it does: an interactive sample "recipe" card. Visitors type a measured area and a bricks-per-m² rate and every
- * quantity (bricks, sand, cement, lime, wall ties, damp-proof course, labour) is worked out from them. An
- * "ENTER NUMBER" tag with a bouncing arrow points at the area box until visitors start typing.
- * onShownChange reports the numbers currently on screen, so another part of the page (the bill of quantities) can follow them.
- * What it's for: shows visitors how a recipe turns a measurement into an order list. The figures are sample data only.
+ * What it does: an interactive sample build card, kept dark like the real app. The measured-area box starts empty with a flashing cursor and an
+ * "ENTER NUMBER" tag with a bouncing arrow above it. Once a visitor types an area, the quantities (bricks, sand, cement,
+ * lime, wall ties, damp-proof course, labour) appear below at their final values, with no counting animation.
+ * onShownChange reports the entered numbers, so another part of the page (the bill of quantities) can follow them.
+ * What it's for: shows visitors how one measurement turns into an order list. The figures are sample data only.
  */
 
 import { Fragment, useEffect, useState } from "react";
@@ -37,13 +37,13 @@ export default function RecipeCard({
 
   return (
     <article
-      className={`border border-[#3a3935] bg-[rgba(31,31,31,.96)] shadow-[0_20px_70px_rgba(0,0,0,.45)] ${
-        small ? "w-[290px] max-w-full p-[18px]" : "w-[330px] max-w-full p-[22px]"
+      className={`border border-[#3a3935] bg-[rgba(31,31,31,.96)] text-[#f2efe6] shadow-[0_20px_70px_rgba(0,0,0,.3)] ${
+        small ? "w-[290px] p-[18px]" : "w-[330px] p-[22px]"
       }`}
     >
       <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-[18px]">
         <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
-          RECIPE / MASONRY
+          BUILD / MASONRY
         </span>
         <span className="flex items-center gap-1.5 font-mono text-[9px] text-[#a9c89b]">
           <span className="size-[5px] bg-[#8db07c]" />

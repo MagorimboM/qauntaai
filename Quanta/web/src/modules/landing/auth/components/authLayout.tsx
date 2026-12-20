@@ -1,7 +1,7 @@
 /*
  * authLayout.tsx
  * What it does: the frame shared by the log in, register and account recovery pages. A split screen: a full-height site photo
- * with a headline over it on one side, and the form on the other. `side` says which side the photo is on, and the QUANTA
+ * with a headline over it on one side, and the form on a white background on the other. `side` says which side the photo is on, and the QUANTA
  * wordmark (which goes back to the landing page) sits on the photo when the photo is on the left, or above the form when it is
  * on the right. On phones the two sides stack.
  *  - `intro`: the headline and supporting line shown over the photo
@@ -33,19 +33,19 @@ export function AuthLayout({
       type="button"
       onClick={() => navigate("/")}
       aria-label="Quanta home"
-      className="inline-flex min-h-11 cursor-pointer items-center self-start text-2xl font-semibold tracking-[-.04em] text-[#f2efe6]"
+      className={`inline-flex min-h-11 cursor-pointer items-center self-start text-2xl font-semibold tracking-[-.04em] ${side === "left" ? "text-[#f2efe6]" : "text-[#151515]"}`}
     >
-      QUANTA<span className="text-[#f4e0ad]">.</span>
+      QUANTA<span className={side === "left" ? "text-[#f4e0ad]" : "text-[#8a6a1f]"}>.</span>
     </button>
   );
 
   return (
-    <main className="grid min-h-svh bg-[#151515] text-[#f2efe6] md:grid-cols-2">
+    <main className="grid min-h-svh bg-white text-[#151515] md:grid-cols-2">
       <aside
-        className={`relative isolate flex min-h-[300px] min-w-0 flex-col overflow-hidden bg-[#20201d] p-6 md:min-h-svh md:p-10 xl:p-14 ${
+        className={`relative isolate flex min-h-[300px] min-w-0 flex-col overflow-hidden bg-[#20201d] p-6 text-[#f2efe6] md:min-h-svh md:p-10 xl:p-14 ${
           side === "left"
             ? "order-1 justify-between"
-            : "order-2 justify-end border-t border-[#2a2a2a] md:border-l md:border-t-0"
+            : "order-2 justify-end border-t border-[#e3e3e0] md:border-l md:border-t-0"
         }`}
       >
         <img
@@ -66,7 +66,7 @@ export function AuthLayout({
       <section
         className={`flex min-w-0 flex-col px-6 py-9 md:px-10 md:py-12 ${
           side === "left"
-            ? "order-2 border-t border-[#2a2a2a] md:border-l md:border-t-0"
+            ? "order-2 border-t border-[#e3e3e0] md:border-l md:border-t-0"
             : "order-1"
         }`}
       >

@@ -1,34 +1,30 @@
 /*
  * footer.tsx
- * What it does: one row with the wordmark, the section and legal links, and the company line.
- * What it's for: the bottom of the landing page and the Terms and Privacy pages. Section links point at "/#…"
- * so they also work from the legal pages.
+ * What it does: the bottom of the landing page on white with the wordmark, section links, Terms and Privacy links and copyright line.
+ * What it's for: closes the page and repeats the main section links. The copyright year updates itself.
  */
 
 import { Link } from "react-router";
-import { Wordmark } from "./LandingIcon";
-import { sectionLinks, wrap } from "./landingStyles";
 
 export default function Footer() {
-  const link = "flex min-h-11 items-center hover:text-[#f4e0ad]";
   return (
-    <footer className="border-t border-[#39352c] bg-[#151515]">
-      <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-7 gap-y-3 py-7`}>
-        <Wordmark />
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 text-sm text-[#d4cfc3]">
-          {sectionLinks.map(([label, href]) => (
-            <a key={href} href={`/${href}`} className={link}>
-              {label}
-            </a>
-          ))}
-          <Link to="/terms" className={link}>
-            Terms
-          </Link>
-          <Link to="/privacy" className={link}>
-            Privacy
-          </Link>
-        </nav>
-        <p className="text-sm text-[#bdb9ab]">© {new Date().getFullYear()} SoftDeck · Perth, Australia</p>
+    <footer className="border-t border-[#e3e3e0]">
+      <div className="mx-auto flex max-w-[1320px] flex-col items-start gap-[34px] px-[18px] py-[55px] md:grid md:min-h-[220px] md:grid-cols-[1fr_auto_1fr] md:items-center md:px-6 md:py-0">
+        <Link className="text-xl font-semibold tracking-[-.04em]" to="/">
+          QUANTA<span className="text-[#8a6a1f]">.</span>
+        </Link>
+        <div className="flex flex-wrap gap-x-7 gap-y-[18px] text-[11px] text-[#5b5a55] md:gap-[30px]">
+          <a href="#process">How it works</a>
+          <a href="#trades">Trades</a>
+          <a href="#story">Our story</a>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+        </div>
+        <p className="font-mono text-[8px] leading-[1.8] text-[#8b8a84] md:justify-self-end md:text-right">
+          © {new Date().getFullYear()} SoftDeck
+          <br />
+          Perth, Australia
+        </p>
       </div>
     </footer>
   );

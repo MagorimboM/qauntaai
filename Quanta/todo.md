@@ -1,34 +1,5 @@
 # Quanta launch to-do
 
-Tick a box with `[x]`. Work top to bottom: items 1 and 2 unblock the rest.
-
----
-
-## 1. Bill of quantities: Download PDF (front end and back end)
-
-**Back end (NestJS)**
-
-- [x ] Choose how to build the PDF (for example `pdfkit`, or HTML to PDF with Puppeteer) and install it with `bun add`
-- [x ] Add `GET /companies/:companyId/projects/:projectId/bill-of-quantities/pdf`
-- [x ] Check the user may read this project (same guard as the takeoff endpoints)
-- [ ] Build the PDF content:
-  - [ ] Header: client name, building class, site class, wind class, address
-  - [ ] Line items grouped by category (recipe, measurement, unit, location, notes)
-  - [ ] Overall summary: materials, labour and overheads totalled with `aggregateQuantities`
-  - [ ] Date generated, and company name or logo
-- [ ] Return it as `application/pdf` with `Content-Disposition: attachment; filename="<project>-bill-of-quantities.pdf"`
-- [ ] Test: empty takeoff, a line with no recipe, a long takeoff over several pages
-
-**Front end (React)**
-
-- [ ] Add `downloadBillOfQuantitiesPdf({ companyId, projectId })` to the takeoff `api.ts` (response type `blob`)
-- [ ] Turn the Download PDF button on in `BillOfQuantsPage.tsx`, and remove its TODO and `disabled`
-- [ ] Save unsaved edits before downloading, so the PDF matches the screen
-- [ ] Show the loading overlay while the file builds, and handle a failure
-- [ ] Trigger the browser download from the blob (object URL, then revoke it)
-
----
-
 ## 2. Upload document: uploaded documents don't show
 
 - [ ] Find the cause: does `UploadModalComp` succeed, and does `getFiles` return the new file?

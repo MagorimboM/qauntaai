@@ -1,36 +1,37 @@
 /*
  * photoBand.tsx
- * What it does: a full-width site photograph with the cost headline and three gold-edged cards (time, money, delays).
- * What it's for: lets an image carry the message between the problem and how-it-works sections.
+ * What it does: the cost of the problem over a full-width photo of the unfinished house (@/assets/quanta-site.png), dimmed so the words read. The section is as tall as
+ * the photo is for its width on desktop, so the whole photo fits behind the text and nothing is cropped. A bright headline and three outlined cards (time, money, profit) sit on top.
+ * What it's for: lets the picture carry the message of what the problem costs, between the problem and how-it-works sections.
+ * The image file @/assets/quanta-site.png must exist in src/assets.
  */
 
 import siteImage from "@/assets/quanta-site.png";
-import SectionHead from "./SectionHead";
-import Photo from "./Photo";
-import { band, mono, wrap } from "./landingStyles";
-
-const costs = [
-  ["TIME", "Hours spent re-measuring", "Every plan change sends you back to the start of the takeoff."],
-  ["MONEY", "What gets missed gets paid for", "Materials left out of the takeoff turn into late orders and extra trips to site."],
-  ["DELAYS", "The job waits on the maths", "Work stalls and the schedule slips while quantities are redone."],
-];
 
 export default function PhotoBand() {
   return (
-    <section className={`${band} bg-[#24221e]`}>
-      <Photo src={siteImage} alt="" fallback="" className="absolute inset-0 -z-20 h-full w-full object-[62%_center]" />
-      <div className="absolute inset-0 -z-10 bg-[#151515]/55" />
-      <div className={wrap}>
-        <SectionHead label="02 / WHAT IT COSTS YOU" title="Every re-measure costs time and money." />
-        <div className="mt-9 grid gap-3 md:mt-14 md:grid-cols-3">
-          {costs.map(([label, title, copy]) => (
-            <article key={label} className="border border-[#f4e0ad]/75 bg-[#151515]/60 p-5 lg:p-6">
-              <span className={`${mono} text-[#f4e0ad]`}>{label}</span>
-              <h3 className="mt-3 text-lg font-medium text-white">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#f2efe6]">{copy}</p>
-            </article>
-          ))}
-        </div>
+    <section className="relative flex flex-col justify-center bg-cover bg-center px-[18px] py-[90px] md:h-[min(56.25vw,calc(100svh-140px))] md:min-h-[600px] md:px-[max(24px,calc((100vw-1272px)/2))] md:py-10" style={{ backgroundImage: `url(${siteImage})` }}>
+      <div className="absolute inset-0 bg-[rgba(12,12,12,.5)]" />
+      <p className="relative font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">
+        WHAT IT COSTS YOU
+      </p>
+      <h2 className="relative mt-6 text-5xl font-medium leading-[.98] tracking-[-.06em] text-white md:text-[length:clamp(44px,4.8vw,72px)]">
+        Every delay is
+        <br />
+        paid for on site.
+      </h2>
+      <div className="relative mt-12 grid grid-cols-1 gap-3.5 md:mt-10 md:grid-cols-3">
+        {[
+          ["TIME", "Hours recalculating.", "Every change sends you back through the list, one dependency at a time."],
+          ["MONEY", "Crews paid to wait.", "When materials are missing or late, tradies stand idle or get called back."],
+          ["PROFIT", "Your margin pays for it.", "Every delay and every second delivery comes out of what the job earns."],
+        ].map(([label, title, copy]) => (
+          <div key={label} className="border border-[#f4e0ad]/60 bg-[rgba(21,21,21,.55)] p-6 md:p-8">
+            <span className="font-mono text-[10px] font-medium leading-[1.3] tracking-[.17em] text-[#f4e0ad]">{label}</span>
+            <strong className="mb-2 mt-4 block text-[22px] font-medium leading-[1.2] text-white">{title}</strong>
+            <p className="leading-[1.6] text-[#f2efe6]">{copy}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -18,6 +18,7 @@ import FounderSection from "@/modules/landing/components/FounderSections";
 import CTASection from "@/modules/landing/components/CTASection";
 import Footer from "@/modules/landing/components/Footer";
 
+
 export default function LandingPage() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,7 +66,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <main id="top" className="min-h-screen bg-[#151515] font-body text-[#f2efe6]">
+    <main className="min-h-screen bg-white font-sans text-[#151515]">
       <Nav />
       <Hero />
       <ProblemSection />

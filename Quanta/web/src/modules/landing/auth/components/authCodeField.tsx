@@ -25,7 +25,7 @@ export function AuthCodeField({
 
   return (
     <fieldset className="min-w-0" title={title}>
-      <legend className="mb-2 text-sm text-[#f2efe6]">{label}</legend>
+      <legend className="mb-2 text-sm text-[#151515]">{label}</legend>
       <div className="grid grid-cols-6 gap-2">
         {Array.from({ length: 6 }, (_, index) => (
           <input
@@ -60,8 +60,8 @@ export function AuthCodeField({
               if (e.key === "ArrowLeft" && index > 0) boxes.current[index - 1]?.focus();
               if (e.key === "ArrowRight" && index < 5) boxes.current[index + 1]?.focus();
             }}
-            className={`h-12 w-full min-w-0 rounded-[2px] border bg-[#1f1f1f] px-0 text-center font-mono text-lg text-[#f2efe6] outline-none focus:border-[#f4e0ad] ${
-              invalid ? "border-[#ff9f95]" : "border-[#53514b]"
+            className={`h-12 w-full min-w-0 rounded-[2px] border bg-white px-0 text-center font-mono text-lg text-[#151515] outline-none focus:border-[#151515] ${
+              invalid ? "border-[#c0392b]" : "border-[#c9c8c2]"
             }`}
           />
         ))}

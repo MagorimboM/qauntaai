@@ -156,8 +156,8 @@ export function LoginPage() {
       >
         {!awaitingCode ? (
           <>
-            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
-              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#8a6a1f]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#8a6a1f]" />
               LOG IN
             </p>
             <h1 className="mb-7 text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
@@ -174,7 +174,7 @@ export function LoginPage() {
               {loginFailed ? (
                 <p
                   role="alert"
-                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                  className="border-l-2 border-[#c0392b] bg-[#fdf1ef] px-3 py-2 text-sm text-[#8f2a1e]"
                 >
                   Log in failed. Check your email and password and try again.
                 </p>
@@ -203,7 +203,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => navigate("/recover")}
-                    className="inline-flex min-h-11 cursor-pointer items-center text-sm text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                    className="inline-flex min-h-11 cursor-pointer items-center text-sm text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f]"
                   >
                     Forgot password?
                   </button>
@@ -213,7 +213,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   "LOGGING IN…"
@@ -228,12 +228,12 @@ export function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-4 text-center text-sm text-[#bdb9ab]">
+            <p className="mt-4 text-center text-sm text-[#5b5a55]">
               New to Quanta?{" "}
               <button
                 type="button"
                 onClick={() => navigate("/register")}
-                className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                className="inline-flex min-h-11 cursor-pointer items-center text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f]"
               >
                 Register
               </button>
@@ -241,16 +241,16 @@ export function LoginPage() {
           </>
         ) : (
           <>
-            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#f4e0ad]">
-              <span aria-hidden="true" className="h-px w-5 bg-[#f4e0ad]" />
+            <p className="mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-[.12em] text-[#8a6a1f]">
+              <span aria-hidden="true" className="h-px w-5 bg-[#8a6a1f]" />
               VERIFY YOUR EMAIL
             </p>
             <h1 className="text-[38px] font-semibold leading-[1.06] tracking-[-.055em] lg:text-[46px]">
               Check your email
             </h1>
-            <p className="mb-7 mt-4 break-words text-sm leading-relaxed text-[#bdb9ab]">
+            <p className="mb-7 mt-4 break-words text-sm leading-relaxed text-[#5b5a55]">
               This browser is new to your account. Enter the six-digit code we sent to{" "}
-              <strong className="text-[#f2efe6]">{form.email.trim()}</strong>.
+              <strong className="text-[#151515]">{form.email.trim()}</strong>.
             </p>
 
             <form
@@ -263,7 +263,7 @@ export function LoginPage() {
               {codeFailed ? (
                 <p
                   role="alert"
-                  className="border-l-2 border-[#ff9f95] bg-[#2b1d1c] px-3 py-2 text-sm text-[#ffc3bc]"
+                  className="border-l-2 border-[#c0392b] bg-[#fdf1ef] px-3 py-2 text-sm text-[#8f2a1e]"
                 >
                   That code didn't work. Check it and try again.
                 </p>
@@ -281,14 +281,14 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={sendNewCode}
-                  className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                  className="inline-flex min-h-11 cursor-pointer items-center text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f]"
                 >
                   Send a new code
                 </button>
                 <button
                   type="button"
                   onClick={backToPassword}
-                  className="inline-flex min-h-11 cursor-pointer items-center text-[#f4e0ad] underline decoration-[#8f805c] underline-offset-4 hover:decoration-[#f4e0ad]"
+                  className="inline-flex min-h-11 cursor-pointer items-center text-[#8a6a1f] underline decoration-[#b9a56b] underline-offset-4 hover:decoration-[#8a6a1f]"
                 >
                   Back
                 </button>
@@ -297,7 +297,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#f4e0ad] px-4 font-mono text-xs font-medium tracking-[.12em] text-[#151515] transition-colors hover:bg-[#fff0c9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#151515] px-4 font-mono text-xs font-medium tracking-[.12em] text-white transition-colors hover:bg-[#3a3935] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "VERIFYING…" : "VERIFY AND LOG IN"}
               </button>
