@@ -5,8 +5,7 @@
  * chat-history requests on to AssistantRepository, which does the work.
  */
 
-// TODO :: Currently GPT 5.2 PRO is taking time to respond. latency... need to fix the timeout to longer timeout
-// TODO  :: tell the user that the network is a bit slow its still working on it. 
+// TODO :: Model is taking time to respond, will have to increase timeout and let the user know. 
 
 
 import {
@@ -64,21 +63,48 @@ export class AssistantService {
     const conversations = await prisma.conversations.findMany({
       where: { projectId: projectId, userId: user.id },
       orderBy: { createdAt: 'desc' },
-      take: 10,
+      take: 20,
     });
 
-    const chatHistory = conversations.map((conversation, key) => ({
+    // the query returns the newest message first, so turn it around to read
+    // oldest to newest (the last item must be the latest message)
+    const chatHistory = conversations.reverse().map((conversation, key) => ({
       role: conversation.role as 'user' | 'assistant',
       content: conversation.content,
     }));
 
-    // get the document chunks from the embeddings table
-
-    const projectDocument = await prisma.documents.findFirst({
-      where: { userId: user.id, projectId: projectId },
+    // get every live document of the project, oldest first
+    const projectDocuments = await prisma.documents.findMany({
+      where: { userId: user.id, projectId: projectId, isArchived: false },
+      orderBy: { createdAt: 'asc' },
     });
 
-    if (projectDocument == null || projectDocument == undefined) {
+    // get the pages of those documents from the embeddings table, in page order
+    const projectChunks = await prisma.documentEmbeddings.findMany({
+      where: {
+        documentId: { in: projectDocuments.map((document) => document.id) },
+        userId: user.id,
+        isArchived: false,
+      },
+      orderBy: [{ pageNumber: 'asc' }, { chunkIndex: 'asc' }],
+    });
+
+    // one text for the prompt : each page starts with its document name and page number
+    const projectContents = projectDocuments
+      .map((document) =>
+        projectChunks
+          .filter((projectChunk) => projectChunk.documentId === document.id)
+          .map(
+            (projectChunk) =>
+              `Document: ${document.name}, Page ${projectChunk.pageNumber}\n${projectChunk.chunkText}`,
+          )
+          .join('\n\n'),
+      )
+      .filter((documentText) => documentText !== '')
+      .join('\n\n');
+
+    // no document, or documents with no pages saved, count as no document
+    if (projectContents === '') {
       // plug it in showing no documents
       const response = await openAi.responses.create({
         model: 'gpt-5.2-pro',
@@ -90,15 +116,12 @@ export class AssistantService {
                 path.join(__dirname, './ai/systemPrompts/quantitySurveyorAssistant.md'),
                 'utf-8',
               )
-              .replace('{document}', 'NO DOCUMENT UPLOADED')
-              .replace('{userMessage}', userMessage.trim()),
+              .replace('{document}', () => 'NO DOCUMENT UPLOADED')
+              .replace('{userMessage}', () => userMessage.trim()),
           },
           ...chatHistory,
         ],
       });
-
-      console.log({ systemResponse: response.output_text });
-
       // save the response to database and return the respnse to user
 
       const assistantResponse = await prisma.conversations.create({
@@ -117,27 +140,6 @@ export class AssistantService {
       }
       return assistantResponse;
     } else {
-      // get the chunks from the database
-      const projectChunks = await prisma.documentEmbeddings.findMany({
-        where: { documentId: projectDocument?.id, userId: user.id },
-      });
-      // sort out the page number.
-      projectChunks.sort(
-        (chunkA, chunkB) => chunkA.pageNumber - chunkB.pageNumber,
-      );
-      // sort out the index after.
-      projectChunks.sort(
-        (chunkA, chunkB) => chunkA.chunkIndex - chunkB.chunkIndex,
-      );
-
-      let projectDocumentContent = projectChunks.map(
-        (projectChunk, key) => projectChunk.chunkText,
-      );
-
-      const projectContents = projectDocumentContent.toLocaleString();
-
-      console.log({projectDocuments: projectContents})
-
       const userQuestionResponse = await openAi.responses.create({
         model: 'gpt-5.2-pro',
         input: [
@@ -148,13 +150,12 @@ export class AssistantService {
                 path.join(__dirname, './ai/systemPrompts/quantitySurveyorAssistant.md'),
                 'utf-8',
               )
-              .replace('{document}', projectContents)
-              .replace('{userMessage}', userMessage),
+              .replace('{document}', () => projectContents)
+              .replace('{userMessage}', () => userMessage),
           },
           ...chatHistory,
         ],
       });
-      console.log({ systemResponse: userQuestionResponse.output_text });
       // save the response ot the database
 
       const assistantResponse = await prisma.conversations.create({

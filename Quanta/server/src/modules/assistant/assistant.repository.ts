@@ -50,7 +50,6 @@ export class AssistantRepository {
         'No documents are uploaded, upload documents so Ai can help you',
       );
     }
-
     // Generate a vector embedding for the incoming user message.
     const embeddedResult = await openAi.embeddings.create({
       model: 'text-embedding-3-small',
@@ -99,7 +98,6 @@ export class AssistantRepository {
       chunkTexts += `chunkNumber:${indexNumber}\ncontent : ${eachChunk.document}\n\n`;
       indexNumber += 1;
     }
-
     // Persist the user's message in the chat history table.
     const chatMessage = await prisma.conversations.create({
       data: {
@@ -110,18 +108,15 @@ export class AssistantRepository {
         projectId:projectId
       },
     });
-
     // Verify user message persistence succeeded before building the prompt.
     if (chatMessage == undefined) {
       throw new InternalServerErrorException('couldn`t save user message');
     }
-
     // Load the base system prompt template from disk and inject query and retrieved chunks.
     const file = fs.readFileSync(
       path.join(__dirname, '../assistant/ai/systemPrompts', 'quantaAi.md'),
       'utf-8',
     );
-
     // Substitute placeholders in the prompt template with the current query and formatted chunks.
     const systemPrompt = file
       .replace('{userMessage}', userMessage)
@@ -177,7 +172,6 @@ export class AssistantRepository {
       id: AiChatMessage.id,
     };
   }
-
   // Retrieves up to 10 recent chat messages for a user within a project and company.
   async getChatHistory({
     projectId,
@@ -195,10 +189,10 @@ export class AssistantRepository {
       // Query up to 10 chat messages matching user, company, and project.
       const chatHistory = await tx.conversations.findMany({
         where: { userId: user.id, companyId: companyId, projectId: projectId },
-        take: 10,
+        take: 50,
          orderBy: { createdAt: 'desc' },
       });
-      return chatHistory;
+      return chatHistory.reverse();
     });
     return response;
   }
