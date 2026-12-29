@@ -107,7 +107,7 @@ export class AssistantService {
     if (projectContents === '') {
       // plug it in showing no documents
       const response = await openAi.responses.create({
-        model: 'gpt-5.2-pro',
+        model: 'gpt-5.6-sol',
         input: [
           {
             role: 'system',
@@ -141,7 +141,7 @@ export class AssistantService {
       return assistantResponse;
     } else {
       const userQuestionResponse = await openAi.responses.create({
-        model: 'gpt-5.2-pro',
+        model: 'gpt-5.6-sol',
         input: [
           {
             role: 'system',
