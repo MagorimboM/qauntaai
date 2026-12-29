@@ -343,7 +343,7 @@ CREATE TABLE "document_embeddings" (
     "chunkText" TEXT NOT NULL,
     "chunkTitle" TEXT,
     "chunkIndex" INTEGER NOT NULL,
-    "pageNumber" INTEGER,
+    "pageNumber" INTEGER NOT NULL,
     "isArchived" BOOLEAN NOT NULL DEFAULT false,
     "archivedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

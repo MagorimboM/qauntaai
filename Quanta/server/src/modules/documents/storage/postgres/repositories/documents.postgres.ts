@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotAcceptableException,
+  NotFoundException,
+} from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
 import { PDFParse } from 'pdf-parse';
 import { S3StorageService } from '@/modules/documents/storage/s3/s3Storage.service';
@@ -11,7 +15,7 @@ import type {
   GetFilesResponse,
   DeleteFileResponse,
 } from '@/modules/documents/contracts/documents.response.contracts';
-import { openAi } from '@/core/Ai/openAi';
+import { encode } from 'gpt-tokenizer';
 
 @Injectable()
 export class FilesRepository {
@@ -19,26 +23,19 @@ export class FilesRepository {
 
   async SaveNewFileToDatabase(request: SaveNewFileRequest) {
     const parser = new PDFParse(new Uint8Array(request.fileBuffer));
+    // check if the number of tokens is acceptable :
+
     const result = await parser.getText();
 
-    const pdfText = result.text ?? '';
-    const words = pdfText.trim().split(/\s+/).filter(Boolean);
+    // one entry per page : { num: pageNumber, text: pageText }
+    const pages = result.pages;
 
-    const chunkLimit = 700;
-    const chunkedTexts: string[] = [];
+    const pdfText = pages.map((eachPage) => eachPage.text).join('\n');
+    const numberOfTokens = encode(pdfText);
 
-    for (let i = 0; i < words.length; i += chunkLimit) {
-      chunkedTexts.push(words.slice(i, i + chunkLimit).join(' '));
-    }
-
-    const documentEmbedding =
-      chunkedTexts.length > 0
-        ? await openAi.embeddings.create({
-            model: 'text-embedding-3-small',
-            input: chunkedTexts,
-            encoding_format: 'float',
-          })
-        : null;
+    if (numberOfTokens.length > 28000) {
+      throw new NotAcceptableException('contents of the file are too big');
+    };
 
     const response = await prisma.$transaction(async (tx) => {
       const newDocument = await tx.documents.create({
@@ -52,46 +49,22 @@ export class FilesRepository {
         },
       });
 
-      if (documentEmbedding) {
-        await Promise.all(
-          documentEmbedding.data.map(async (eachEmbedding, index) => {
-            const chunk = chunkedTexts[index];
-            if (!chunk) {
-              throw new Error(`Missing chunk text at index ${index}`);
-            }
-
-            return tx.$queryRaw`
-              INSERT INTO document_embeddings (
-                "id",
-                "userId",
-                "documentId",
-                "chunkText",
-                "chunkIndex",
-                "embedding",
-                "createdAt",
-                "updatedAt"
-              )
-              VALUES (
-                gen_random_uuid(),
-                ${request.userId},
-                ${newDocument.id},
-                ${chunk},
-                ${index},
-                ${JSON.stringify(eachEmbedding.embedding)}::vector,
-                NOW(),
-                NOW()
-              )
-              RETURNING id
-            `;
-          }),
-        );
-      }
+      await tx.documentEmbeddings.createMany({
+        data: pages.map((eachPage, index) => ({
+          userId: request.userId,
+          documentId: newDocument.id,
+          chunkText: eachPage.text,
+          chunkIndex: index,
+          pageNumber: eachPage.num,
+        })),
+      });
 
       return newDocument;
     });
 
     return response;
   }
+
 
   async getFiles(request: GetFilesRequest): Promise<GetFilesResponse[]> {
     const projectFiles: GetFilesResponse[] = [];

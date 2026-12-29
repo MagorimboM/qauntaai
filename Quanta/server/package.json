@@ -37,6 +37,7 @@
     "diff": "^9.0.0",
     "dotenv": "^17.4.2",
     "flashrank-js": "^0.1.0",
+    "gpt-tokenizer": "^4.1.2",
     "libphonenumber-js": "^1.13.17",
     "multer": "^2.1.1",
     "open": "^11.0.0",

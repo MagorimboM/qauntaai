@@ -1,3 +1,12 @@
+/**
+ * llm.service.ts
+ *
+ * LLMService: the calls to the AI provider. It fills in the system prompt
+ * template (company, project and policy text), embeds a question as a vector,
+ * and asks the chat model for a reply from the system prompt, the recent
+ * history and the new message.
+ */
+
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { openAi } from '@/core/Ai/openAi';
 import * as fs from 'fs';
@@ -72,4 +81,5 @@ export class LLMService {
       throw new InternalServerErrorException('Cannot talk to the assistant');
     }
   }
-}
+}; 
+

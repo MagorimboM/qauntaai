@@ -1,3 +1,12 @@
+/**
+ * assistant.controller.ts
+ *
+ * The HTTP routes of the assistant, under /:companyId/assistant: POST chat
+ * (send a question about a project) and GET chatHistory (the recent messages of
+ * that project's conversation). It only checks the request and hands it on to
+ * AssistantService.
+ */
+
 import { Controller, Post, Body, Get, Param, Query } from '@nestjs/common';
 import { AssistantService } from '@/modules/assistant/assistant.service';
 import { ClerkUserId } from '@/auth/services/currentUser.guard';
@@ -9,7 +18,7 @@ import {
 import type {
   ChatHistoryQuery,
   SendMessageRequest,
-} from '@/modules/assistant/contracts/chat.requests.contracts';
+} from '@/modules/assistant/contracts/assistant.schema';
 
 // Exposes endpoints for sending assistant chat messages and retrieving chat history under a company scope.
 @Controller(':companyId/assistant')
@@ -24,7 +33,7 @@ export class AssistantController {
     @Param('companyId') companyId: string,
     @Body(new ZodValidationPipe(sendMessageSchema)) request: SendMessageRequest,
   ) {
-    return await this.assistantService.chatWithAssistant({
+    return await this.assistantService.RAGSystem({
       clerkId,
       companyId,
       projectId: request.projectId,

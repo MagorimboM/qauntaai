@@ -46,6 +46,7 @@ export async function getProjectBillOfQuantities(
   const response = await apiClient.get(
     `${request.companyId}/projects/${request.projectId}/bill-of-quantities`,
   );
+  console.log(`here is the project data`, response.data)
   return response.data;
 }
 
@@ -186,8 +187,5 @@ export async function getPdfCreationBillOfQuants(
     `${request.companyId}/projects/${request.projectId}/bill-of-quantities/pdf_download_quants`,
   );
 
-  console.log(response.data);
-
   return response.data;
-}; 
-
+}

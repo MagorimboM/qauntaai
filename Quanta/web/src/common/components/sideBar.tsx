@@ -1,3 +1,12 @@
+/**
+ * sideBarComp.tsx
+ *
+ * SideBarComp: the app's left sidebar. A workspace switcher at the top, the
+ * main navigation (Dashboard, Projects, Recipes, Settings), and at the bottom
+ * the collapse control and Logout, which signs the user out and returns to the
+ * start page.
+ */
+
 import {
   MdOutlineDashboard,
   MdOutlinePages,
@@ -5,15 +14,18 @@ import {
   MdOutlineSettings,
   MdOutlineChevronLeft,
   MdOutlineChevronRight,
+  MdLogout,
 } from "react-icons/md";
 
 import { NavLink, useNavigate } from "react-router";
 import { useState } from "react";
+import { useUser, useClerk } from "@clerk/react";
 
 // TODO :: [feature] The workspace tile always says "Quanta / Main Workspace".
 // Show the active company's (or "My Workspace") real name and initial once the
 // shell has it.
 export function SideBarComp({}) {
+  const { signOut } = useClerk();
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [dropDownListModal, setDropDownListModal] = useState(false);
@@ -119,7 +131,21 @@ export function SideBarComp({}) {
       </nav>
 
       {/* Collapse control: pinned to the bottom, out of the way of the navigation */}
-      <div className="mt-auto border-t border-[#2a2a2a] p-2">
+      <div className="mt-auto flex flex-col gap-0.5 border-t border-[#2a2a2a] p-2">
+        <button
+          onClick={() => {
+            signOut();
+            navigate("/");
+          }}
+          aria-label="Logout"
+          title={isCollapsed ? "Logout" : undefined}
+          className={`flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-[2px] text-xs font-medium text-[#a8a496] transition-colors hover:bg-[#ff8a7a]/10 hover:text-[#ff8a7a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4e0ad]/30 ${
+            isCollapsed ? "justify-center" : "px-2.5"
+          }`}
+        >
+          <MdLogout size={18} />
+          {!isCollapsed && <span>Logout</span>}
+        </button>
         <button
           onClick={() => toggleSidebar()}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -135,6 +161,7 @@ export function SideBarComp({}) {
           )}
           {!isCollapsed && <span>Collapse</span>}
         </button>
+        
       </div>
     </aside>
   );

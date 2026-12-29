@@ -3,7 +3,6 @@ import { prisma } from '@/core/database/postgres';
 import type { NewCompanyRecord } from '@/modules/workspace/contracts/workspace.request.contracts';
 import {
   PutObjectCommand,
-  GetObjectCommand,
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { s3Client } from '@/core/storage/s3.bucket';
@@ -194,7 +193,7 @@ export class WorkspaceRepository {
     // Accumulate page-level chunk embeddings before opening the database transaction
     const embeddedDocument: {
       documentTitle: string;
-      documentPageNumber: number | string;
+      documentPageNumber: number;
       chunks: { content: string; embedding: number[] }[];
     }[] = [];
 
@@ -238,6 +237,14 @@ export class WorkspaceRepository {
         );
         if (contents.length === 0) continue;
 
+        // pageNumber is a required whole number in document_embeddings
+        const pageNumber = Number(eachPage.documentPageNumber);
+        if (!Number.isInteger(pageNumber)) {
+          throw new Error(
+            `Invalid page number: ${eachPage.documentPageNumber}`,
+          );
+        }
+
         // Generate float vectors for non-empty chunks on the current page
         const embeddingResponse = await openAi.embeddings.create({
           model: 'text-embedding-3-small',
@@ -248,7 +255,7 @@ export class WorkspaceRepository {
         // Pair each chunk string with its returned embedding vector
         embeddedDocument.push({
           documentTitle: eachPage.documentTitle,
-          documentPageNumber: eachPage.documentPageNumber,
+          documentPageNumber: pageNumber,
           chunks: contents.map((content, i) => ({
             content,
             embedding: embeddingResponse.data[i].embedding,
@@ -371,9 +378,9 @@ export class WorkspaceRepository {
               // Insert chunk text, metadata, and pgvector embedding into Postgres
               await tx.$executeRaw`
             INSERT INTO document_embeddings
-              ("id", "userId", "documentId", "chunkText", "chunkTitle", "chunkIndex", "embedding", "updatedAt", "createdAt")
+              ("id", "userId", "documentId", "chunkText", "chunkTitle", "chunkIndex", "pageNumber", "embedding", "updatedAt", "createdAt")
             VALUES
-              (${randomUUID()}, ${record.userId}, ${newDocument.id}, ${eachChunk.content}, ${title}, ${chunkIndex++}, ${vector}::vector, NOW(), NOW())
+              (${randomUUID()}, ${record.userId}, ${newDocument.id}, ${eachChunk.content}, ${title}, ${chunkIndex++}, ${eachPage.documentPageNumber}, ${vector}::vector, NOW(), NOW())
           `;
             }
           }
@@ -399,7 +406,6 @@ export class WorkspaceRepository {
       throw error;
     }
   }
-
   // Best effort: a failed clean-up must not hide the original error
   private async deleteUploadedFile(fileKey: string): Promise<void> {
     // Skip S3 deletion if no object key was created

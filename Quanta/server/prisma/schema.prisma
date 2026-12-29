@@ -660,9 +660,9 @@ model Documents {
 
 // ------------------------------------------------------------
 // DOCUMENT EMBEDDINGS
-// Text chunks belonging to Documents for pgvector semantic
-// search. Mirrors parent archive state and tracks optional PDF
-// page numbers.
+// Text of each PDF page belonging to Documents (one row per page).
+// Mirrors parent archive state. chunkText, chunkIndex (order) and
+// pageNumber are all required.
 // Note: vector(1536) column and HNSW index are managed in SQL.
 // ------------------------------------------------------------
 
@@ -673,7 +673,7 @@ model DocumentEmbeddings {
   chunkText  String
   chunkTitle String?
   chunkIndex Int
-  pageNumber Int?
+  pageNumber Int
   isArchived Boolean   @default(false)
   archivedAt DateTime?
   createdAt  DateTime  @default(now())

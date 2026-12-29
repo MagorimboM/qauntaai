@@ -1,18 +1,5 @@
 # Quanta launch to-do
 
-## 2. Upload document: uploaded documents don't show
-
-- [ ] Find the cause: does `UploadModalComp` succeed, and does `getFiles` return the new file?
-- [ ] Check the upload sends the right `documentType` (`projectDocument` is the only type the View documents modal lists now)
-- [ ] After each successful upload, re-fetch the documents and show the new file's details (name, type, size, date uploaded)
-- [ ] Give `UploadModalComp` an `onUploaded` callback, and have the page and `FileModalComp` reload on it
-- [ ] Show success and error feedback after an upload
-- [ ] Restyle `UploadModalComp` and `ViewFileModalComp` in the dark theme
-- [ ] Test: upload, then open View documents straight away. Upload twice. Upload a file that is too big or the wrong type
-
-> TODO from earlier: `getFiles` returns every file's full bytes in one response. Change it to send a link per document and load the file when it is opened.
-
----
 
 ## 3. Quantity takeoff header: project details
 
@@ -22,7 +9,6 @@
 - [ ] Check the `Site class …` and `Wind class …` text, and the placeholders when a value is missing
 - [ ] Test: a project with all fields, and one with some missing
 
----
 
 ## 4. Recipes
 

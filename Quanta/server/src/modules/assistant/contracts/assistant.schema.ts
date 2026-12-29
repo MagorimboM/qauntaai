@@ -1,3 +1,13 @@
+/**
+ * assistant.schema.ts
+ *
+ * The rules and the types for the assistant module, in one place. The Zod
+ * schemas are checked by ZodValidationPipe before a route runs (a bad body or
+ * query gets a 400 and never reaches the service), and every type the
+ * controller, service and repository use is read from those schemas, so the
+ * rules and the types can't drift apart.
+ */
+
 import { z } from 'zod';
 import { optionalQueryText } from '@/common/validations/global.input.fields';
 
@@ -42,3 +52,41 @@ export const chatHistoryQuerySchema = z.object({
     .string({ error: 'Need a project Id, create project first' })
     .trim(),
 });
+
+// What the controller hands the service: the validated request plus the two
+// values that come from the token (clerkId) and the URL (companyId).
+export const chatWithAssistantInputSchema = sendMessageSchema.extend({
+  clerkId: z.string(),
+  companyId: z.string(),
+});
+
+export const getChatHistoryInputSchema = chatHistoryQuerySchema.extend({
+  clerkId: z.string(),
+  companyId: z.string(),
+});
+
+// One message of a conversation, as it is kept in the chat history
+export const chatHistoryItemSchema = z.object({
+  id: z.string(),
+  role: z.enum(['user', 'assistant']),
+  content: z.string(),
+  createdAt: z.date(),
+});
+
+// ---- Types (read from the schemas above) ----
+
+// Body of POST /:companyId/assistant/chat: the question (trimmed, at most 4000
+// characters) and, inside a project, the project's id.
+export type SendMessageRequest = z.output<typeof sendMessageSchema>;
+
+// Query of GET /:companyId/assistant/chatHistory
+export type ChatHistoryQuery = z.output<typeof chatHistoryQuerySchema>;
+
+export type ChatWithAssistantInput = z.output<
+  typeof chatWithAssistantInputSchema
+>;
+
+export type GetChatHistoryInput = z.output<typeof getChatHistoryInputSchema>;
+
+// A single message entry in a conversation history.
+export type ChatHistoryItem = z.output<typeof chatHistoryItemSchema>;

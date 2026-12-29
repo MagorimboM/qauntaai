@@ -1,3 +1,13 @@
+/**
+ * assistant.repository.ts
+ *
+ * AssistantRepository: does the assistant's work. For a question it finds the
+ * closest passages of the project's uploaded specification (embedding search,
+ * then reranking), builds the system prompt from them, asks the AI model for a
+ * reply and saves both messages. It also returns a project's recent chat
+ * history.
+ */
+
 import {
   Injectable,
   NotFoundException,
@@ -8,14 +18,10 @@ import { openAi } from '@/core/Ai/openAi';
 import { Reranker } from 'flashrank-js';
 import fs from 'fs';
 import path from 'path';
-
-// Represents a single message entry in a conversation history.
-export type ChatHistoryItem = {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: Date;
-};
+import type {
+  ChatWithAssistantInput,
+  GetChatHistoryInput,
+} from '@/modules/assistant/contracts/assistant.schema';
 
 // Handles retrieval-augmented assistant chat and chat history persistence.
 @Injectable()
@@ -26,12 +32,7 @@ export class AssistantRepository {
     companyId,
     clerkId,
     userMessage,
-  }: {
-    projectId: string;
-    companyId: string;
-    clerkId: string;
-    userMessage: string;
-  }) {
+  }: ChatWithAssistantInput) {
     // Look up the user by Clerk ID and ensure they exist.
     const user = await prisma.users.findUnique({ where: { clerkId: clerkId } });
     if (user == undefined) {
@@ -88,18 +89,15 @@ export class AssistantRepository {
 
     // Filter reranked chunks to keep only those meeting the relevance threshold.
     const mostSimilar = (await ranked).filter((eachChunk) => {
-      eachChunk.score >= 0.5;
+      return eachChunk.score >= 0.5;
     });
 
     // Format filtered chunks into a combined text block.
-    const chunkTexts = '';
-    const indexNumber = 0;
+    let chunkTexts = '';
+    let indexNumber = 0;
     for (const eachChunk of mostSimilar) {
-      indexNumber;
-      chunkTexts +
-        `chunkNUmber:${indexNumber}\n
-      content : ${eachChunk.document}\n`;
-      indexNumber + 1;
+      chunkTexts += `chunkNumber:${indexNumber}\ncontent : ${eachChunk.document}\n\n`;
+      indexNumber += 1;
     }
 
     // Persist the user's message in the chat history table.
@@ -185,11 +183,7 @@ export class AssistantRepository {
     projectId,
     companyId,
     clerkId,
-  }: {
-    projectId: string;
-    clerkId: string;
-    companyId: string;
-  }) {
+  }: GetChatHistoryInput) {
     // Run user lookup and chat history query inside a transaction.
     const response = await prisma.$transaction(async (tx) => {
       // Look up the user by Clerk ID and throw if not found.
@@ -202,6 +196,7 @@ export class AssistantRepository {
       const chatHistory = await tx.conversations.findMany({
         where: { userId: user.id, companyId: companyId, projectId: projectId },
         take: 10,
+         orderBy: { createdAt: 'desc' },
       });
       return chatHistory;
     });

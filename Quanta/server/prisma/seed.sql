@@ -322,6 +322,33 @@ VALUES
   ('seed-takeoff-114', 'seed-user-001', 'seed-company-001', 'seed-proj-001', NULL,           'Fence removal and disposal',    18.0, 'm',  'No recipe assigned yet',                           NOW(), NOW()),
   ('seed-takeoff-115', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'seed-rec-002', 'Ground floor concrete slab',    85.0, 'm²', 'Including garage slab',                            NOW(), NOW());
 
+-- ============================================================
+-- DOCUMENTS + DOCUMENT EMBEDDINGS  (one specification, 3 pages)
+-- Lets the assistant be tried locally without uploading a PDF.
+-- document_embeddings holds one row per PDF page: chunkText = the
+-- page text, chunkIndex = page order (starting at 0), pageNumber =
+-- the PDF page (starting at 1). All three are required.
+-- Note: the file list reads each file back from S3 by name, so
+-- upload a PDF called Smith-Residence-Specification.pdf to the
+-- bucket, or delete this document row, or the file list will fail.
+-- ============================================================
+
+INSERT INTO documents (id, "userId", "companyId", "projectId", name, "fileUrl", "fileType", "isArchived", "createdAt", "updatedAt")
+VALUES
+  ('seed-doc-001', 'seed-user-001', 'seed-company-001', 'seed-proj-001', 'Smith-Residence-Specification.pdf', 'Smith-Residence-Specification.pdf', 'application/pdf', false, NOW(), NOW());
+
+INSERT INTO document_embeddings (id, "userId", "documentId", "chunkText", "chunkIndex", "pageNumber", "isArchived", "createdAt", "updatedAt")
+VALUES
+  (gen_random_uuid(), 'seed-user-001', 'seed-doc-001',
+   E'SMITH RESIDENCE - SPECIFICATION\n1. GENERAL\n1.1 Single storey residential dwelling, 45 Riverside Drive, Subiaco WA.\n1.2 All work to comply with the National Construction Code and the referenced Australian Standards.\n1.3 Site classification and wind classification are to be confirmed on site by the engineer.',
+   0, 1, false, NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-doc-001',
+   E'3. CONCRETE\n3.1 Ground floor slab: 150 mm thick reinforced concrete slab on ground, 25 MPa.\n3.2 Minimum concrete cover to reinforcement: 40 mm for slabs on ground, 50 mm for edge beams and footings.\n3.3 Reinforcement to comply with AS/NZS 4671.',
+   1, 2, false, NOW(), NOW()),
+  (gen_random_uuid(), 'seed-user-001', 'seed-doc-001',
+   E'4. MASONRY AND OPENINGS\n4.1 External walls: single skin 110 mm clay brick, mortar 1:1:6.\n4.2 Windows: six (6) aluminium framed windows, sizes as per the window schedule.\n4.3 Doors: three (3) external doors and seven (7) internal doors. Lintels to all openings in masonry to comply with AS 4773.',
+   2, 3, false, NOW(), NOW());
+
 COMMIT;
 
 SELECT 'Quanta seed complete!' AS status;

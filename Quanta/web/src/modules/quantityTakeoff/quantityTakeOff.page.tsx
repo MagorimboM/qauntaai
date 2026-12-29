@@ -26,7 +26,7 @@ import type {
   ProjectInfo,
   billOfQuantsPDFCreationResponse,
   billOfQuantsPdfItemsResponse,
-  PDFProjectDetailsResponse
+  PDFProjectDetailsResponse,
 } from "@/modules/quantityTakeoff/contracts/quantityTakeOff.response";
 import { LineItem } from "@/modules/quantityTakeoff/components/lineItem";
 import { ConfirmDeletionModal } from "@/modules/quantityTakeoff/components/confirmDeletion";
@@ -41,7 +41,6 @@ import {
   MdChevronRight,
   MdOutlineSave,
   MdOutlineUploadFile,
-  MdOutlineVisibility,
 } from "react-icons/md";
 import { FiFolder } from "react-icons/fi";
 import { AiAssistant } from "@/modules/aiAssistant/AiAssistant";
@@ -49,16 +48,6 @@ import { UploadModalComp } from "@/modules/projects/components/uploadModalComp";
 import { FileModalComp } from "@/modules/projects/components/fileModalComp";
 
 // TODO :: [backend] The header row (client | building class | site class | wind
-// class | address) needs these fields on the takeoff response, or on a project
-// endpoint the page can call. Until then they are null and the field's name
-// shows dimmed in their place. When
-// they arrive, fill `projectInfo` below from the response and drop NO_PROJECT_INFO.
-// TODO :: [feature] "Download PDF": nothing builds the bill of quantities PDF
-// yet, so the button is disabled. Wire its onClick once an export exists.
-// TODO :: [feature] "Document contents": nothing reads the uploaded documents'
-// text for the user yet, so the button is disabled. Wire it up once it exists.
-// TODO :: [backend] Zones and pricing aren't in the takeoff data yet, so the
-// design's "Zone" selector and dollar totals aren't shown.
 
 const NO_PROJECT_INFO: ProjectInfo = {
   clientName: null,
@@ -96,7 +85,6 @@ export function BillOfQuantsPage() {
   if (!companyId || !projectId) {
     return <Navigate to="/projects" replace />;
   }
-
   return <TakeoffEditor companyId={companyId} projectId={projectId} />;
 }
 
@@ -121,23 +109,24 @@ function TakeoffEditor({
   const [busyMessage, setBusyMessage] = useState<string | null>(null);
   const [billOfQuants, setBillOfQuants] =
     useState<billOfQuantsPdfItemsResponse>([]);
-  const [projectDetails, setProjectDetails] = useState<PDFProjectDetailsResponse>({
-    companyAddress: "",
-    clientName: "",
-    companyCountry: "",
-    companyState: "",
-    companyPostCode: "",
-    companyName: "",
-    projectAddress: "",
-    projectCity: "",
-    projectName: "",
-    projectPostCode: "",
-    projectState: "",
-    projectType: "",
-    siteClassName: "",
-    windClassName: "",
-    buildingClassName: "",
-  });
+  const [projectDetails, setProjectDetails] =
+    useState<PDFProjectDetailsResponse>({
+      companyAddress: "",
+      clientName: "",
+      companyCountry: "",
+      companyState: "",
+      companyPostCode: "",
+      companyName: "",
+      projectAddress: "",
+      projectCity: "",
+      projectName: "",
+      projectPostCode: "",
+      projectState: "",
+      projectType: "",
+      siteClassName: "",
+      windClassName: "",
+      buildingClassName: "",
+    });
 
   // Display only: nothing here is saved
   const [view, setView] = useState<PageView>("items");
@@ -146,7 +135,7 @@ function TakeoffEditor({
   );
   // The line that was just added: its row flashes and the toast offers Undo
   const [added, setAdded] = useState<AddedNotice | null>(null);
-
+// projectDetails
   const projectInfo: ProjectInfo = NO_PROJECT_INFO;
   useEffect(() => {
     async function fetchBillOfQuants() {
@@ -407,21 +396,21 @@ function TakeoffEditor({
   // The design's order. Where the backend sends nothing yet, the field's own
   // name stands in (dimmed) so the row keeps its shape.
   const infoValues: { value: string | null; placeholder: string }[] = [
-    { value: projectInfo.clientName, placeholder: "Client name" },
-    { value: projectInfo.buildingClass, placeholder: "Building class" },
+    { value: projectDetails.clientName, placeholder: "Client name" },
+    { value: projectDetails.buildingClassName, placeholder: "Building Class" },
     {
-      value: projectInfo.siteClass
-        ? `Site class ${projectInfo.siteClass}`
+      value: projectDetails.siteClassName
+        ? `Site class ${projectDetails.siteClassName}`
         : null,
       placeholder: "Site class",
     },
     {
-      value: projectInfo.windClass
-        ? `Wind class ${projectInfo.windClass}`
+      value: projectDetails.windClassName
+        ? `Wind class ${projectDetails.windClassName}`
         : null,
       placeholder: "Wind class",
     },
-    { value: projectInfo.address, placeholder: "Address" },
+    { value:projectDetails.projectAddress, placeholder: "Address" },
   ];
 
   return (

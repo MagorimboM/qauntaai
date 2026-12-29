@@ -12,7 +12,6 @@ import type {
   GetFilesResponse,
   DeleteFileResponse,
 } from '@/modules/documents/contracts/documents.response.contracts';
-import { file } from 'zod';
 
 @Injectable()
 export class FilesService {
@@ -23,6 +22,7 @@ export class FilesService {
 
   async filesUpload(request: UploadFilesRequest, files: File[]) {
     const file = files[0]
+    
       const url = await this.documentsS3Bucket.insertFileToS3Bucket({
         fileName: file.originalName,
         body: file.buffer      });
