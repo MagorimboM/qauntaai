@@ -27,11 +27,13 @@ export type SaveNewFileRequest = {
   s3Url: string;
   fileType: string;
   fileName: string;
-  fileBuffer: Buffer;
+  pages: DocumentPage[];
   companyId: string;
   projectId: string;
   userId: string;
 };
+
+export type DocumentPage = { num: number; text: string };
 
 export type File = {
   buffer: Buffer;

@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Controller,
   Post,
@@ -34,7 +35,7 @@ const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 // A company's documents. Every route runs behind the global ClerkAuthGuard, so
 // @ClerkUserId() is the verified caller. Before anything happens, the caller is
-// checked to own the company in the URL (AccessService), so nobody can upload
+// checked to own the company and the project (AccessService), so nobody can upload
 // to, read or delete another company's documents by changing an id.
 //
 // The body and URL are checked by the schemas in documents.schema.ts, and the
@@ -49,6 +50,7 @@ export class FilesController {
 
   // Uploads PDFs for a project   multipart form: files + { projectId, documentType? }
   @Post('upload')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @UseInterceptors(
     FilesInterceptor('files', MAX_FILES_PER_UPLOAD, {
       limits: { fileSize: MAX_FILE_SIZE_BYTES },
@@ -60,7 +62,11 @@ export class FilesController {
     @UploadedFiles(new FileValidationPipe()) projectFiles: Express.Multer.File[],
     @Body(new ZodValidationPipe(uploadFilesBodySchema)) body: UploadFilesBody,
   ): Promise<any> {
-    const userId = await this.accessService.requireCompanyAccess(clerkId, companyId);
+    const userId = await this.accessService.requireProjectAccess(
+      clerkId,
+      companyId,
+      body.projectId,
+    );
 
     const files: File[] = projectFiles.map((file) => ({
       buffer: file.buffer,
@@ -78,7 +84,11 @@ export class FilesController {
     @ClerkUserId() clerkId: string,
     @Param(new ZodValidationPipe(getFilesParamsSchema)) request: GetFilesRequest,
   ) {
-    await this.accessService.requireCompanyAccess(clerkId, request.companyId);
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
 
     const files = await this.filesService.getFiles(request);
     return files.map((file) => ({
@@ -93,7 +103,11 @@ export class FilesController {
     @ClerkUserId() clerkId: string,
     @Param(new ZodValidationPipe(deleteFilesParamsSchema)) request: DeleteFilesRequest,
   ) {
-    await this.accessService.requireCompanyAccess(clerkId, request.companyId);
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
 
     return await this.filesService.deleteFiles(request);
   }

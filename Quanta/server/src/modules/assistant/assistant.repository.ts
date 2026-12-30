@@ -172,6 +172,49 @@ export class AssistantRepository {
       id: AiChatMessage.id,
     };
   }
+  // The passages of the company's own policy closest to the question.
+  async getCompanyPolicyPassages({
+    userId,
+    companyId,
+    question,
+  }: {
+    userId: string;
+    companyId: string;
+    question: string;
+  }): Promise<{ name: string; pageNumber: number; chunkText: string }[]> {
+    // Company-level documents are the ones that belong to no project
+    const policies = await prisma.documents.count({
+      where: { userId, companyId, projectId: null, isArchived: false },
+    });
+    if (policies === 0) return [];
+
+    const embedded = await openAi.embeddings.create(
+      { model: 'text-embedding-3-small', input: question },
+      { timeout: 10_000 },
+    );
+    const vector = JSON.stringify(embedded.data[0].embedding);
+
+    // MATERIALIZED: filter to this company first, then rank. Ranking through
+    // the shared vector index could return nothing for a small company.
+    return await prisma.$queryRaw`
+      WITH policy AS MATERIALIZED (
+        SELECT d.name, de."pageNumber", de."chunkText", de.embedding
+        FROM document_embeddings de
+        JOIN documents d ON d.id = de."documentId"
+        WHERE d."userId" = ${userId}
+          AND d."companyId" = ${companyId}
+          AND d."projectId" IS NULL
+          AND d."isArchived" = false
+          AND de."isArchived" = false
+          AND de.embedding IS NOT NULL
+      )
+      SELECT name, "pageNumber", "chunkText"
+      FROM policy
+      ORDER BY embedding <=> ${vector}::vector
+      LIMIT 8
+    `;
+  }
+
   // Retrieves up to 10 recent chat messages for a user within a project and company.
   async getChatHistory({
     projectId,

@@ -20,7 +20,7 @@ import { getActiveScope } from "@/common/storage/activeScope";
 /**
  * Floating chat assistant.
  *
- * WHAT IT KNOWS: the documents the user has uploaded (project specs ONLY) plus the conversation so far. 
+ * WHAT IT KNOWS: the project's uploaded documents, the company's policy and the conversation so far.
  * It does not see quantities or recipes, so it answers questions like
  * "what concrete strength does the spec call for?", not "how many bricks do I need?".
  * SCOPE: one conversation per company, and one per project when the user is

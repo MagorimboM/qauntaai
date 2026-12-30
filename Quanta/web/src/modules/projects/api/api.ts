@@ -67,7 +67,11 @@ export async function uploadFiles(
   const response = await apiClient.post<UploadFilesResponse>(
     `${request.companyId}/files/upload`,
     formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      // Up to 20 files are read and stored in one request
+      timeout: 120_000,
+    },
   );
   return response.data;
 }

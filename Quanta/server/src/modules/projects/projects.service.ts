@@ -51,6 +51,7 @@ export class ProjectsService {
     companyId: string,
     request: CreateNewProjectRequest,
   ) {
+    await this.accessService.requireCompanyAccess(clerkId, companyId);
     console.log(request);
     return await this.projectRepository.createNewProject(
       clerkId,
