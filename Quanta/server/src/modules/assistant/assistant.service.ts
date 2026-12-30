@@ -87,6 +87,14 @@ export class AssistantService {
       );
     }
 
+    // Also before saving: if the search fails, nothing is left unanswered
+    const policyPassages =
+      await this.assistantRepository.getCompanyPolicyPassages({
+        userId,
+        companyId,
+        question: userMessage,
+      });
+
     // save user message:
     await prisma.conversations.create({
       data: {
@@ -111,13 +119,6 @@ export class AssistantService {
       role: conversation.role as 'user' | 'assistant',
       content: conversation.content,
     }));
-
-    const policyPassages =
-      await this.assistantRepository.getCompanyPolicyPassages({
-        userId,
-        companyId,
-        question: userMessage,
-      });
 
     const prompt: Record<string, string> = {
       document: projectContents || 'NO DOCUMENT UPLOADED',

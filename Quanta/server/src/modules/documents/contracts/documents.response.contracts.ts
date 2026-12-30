@@ -22,7 +22,6 @@ export type File = {
 
 export type GetFilesResponse = {
   file: File;
-  bytes: Uint8Array<ArrayBuffer> | undefined;
 };
 
 

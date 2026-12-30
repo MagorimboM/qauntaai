@@ -3,6 +3,7 @@ import { FilesRepository } from '@/modules/documents/storage/postgres/repositori
 import { S3StorageService } from '@/modules/documents/storage/s3/s3Storage.service';
 import type {
   GetFilesRequest,
+  GetFileRequest,
   DeleteFilesRequest,
   UploadFilesRequest,
   File,
@@ -33,7 +34,10 @@ export class FilesService {
     for (const file of files) {
       checked.push({
         file,
-        pages: await this.filesRepository.readPages(file.buffer),
+        pages: await this.filesRepository.readPages(
+          file.originalName,
+          file.buffer,
+        ),
       });
     }
 
@@ -81,6 +85,10 @@ export class FilesService {
   async getFiles(request: GetFilesRequest): Promise<GetFilesResponse[]> {
     const response = await this.filesRepository.getFiles(request);
     return response;
+  }
+
+  async getFileContent(request: GetFileRequest): Promise<Uint8Array> {
+    return await this.filesRepository.getFileContent(request);
   }
 
   async deleteFiles(request: DeleteFilesRequest): Promise<DeleteFileResponse> {

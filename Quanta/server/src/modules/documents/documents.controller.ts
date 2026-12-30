@@ -23,6 +23,7 @@ import {
 import type {
   UploadFilesBody,
   GetFilesRequest,
+  GetFileRequest,
   DeleteFilesRequest,
   File,
 } from '@/modules/documents/contracts/documents.request.contracts';
@@ -78,7 +79,7 @@ export class FilesController {
     return await this.filesService.filesUpload({ ...body, userId, companyId }, files);
   }
 
-  // Every document of a project, each with its file base64-encoded
+  // Every document of a project, without the files themselves
   @Get(':projectId')
   async getFiles(
     @ClerkUserId() clerkId: string,
@@ -91,10 +92,23 @@ export class FilesController {
     );
 
     const files = await this.filesService.getFiles(request);
-    return files.map((file) => ({
-      bytes: file.bytes ? Buffer.from(file.bytes).toString('base64') : null,
-      document: file.file,
-    }));
+    return files.map((file) => ({ document: file.file }));
+  }
+
+  // One document's file, base64-encoded
+  @Get(':projectId/:documentId')
+  async getFileContent(
+    @ClerkUserId() clerkId: string,
+    @Param(new ZodValidationPipe(deleteFilesParamsSchema)) request: GetFileRequest,
+  ) {
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
+
+    const bytes = await this.filesService.getFileContent(request);
+    return { bytes: Buffer.from(bytes).toString('base64') };
   }
 
   // Deletes one document of a project

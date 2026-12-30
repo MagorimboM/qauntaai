@@ -1,3 +1,4 @@
+import type { Prisma } from '../../../generated/prisma/client';
 import { Injectable } from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
 import type { NewCompanyRecord } from '@/modules/workspace/contracts/workspace.request.contracts';
@@ -124,70 +125,11 @@ export class WorkspaceRepository {
   async createCompanyWorkspace(
     record: NewCompanyRecord,
   ): Promise<CompanyWorkspace> {
-    // Fast path when no policy document is attached: create company, default categories, and workspace in one transaction
+    // Without a policy there is no file or embedding work to do first
     if (!record.companyPolicy) {
-      const response = await prisma.$transaction(async (tx) => {
-        // Create company record and seed default trade categories
-        const newCompany = await tx.companies.create({
-          data: {
-            name: record.name,
-            userId: record.userId,
-            address: record.address,
-            city: record.city,
-            state: record.state,
-            postcode: record.postcode,
-            country: record.country,
-            phone: record.phone,
-            email: record.email,
-            contactName: record.contactName,
-            contactPhone: record.contactPhone,
-            contactEmail: record.contactEmail,
-            companyType: record.companyType,
-            categories: {
-              create: DEFAULT_CATEGORIES.map((category) => ({
-                userId: record.userId,
-                name: category.name,
-                description: category.description,
-                isDefault: true,
-              })),
-            },
-          },
-        });
-
-        // Create workspace linked to the new company
-        const newWorkspace = await tx.workspaces.create({
-          data: {
-            userId: record.userId,
-            companyId: newCompany.id,
-            name: newCompany.name,
-          },
-          select: { id: true },
-        });
-
-        // Query initial project and recipe counts for the new company
-        const numberOfProjects = await tx.projects.count({
-          where: {
-            companyId: newCompany.id,
-          },
-        });
-
-        const numberOfRecipes = await tx.recipes.count({
-          where: {
-            companyId: newCompany.id,
-          },
-        });
-        // Assemble the CompanyWorkspace summary object for the client
-        return {
-          id: newWorkspace.id,
-          name: newCompany.name,
-          companyId: newCompany.id,
-          isArchived: newCompany.isArchived,
-          numberOfProjects: numberOfProjects,
-          numberOfRecipes: numberOfRecipes,
-        };
-      });
-
-      return response;
+      return await prisma.$transaction((tx) =>
+        this.createCompanyWithDefaults(tx, record),
+      );
     }
 
     // Accumulate page-level chunk embeddings before opening the database transaction
@@ -273,89 +215,12 @@ export class WorkspaceRepository {
       // Persist company, workspace, document record, and pgvector embeddings atomically
       const response = await prisma.$transaction(
         async (tx) => {
-          // Create company record and seed default trade categories
-          const newCompany = await tx.companies.create({
-            data: {
-              name: record.name,
-              userId: record.userId,
-              address: record.address,
-              city: record.city,
-              state: record.state,
-              postcode: record.postcode,
-              country: record.country,
-              phone: record.phone,
-              email: record.email,
-              contactName: record.contactName,
-              contactPhone: record.contactPhone,
-              contactEmail: record.contactEmail,
-              companyType: record.companyType,
-              categories: {
-                create: DEFAULT_CATEGORIES.map((category) => ({
-                  userId: record.userId,
-                  name: category.name,
-                  description: category.description,
-                  isDefault: true,
-                })),
-              },
-            },
-          });
-
-          // create site class, building class and wind class
-
-          const siteClass = await tx.siteClasses.create({
-            data: {
-              name: 'any',
-              companyId: newCompany.id,
-              userId: record.userId,
-              description: 'applies to any classes',
-            },
-          });
-
-          const windClass = await tx.windClasses.create({
-            data: {
-              name: 'any',
-              companyId: newCompany.id,
-              userId: record.userId,
-              description: 'applies to any classes',
-            },
-          });
-
-          const buildingClass = await tx.buildingClasses.create({
-            data: {
-              name: 'any',
-              companyId: newCompany.id,
-              userId: record.userId,
-              description: 'applies to any classes',
-            },
-          });
-
-          // Create workspace linked to the new company
-          const newWorkspace = await tx.workspaces.create({
-            data: {
-              userId: record.userId,
-              companyId: newCompany.id,
-              name: newCompany.name,
-            },
-            select: { id: true },
-          });
-
-          // Query initial project and recipe counts for the new company
-          const numberOfProjects = await tx.projects.count({
-            where: {
-              companyId: newCompany.id,
-            },
-          });
-
-          const numberOfRecipes = await tx.recipes.count({
-            where: {
-              companyId: newCompany.id,
-            },
-          });
+          const workspace = await this.createCompanyWithDefaults(tx, record);
 
           // Create the parent document row referencing the uploaded policy PDF
           const newDocument = await tx.documents.create({
             data: {
-              companyId: newCompany.id,
+              companyId: workspace.companyId,
               userId: record.userId,
               documentTitle: record.chunkedCompanyPolicy[0].documentTitle,
               fileUrl,
@@ -385,15 +250,7 @@ export class WorkspaceRepository {
             }
           }
 
-          // Return the CompanyWorkspace summary object for the newly created company
-          return {
-            id: newWorkspace.id,
-            name: newCompany.name,
-            companyId: newCompany.id,
-            isArchived: newCompany.isArchived,
-            numberOfProjects: numberOfProjects,
-            numberOfRecipes: numberOfRecipes,
-          };
+          return workspace;
         },
         // Many inserts: the default 5 seconds is too short for a long policy
         { timeout: 60_000, maxWait: 10_000 },
@@ -406,6 +263,67 @@ export class WorkspaceRepository {
       throw error;
     }
   }
+  // Everything a new company starts with: its default categories, the "any"
+  // site, wind and building classes a project needs, and its workspace
+  private async createCompanyWithDefaults(
+    tx: Prisma.TransactionClient,
+    record: NewCompanyRecord,
+  ): Promise<CompanyWorkspace> {
+    const newCompany = await tx.companies.create({
+      data: {
+        name: record.name,
+        userId: record.userId,
+        address: record.address,
+        city: record.city,
+        state: record.state,
+        postcode: record.postcode,
+        country: record.country,
+        phone: record.phone,
+        email: record.email,
+        contactName: record.contactName,
+        contactPhone: record.contactPhone,
+        contactEmail: record.contactEmail,
+        companyType: record.companyType,
+        categories: {
+          create: DEFAULT_CATEGORIES.map((category) => ({
+            userId: record.userId,
+            name: category.name,
+            description: category.description,
+            isDefault: true,
+          })),
+        },
+      },
+    });
+
+    const anyClass = {
+      name: 'any',
+      companyId: newCompany.id,
+      userId: record.userId,
+      description: 'applies to any classes',
+    };
+    await tx.siteClasses.create({ data: anyClass });
+    await tx.windClasses.create({ data: anyClass });
+    await tx.buildingClasses.create({ data: anyClass });
+
+    const newWorkspace = await tx.workspaces.create({
+      data: {
+        userId: record.userId,
+        companyId: newCompany.id,
+        name: newCompany.name,
+      },
+      select: { id: true },
+    });
+
+    return {
+      id: newWorkspace.id,
+      name: newCompany.name,
+      companyId: newCompany.id,
+      isArchived: newCompany.isArchived,
+      numberOfProjects: 0,
+      numberOfRecipes: 0,
+    };
+  }
+
   // Best effort: a failed clean-up must not hide the original error
   private async deleteUploadedFile(fileKey: string): Promise<void> {
     // Skip S3 deletion if no object key was created

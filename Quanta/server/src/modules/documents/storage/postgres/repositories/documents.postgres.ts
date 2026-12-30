@@ -9,6 +9,7 @@ import { S3StorageService } from '@/modules/documents/storage/s3/s3Storage.servi
 import type {
   DeleteFilesRequest,
   GetFilesRequest,
+  GetFileRequest,
   SaveNewFileRequest,
   DocumentPage,
 } from '@/modules/documents/contracts/documents.request.contracts';
@@ -24,14 +25,19 @@ export class FilesRepository {
   constructor(private readonly s3StorageService: S3StorageService) {}
 
   // The text of each page. Refuses a file too long for the assistant to read.
-  async readPages(fileBuffer: Buffer): Promise<DocumentPage[]> {
+  async readPages(
+    fileName: string,
+    fileBuffer: Buffer,
+  ): Promise<DocumentPage[]> {
     const parser = new PDFParse(new Uint8Array(fileBuffer));
     // one entry per page : { num: pageNumber, text: pageText }
     const { pages } = await parser.getText();
 
     const pdfText = pages.map((eachPage) => eachPage.text).join('\n');
     if (encode(pdfText).length > 28000) {
-      throw new NotAcceptableException('contents of the file are too big');
+      throw new NotAcceptableException(
+        `"${fileName}" has too much text. Split it into smaller files.`,
+      );
     }
 
     return pages;
@@ -70,9 +76,8 @@ export class FilesRepository {
   }
 
 
+  // The project's documents, without their contents
   async getFiles(request: GetFilesRequest): Promise<GetFilesResponse[]> {
-    const projectFiles: GetFilesResponse[] = [];
-
     const files = await prisma.documents.findMany({
       where: {
         projectId: request.projectId,
@@ -81,25 +86,32 @@ export class FilesRepository {
       },
     });
 
-    for (const file of files) {
-      const response = await this.s3StorageService.retrieveFileFromS3Bucket({
-        key: documentKey(file),
-      });
+    return files.map((file) => ({
+      file: { ...file, status: 'active', uploadedAt: file.createdAt },
+    }));
+  }
 
-      const rawBytes = await response.Body?.transformToByteArray();
-      const bytes = rawBytes ? new Uint8Array(rawBytes) : undefined;
-
-      projectFiles.push({
-        file: {
-          ...file,
-          status: file.isArchived ? 'archived' : 'active',
-          uploadedAt: file.createdAt,
-        },
-        bytes,
-      });
+  // The contents of one document of a project
+  async getFileContent(request: GetFileRequest): Promise<Uint8Array> {
+    const document = await prisma.documents.findFirst({
+      where: {
+        id: request.documentId,
+        companyId: request.companyId,
+        projectId: request.projectId,
+        isArchived: false,
+      },
+    });
+    const response =
+      document &&
+      (await this.s3StorageService.retrieveFileFromS3Bucket({
+        key: documentKey(document),
+      }));
+    const bytes = await response?.Body?.transformToByteArray();
+    if (!bytes) {
+      throw new NotFoundException('document does not exists');
     }
 
-    return projectFiles;
+    return bytes;
   }
 
   async deleteFiles(request: DeleteFilesRequest): Promise<DeleteFileResponse> {

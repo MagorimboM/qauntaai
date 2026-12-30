@@ -20,6 +20,9 @@ export type UploadFilesRequest = UploadFilesBody & {
 // The URL of GET /:companyId/files/:projectId, once checked
 export type GetFilesRequest = z.output<typeof getFilesParamsSchema>;
 
+// The URL of GET /:companyId/files/:projectId/:documentId, once checked
+export type GetFileRequest = z.output<typeof deleteFilesParamsSchema>;
+
 // The URL of DELETE /:companyId/files/:projectId/:documentId, once checked
 export type DeleteFilesRequest = z.output<typeof deleteFilesParamsSchema>;
 

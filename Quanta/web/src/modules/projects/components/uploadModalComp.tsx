@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { uploadFiles } from "@/modules/projects/api/api";
+import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
 
 
 // TODO :: then concept now is to upload project document spec...
@@ -50,8 +51,8 @@ export function UploadModalComp({
         return;
       }
       setError(response.message || "Upload failed. Please try again.");
-    } catch {
-      setError("Upload failed. Please try again.");
+    } catch (error) {
+      setError(apiErrorMessage(error, "Upload failed. Please try again."));
     } finally {
       setIsUploading(false);
     }

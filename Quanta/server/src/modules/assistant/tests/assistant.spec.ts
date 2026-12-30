@@ -74,6 +74,35 @@ describe('assistant chat', () => {
   });
 });
 
+describe('assistant failures', () => {
+  it('saves no question when the policy search fails', async () => {
+    const service = new AssistantService(
+      {
+        getCompanyPolicyPassages: async () => {
+          throw new Error('search down');
+        },
+      } as any,
+      { requireProjectAccess: async () => 'u1' } as any,
+    );
+    await expect(service.RAGSystem(ask)).rejects.toThrow('search down');
+    expect(saved).toEqual([]);
+  });
+
+  it("does not show the history of someone else's project", async () => {
+    let read = false;
+    const service = new AssistantService(
+      { getChatHistory: async () => (read = true) } as any,
+      {
+        requireProjectAccess: async () => {
+          throw new NotFoundException('Project not found');
+        },
+      } as any,
+    );
+    await expect(service.getChatHistory(ask)).rejects.toThrow('Project not found');
+    expect(read).toBe(false);
+  });
+});
+
 describe('assistant rate limit', () => {
   it('answers ten questions a minute and refuses the eleventh', async () => {
     const module = await Test.createTestingModule({

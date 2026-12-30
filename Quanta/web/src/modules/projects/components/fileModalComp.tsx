@@ -46,7 +46,6 @@ export function FileModalComp({
       });
       // store project details
       setProjectFiles(response);
-      console.log("here are the files", response[0].document);
     }
     getCurrentProjectFiles();
   }, [open, companyId, projectId]);
@@ -111,7 +110,6 @@ export function FileModalComp({
                     <li key={key}>
                       <ViewFileModalComp
                         file={file.document}
-                        bytes={file.bytes}
                         companyId={companyId}
                         projectId={projectId}
                         onDeleted={(documentId) =>

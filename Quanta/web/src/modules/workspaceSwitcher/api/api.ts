@@ -46,6 +46,9 @@ export async function postNewWorkspace(
 
   const response = await apiClient.post("workspaces/create", formData, {
     headers: { "Content-Type": "multipart/form-data" },
+    // No browser time limit: reading a long policy can take minutes, and
+    // giving up would report a company that is still being created as failed
+    timeout: 0,
   });
   return response.data;
 }

@@ -39,12 +39,26 @@ export async function getListOfProjects(
   return response.data;
 }
 
-// The company, project and personal documents for a project, each with its file
+// The documents of a project, without the files themselves
 export async function getFiles(
   request: GetFilesRequest,
 ): Promise<GetFilesResponse> {
   const response = await apiClient.get(
     `${request.companyId}/files/${request.projectId}`,
+  );
+  return response.data;
+}
+
+// One document's file, base64-encoded
+export async function getFileContent(request: {
+  companyId: string;
+  projectId: string;
+  documentId: string;
+}): Promise<{ bytes: string }> {
+  const response = await apiClient.get(
+    `${request.companyId}/files/${request.projectId}/${request.documentId}`,
+    // One file can be 25 MB
+    { timeout: 120_000 },
   );
   return response.data;
 }
@@ -69,8 +83,9 @@ export async function uploadFiles(
     formData,
     {
       headers: { "Content-Type": "multipart/form-data" },
-      // Up to 20 files are read and stored in one request
-      timeout: 120_000,
+      // No browser time limit: giving up while the files are still being sent
+      // or saved would invite a retry that stores them twice
+      timeout: 0,
     },
   );
   return response.data;
