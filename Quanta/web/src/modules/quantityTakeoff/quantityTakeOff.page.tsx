@@ -23,7 +23,6 @@ import type {
   GetBillOfQuantsResponse,
   LineItemPatch,
   PageView,
-  ProjectInfo,
   billOfQuantsPDFCreationResponse,
   billOfQuantsPdfItemsResponse,
   PDFProjectDetailsResponse,
