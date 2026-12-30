@@ -49,13 +49,13 @@ import { FileModalComp } from "@/modules/projects/components/fileModalComp";
 
 // TODO :: [backend] The header row (client | building class | site class | wind
 
-const NO_PROJECT_INFO: ProjectInfo = {
+/* const NO_PROJECT_INFO: ProjectInfo = {
   clientName: null,
   buildingClass: null,
   siteClass: null,
   windClass: null,
   address: null,
-};
+}; */
 
 const NO_RECIPE_GROUP = "No recipe";
 
