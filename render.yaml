@@ -1,0 +1,73 @@
+# Render Blueprint: database, API and website. See "Deploy on Render" in README.md.
+# Values marked `sync: false` are secrets that Render asks for when you create the Blueprint.
+
+databases:
+  - name: quanta-db
+    databaseName: quanta
+    region: singapore
+    postgresMajorVersion: '17'
+    # Paid: a free database is deleted after its 30-day expiry
+    plan: 0.1c-256mb
+    # No connections from the internet; only services in this account
+    ipAllowList: []
+
+services:
+  - type: web
+    name: quanta-api
+    runtime: node
+    region: singapore
+    # Paid: preDeployCommand is not available on the free plan
+    plan: 0.5c-512mb
+    rootDir: Quanta/server
+    buildCommand: bun install --frozen-lockfile && bunx prisma generate
+    preDeployCommand: bash scripts/load-schema.sh
+    startCommand: bun src/main.ts
+    envVars:
+      - key: BUN_VERSION
+        value: 1.3.14
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quanta-db
+          property: connectionString
+      # The website's address, which the API must accept requests from
+      - key: WEB_ORIGIN
+        fromService:
+          type: web
+          name: quanta-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_WEBHOOK_SECRET
+        sync: false
+      - key: OPEN_AI_KEY
+        sync: false
+      - key: AWS_S3_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_BUCKET_URL
+        sync: false
+
+  - type: web
+    name: quanta-web
+    runtime: static
+    rootDir: Quanta/web
+    buildCommand: bun install --frozen-lockfile && VITE_API_URL="$API_ORIGIN/api" bun run build
+    staticPublishPath: ./dist
+    routes:
+      # Lets a page be reloaded at any address of the app
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: BUN_VERSION
+        value: 1.3.14
+      - key: API_ORIGIN
+        fromService:
+          type: web
+          name: quanta-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_CLERK_PUBLISHABLE_KEY
+        sync: false

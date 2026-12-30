@@ -15,6 +15,8 @@ const ALLOWED_ORIGINS = [
   'https://quantaai.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
+  // More addresses, comma separated, for hosts that assign the website one
+  ...(process.env.WEB_ORIGIN?.split(',') ?? []),
 ];
 
 const ALLOWED_HEADERS = [
