@@ -19,7 +19,7 @@ import {
 
 import { NavLink, useNavigate } from "react-router";
 import { useState } from "react";
-import { useUser, useClerk } from "@clerk/react";
+import { useClerk } from "@clerk/react";
 
 // TODO :: [feature] The workspace tile always says "Quanta / Main Workspace".
 // Show the active company's (or "My Workspace") real name and initial once the

@@ -136,7 +136,7 @@ function TakeoffEditor({
   // The line that was just added: its row flashes and the toast offers Undo
   const [added, setAdded] = useState<AddedNotice | null>(null);
 // projectDetails
-  const projectInfo: ProjectInfo = NO_PROJECT_INFO;
+  // const projectInfo: ProjectInfo = NO_PROJECT_INFO;
   useEffect(() => {
     async function fetchBillOfQuants() {
       if (projectId == null || companyId == null) {

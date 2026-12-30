@@ -176,3 +176,7 @@ export type DetailProject = {
   windClass?: string | null;
   buildingClass?: string | null;
 };
+
+export type DocumentType = {
+  documentType: string;
+};

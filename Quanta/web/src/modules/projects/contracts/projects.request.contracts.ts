@@ -5,9 +5,6 @@
  * list query, the document requests (list, delete, upload), the new project
  * form, and the input for building the upload form data.
  */
-
-import type { DocumentType } from "@/modules/projects/contracts/projects.response.contracts";
-
 // None of these carry a userId: the backend identifies the user from the Clerk
 // token and checks the company belongs to them.
 
@@ -37,7 +34,7 @@ export type DeleteFileRequest = {
 export type UploadFilesRequest = {
   companyId: string;
   projectId: string;
-  documentType: DocumentType;
+  documentType: string;
   files: File[];
 };
 
