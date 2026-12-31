@@ -26,11 +26,9 @@ export type StoredDocument = {
   documentType: fileType;
 };
 
-// A document together with its file. `bytes` is the file base64-encoded, or
-// null when it couldn't be read.
+// One entry of a project's document list. The file is fetched when opened.
 export type StoredFile = {
   document: StoredDocument;
-  bytes: string | null;
 };
 
 export type GetFilesResponse = StoredFile[];

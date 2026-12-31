@@ -20,6 +20,9 @@ export type UploadFilesRequest = UploadFilesBody & {
 // The URL of GET /:companyId/files/:projectId, once checked
 export type GetFilesRequest = z.output<typeof getFilesParamsSchema>;
 
+// The URL of GET /:companyId/files/:projectId/:documentId, once checked
+export type GetFileRequest = z.output<typeof deleteFilesParamsSchema>;
+
 // The URL of DELETE /:companyId/files/:projectId/:documentId, once checked
 export type DeleteFilesRequest = z.output<typeof deleteFilesParamsSchema>;
 
@@ -27,11 +30,13 @@ export type SaveNewFileRequest = {
   s3Url: string;
   fileType: string;
   fileName: string;
-  fileBuffer: Buffer;
+  pages: DocumentPage[];
   companyId: string;
   projectId: string;
   userId: string;
 };
+
+export type DocumentPage = { num: number; text: string };
 
 export type File = {
   buffer: Buffer;

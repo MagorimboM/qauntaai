@@ -6,11 +6,11 @@
  * bin asks for confirmation and then deletes it.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AiOutlineFile } from "react-icons/ai";
 import { Eye, TrashIcon, X } from "lucide-react";
-import { deleteFile } from "@/modules/projects/api/api";
+import { deleteFile, getFileContent } from "@/modules/projects/api/api";
 import type { StoredDocument } from "@/modules/projects/contracts/projects.response.contracts";
 // Cross-module import for now: move confirmDeletion.tsx to @/common/components
 import { ConfirmDeletionModal } from "@/modules/recipeLibrary/components/confirmDeletion";
@@ -27,13 +27,11 @@ import { apiErrorMessage } from "@/common/utils/apiErrorMessage";
  */
 export function ViewFileModalComp({
   file,
-  bytes,
   companyId,
   projectId,
   onDeleted,
 }: {
   file: StoredDocument;
-  bytes: string | null
   companyId: string;
   projectId: string;
   onDeleted: (documentId: string) => void;
@@ -42,6 +40,16 @@ export function ViewFileModalComp({
   // The bin only opens the "are you sure?" dialog; nothing is deleted until
   // the user confirms it
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
+
+  // The file is fetched the first time it is opened. null means it failed.
+  const [bytes, setBytes] = useState<string | null>();
+  useEffect(() => {
+    if (!showFile || bytes) return;
+    getFileContent({ companyId, projectId, documentId: file.id }).then(
+      (response) => setBytes(response.bytes),
+      () => setBytes(null),
+    );
+  }, [showFile, bytes, companyId, projectId, file.id]);
 
   // Files arrive base64-encoded, so the viewer reads them as a data URL
   const pdfSrc = showFile && bytes ? `data:application/pdf;base64,${bytes}` : null;
@@ -105,7 +113,9 @@ export function ViewFileModalComp({
               />
             ) : (
               <div className="flex h-full items-center justify-center text-xs text-[#a8a496]">
-                This document can't be displayed.
+                {bytes === undefined
+                  ? "Loading document…"
+                  : "This document can't be displayed."}
               </div>
             )}
           </div>

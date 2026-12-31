@@ -69,7 +69,7 @@ export class WorkspaceService {
       documentTitle: string;
       documentPageNumber: string | number;
       documentContent: string;
-    }[] = file ? await this.readPolicyText(file) : null;
+    }[] = file ? await this.readPolicyText(file) : [];
 
     const CHUNK_SIZE = 700;
     const chunkedDocuments: {

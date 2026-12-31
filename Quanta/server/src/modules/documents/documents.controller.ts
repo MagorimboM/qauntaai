@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Controller,
   Post,
@@ -22,6 +23,7 @@ import {
 import type {
   UploadFilesBody,
   GetFilesRequest,
+  GetFileRequest,
   DeleteFilesRequest,
   File,
 } from '@/modules/documents/contracts/documents.request.contracts';
@@ -34,7 +36,7 @@ const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 // A company's documents. Every route runs behind the global ClerkAuthGuard, so
 // @ClerkUserId() is the verified caller. Before anything happens, the caller is
-// checked to own the company in the URL (AccessService), so nobody can upload
+// checked to own the company and the project (AccessService), so nobody can upload
 // to, read or delete another company's documents by changing an id.
 //
 // The body and URL are checked by the schemas in documents.schema.ts, and the
@@ -49,6 +51,7 @@ export class FilesController {
 
   // Uploads PDFs for a project   multipart form: files + { projectId, documentType? }
   @Post('upload')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @UseInterceptors(
     FilesInterceptor('files', MAX_FILES_PER_UPLOAD, {
       limits: { fileSize: MAX_FILE_SIZE_BYTES },
@@ -60,7 +63,11 @@ export class FilesController {
     @UploadedFiles(new FileValidationPipe()) projectFiles: Express.Multer.File[],
     @Body(new ZodValidationPipe(uploadFilesBodySchema)) body: UploadFilesBody,
   ): Promise<any> {
-    const userId = await this.accessService.requireCompanyAccess(clerkId, companyId);
+    const userId = await this.accessService.requireProjectAccess(
+      clerkId,
+      companyId,
+      body.projectId,
+    );
 
     const files: File[] = projectFiles.map((file) => ({
       buffer: file.buffer,
@@ -72,19 +79,36 @@ export class FilesController {
     return await this.filesService.filesUpload({ ...body, userId, companyId }, files);
   }
 
-  // Every document of a project, each with its file base64-encoded
+  // Every document of a project, without the files themselves
   @Get(':projectId')
   async getFiles(
     @ClerkUserId() clerkId: string,
     @Param(new ZodValidationPipe(getFilesParamsSchema)) request: GetFilesRequest,
   ) {
-    await this.accessService.requireCompanyAccess(clerkId, request.companyId);
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
 
     const files = await this.filesService.getFiles(request);
-    return files.map((file) => ({
-      bytes: file.bytes ? Buffer.from(file.bytes).toString('base64') : null,
-      document: file.file,
-    }));
+    return files.map((file) => ({ document: file.file }));
+  }
+
+  // One document's file, base64-encoded
+  @Get(':projectId/:documentId')
+  async getFileContent(
+    @ClerkUserId() clerkId: string,
+    @Param(new ZodValidationPipe(deleteFilesParamsSchema)) request: GetFileRequest,
+  ) {
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
+
+    const bytes = await this.filesService.getFileContent(request);
+    return { bytes: Buffer.from(bytes).toString('base64') };
   }
 
   // Deletes one document of a project
@@ -93,7 +117,11 @@ export class FilesController {
     @ClerkUserId() clerkId: string,
     @Param(new ZodValidationPipe(deleteFilesParamsSchema)) request: DeleteFilesRequest,
   ) {
-    await this.accessService.requireCompanyAccess(clerkId, request.companyId);
+    await this.accessService.requireProjectAccess(
+      clerkId,
+      request.companyId,
+      request.projectId,
+    );
 
     return await this.filesService.deleteFiles(request);
   }

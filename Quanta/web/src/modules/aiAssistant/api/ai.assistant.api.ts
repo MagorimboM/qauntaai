@@ -28,10 +28,13 @@ async function getChatHistory(
 async function sendUserMessage(
   request: SendUserMessageRequest,
 ): Promise<Message> {
-  const response = await apiClient.post(`${request.companyId}/assistant/chat`, {
-    userMessage: request.userMessage,
-    projectId: request.projectId,
-  });
+  const response = await apiClient.post(
+    `${request.companyId}/assistant/chat`,
+    { userMessage: request.userMessage, projectId: request.projectId },
+    // Longer than the server's own limits on the model calls (10s + 60s), so
+    // the browser never gives up on a reply that is still coming
+    { timeout: 90_000 },
+  );
 
   return response.data;
 }

@@ -11,6 +11,7 @@ import { Controller, Post, Body, Get, Param, Query } from '@nestjs/common';
 import { AssistantService } from '@/modules/assistant/assistant.service';
 import { ClerkUserId } from '@/auth/services/currentUser.guard';
 import { ZodValidationPipe } from '@/common/validations/global.input.validator';
+import { Throttle } from '@nestjs/throttler';
 import {
   chatHistoryQuerySchema,
   sendMessageSchema,
@@ -28,6 +29,7 @@ export class AssistantController {
 
   // Validates a chat request payload and forwards the message to the assistant service.
   @Post('chat')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   async chat(
     @ClerkUserId() clerkId: string,
     @Param('companyId') companyId: string,

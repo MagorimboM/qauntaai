@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Controller,
   Get,
@@ -62,6 +63,7 @@ export class WorkspaceController {
   // (a real PDF, 10 MB at most). Anything wrong gets a 400. Multer's own limit
   // turns away a file over 10 MB with a 413 before it is even read in.
   @Post('create')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: MAX_POLICY_BYTES, files: 1 },
