@@ -19,20 +19,31 @@ export class AuthService {
       throw new Error('Missing CLERK_WEBHOOK_SECRET in environment');
     }
 
-    const wh = new Webhook(webhookSecret);
-    let event: any;
-
     try {
-      event = wh.verify(rawBody, headers);
+      // Only checks the signature: it throws on a bad one and returns nothing
+      new Webhook(webhookSecret).verify(rawBody, headers);
     } catch (err) {
       throw new BadRequestException('Invalid webhook signature');
     }
+    const event = JSON.parse(rawBody.toString());
 
     // Svix delivers at-least-once and can retry -- always upsert by the
     // Clerk id, never a raw insert, so a duplicate delivery is harmless.
     if (event.type === 'user.created' || event.type === 'user.updated') {
-      const { id, email_addresses, first_name, last_name } = event.data;
-      const primaryEmail = email_addresses?.[0]?.email_address ?? '';
+      const {
+        id,
+        email_addresses,
+        primary_email_address_id,
+        first_name,
+        last_name,
+      } = event.data;
+      // The primary address isn't always listed first
+      const primaryEmail =
+        (
+          email_addresses?.find(
+            (email) => email.id === primary_email_address_id,
+          ) ?? email_addresses?.[0]
+        )?.email_address ?? '';
 
       await this.authRepository.upsertUserFromClerk(id, {
         email: primaryEmail,
