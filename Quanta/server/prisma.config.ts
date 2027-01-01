@@ -7,6 +7,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: "postgresql://postgres:quanta_password@localhost:5432/quanta",
+    url: process.env.DATABASE_URL,
   },
 });
