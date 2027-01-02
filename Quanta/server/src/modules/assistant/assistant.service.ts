@@ -5,7 +5,7 @@
  * chat-history requests on to AssistantRepository, which does the work.
  */
 
-// TODO :: Model is taking time to respond, will have to increase timeout and let the user know. 
+// TODO :: Model is taking time to respond, will have to increase timeout and let the user know.
 
 
 import {
@@ -19,7 +19,7 @@ import type {
   ChatWithAssistantInput,
   GetChatHistoryInput,
 } from '@/modules/assistant/contracts/assistant.schema';
-import { openAi } from '@/core/Ai/openAi';
+import { ai } from '@/core/Ai/gemini.ai';
 import fs from 'fs';
 import path from 'path';
 import { prisma } from '@/core/database/postgres';
@@ -27,6 +27,9 @@ import { prisma } from '@/core/database/postgres';
 // The most document text, in tokens, that one question may send to the model:
 // a little over three documents of the largest size an upload accepts
 const MAX_PROMPT_DOCUMENT_TOKENS = 100_000;
+
+// Which Gemini model answers. Set GEMINI_MODEL to switch without a code change.
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite';
 
 // Service layer delegating assistant chat and history operations to AssistantRepository.
 @Injectable()
@@ -120,6 +123,15 @@ export class AssistantService {
       content: conversation.content,
     }));
 
+    // Gemini's format: the assistant is called 'model', and the text goes inside parts.
+    // The conversation must start with a user turn, so skip any assistant replies at
+    // the front (cutting history to 20 messages can leave one there).
+    const firstUserTurn = chatHistory.findIndex((turn) => turn.role === 'user');
+    const contents = chatHistory.slice(Math.max(firstUserTurn, 0)).map((turn) => ({
+      role: turn.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: turn.content }],
+    }));
+
     const prompt: Record<string, string> = {
       document: projectContents || 'NO DOCUMENT UPLOADED',
       companyPolicy:
@@ -142,9 +154,12 @@ export class AssistantService {
         (_, key: string) => prompt[key],
       );
 
-    const response = await openAi.responses.create({
-      model: 'gpt-5.6-sol',
-      input: [{ role: 'system', content: systemPrompt }, ...chatHistory],
+    // The system prompt (instructions + documents + policy) goes in systemInstruction,
+    // the conversation (ending with the new question) goes in contents
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents,
+      config: { systemInstruction: systemPrompt },
     });
 
     // save the response to database and return the response to user
@@ -154,7 +169,7 @@ export class AssistantService {
         companyId,
         userId,
         role: 'assistant',
-        content: response.output_text.trim(),
+        content: (response.text ?? '').trim(),
       },
     });
   }

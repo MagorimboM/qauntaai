@@ -14,7 +14,7 @@ import type {
   PersonalWorkspace,
   DueProject,
 } from '@/modules/workspace/contracts/workspace.response.contracts';
-import { openAi } from '@/core/Ai/openAi';
+import { openAi } from '@/core/Ai/gemini.ai';
 
 // A detail left blank is stored as empty rather than as blank text
 function orNull(value: string | null | undefined): string | null {

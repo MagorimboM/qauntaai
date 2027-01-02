@@ -7,7 +7,7 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { s3Client } from '@/core/storage/s3.bucket';
-import { openAi } from '@/core/Ai/openAi';
+import { openAi } from '@/core/Ai/gemini.ai';
 
 import type {
   CompanyWorkspace,

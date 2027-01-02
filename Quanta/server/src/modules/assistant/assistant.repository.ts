@@ -14,7 +14,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
-import { openAi } from '@/core/Ai/openAi';
+import { openAi } from '@/core/Ai/gemini.ai';
 import { Reranker } from 'flashrank-js';
 import fs from 'fs';
 import path from 'path';

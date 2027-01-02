@@ -1,6 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../../../generated/prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../../generated/prisma/client';
 
 // TODO :: [infra] Nothing writes to AuditLog yet, insert a row from each mutation
 // TODO :: [infra] Add indexes on companyId, userId and categoryId (every filter is a full scan today)
@@ -22,7 +22,7 @@ function getSslConfig() {
 
   return {
     // Some dashboards store the certificate with literal "\n" instead of real line breaks
-    ca: ca.replace(/\\n/g, "\n"),
+    ca: ca.replace(/\\n/g, '\n'),
     rejectUnauthorized: true,
   };
 }
@@ -43,7 +43,7 @@ export function getPrismaClient(): PrismaClient {
   // pg lets `sslmode` in the URL override the ssl settings we pass in,
   // so remove it when we're supplying our own certificate.
   const url = new URL(databaseUrl);
-  if (ssl) url.searchParams.delete("sslmode");
+  if (ssl) url.searchParams.delete('sslmode');
 
   const adapter = new PrismaPg({ connectionString: url.toString(), ssl });
   prismaInstance = new PrismaClient({ adapter });
@@ -56,6 +56,6 @@ export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop) {
     const client = getPrismaClient();
     const value = Reflect.get(client, prop);
-    return typeof value === "function" ? value.bind(client) : value;
+    return typeof value === 'function' ? value.bind(client) : value;
   },
 });
