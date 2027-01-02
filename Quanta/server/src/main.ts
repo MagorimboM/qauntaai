@@ -1,5 +1,4 @@
 import '@/core/monitoring/monitoring.ts';
-
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import * as express from 'express';
