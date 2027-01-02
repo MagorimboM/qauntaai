@@ -14,7 +14,6 @@ import type {
   PersonalWorkspace,
   DueProject,
 } from '@/modules/workspace/contracts/workspace.response.contracts';
-import { openAi } from '@/core/Ai/gemini.ai';
 
 // A detail left blank is stored as empty rather than as blank text
 function orNull(value: string | null | undefined): string | null {
@@ -101,7 +100,6 @@ export class WorkspaceService {
         chunkedContent: arrayOfChunkedText,
       });
     }
-    console.log(chunkedDocuments);
 
     // TODO :: send it over to the repository to be saved in the data base.
     // TODO :: save the file to postgres SQL bucket.

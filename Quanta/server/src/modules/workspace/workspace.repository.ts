@@ -7,7 +7,7 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { s3Client } from '@/core/storage/s3.bucket';
-import { openAi } from '@/core/Ai/gemini.ai';
+import { embedDocuments } from '@/core/Ai/gemini.ai';
 
 import type {
   CompanyWorkspace,
@@ -170,7 +170,7 @@ export class WorkspaceRepository {
       const baseUrl = process.env.AWS_S3_BUCKET_URL!.replace(/\/$/, '');
       fileUrl = `${baseUrl}/${encodeURI(fileKey)}`;
 
-      // Embed page by page. The OpenAI calls are slow, so they happen here,
+      // Embed page by page with Gemini. The calls are slow, so they happen here,
       // before the database transaction opens.
       for (const eachPage of record.chunkedCompanyPolicy) {
         // The API rejects empty strings
@@ -188,11 +188,8 @@ export class WorkspaceRepository {
         }
 
         // Generate float vectors for non-empty chunks on the current page
-        const embeddingResponse = await openAi.embeddings.create({
-          model: 'text-embedding-3-small',
-          input: contents,
-          encoding_format: 'float',
-        });
+        // (same model and size as the search questions, so they can be compared)
+        const vectors = await embedDocuments(contents, eachPage.documentTitle);
 
         // Pair each chunk string with its returned embedding vector
         embeddedDocument.push({
@@ -200,7 +197,7 @@ export class WorkspaceRepository {
           documentPageNumber: pageNumber,
           chunks: contents.map((content, i) => ({
             content,
-            embedding: embeddingResponse.data[i].embedding,
+            embedding: vectors[i],
           })),
         });
       }

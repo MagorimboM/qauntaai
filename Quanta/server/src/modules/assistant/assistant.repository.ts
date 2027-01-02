@@ -14,7 +14,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { prisma } from '@/core/database/postgres';
-import { openAi } from '@/core/Ai/gemini.ai';
+import { ai, GEMINI_MODEL, embedQuery } from '@/core/Ai/gemini.ai';
 import { Reranker } from 'flashrank-js';
 import fs from 'fs';
 import path from 'path';
@@ -50,20 +50,16 @@ export class AssistantRepository {
         'No documents are uploaded, upload documents so Ai can help you',
       );
     }
+
     // Generate a vector embedding for the incoming user message.
-    const embeddedResult = await openAi.embeddings.create({
-      model: 'text-embedding-3-small',
-      input: userMessage,
-      encoding_format: 'float',
-    });
-
-    // Ensure the embedding API returned at least one vector entry.
-    if (!embeddedResult.data || embeddedResult.data.length == 0) {
-      throw new InternalServerErrorException('Failed to embed files');
+    let embedding: number[];
+    try {
+      embedding = await embedQuery(userMessage);
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to embed the question');
     }
-    // Extract the embedding float array and serialize it as a JSON string for pgvector.
-    const embedding = embeddedResult.data[0]?.embedding;
 
+    // Serialize the float array as a JSON string for pgvector.
     const embeddingString = JSON.stringify(embedding);
 
     // Query top 5 closest document chunks by cosine distance using pgvector.
@@ -98,6 +94,7 @@ export class AssistantRepository {
       chunkTexts += `chunkNumber:${indexNumber}\ncontent : ${eachChunk.document}\n\n`;
       indexNumber += 1;
     }
+
     // Persist the user's message in the chat history table.
     const chatMessage = await prisma.conversations.create({
       data: {
@@ -105,13 +102,14 @@ export class AssistantRepository {
         role: 'user',
         content: userMessage,
         companyId: companyId,
-        projectId:projectId
+        projectId: projectId,
       },
     });
     // Verify user message persistence succeeded before building the prompt.
     if (chatMessage == undefined) {
       throw new InternalServerErrorException('couldn`t save user message');
     }
+
     // Load the base system prompt template from disk and inject query and retrieved chunks.
     const file = fs.readFileSync(
       path.join(__dirname, '../assistant/ai/systemPrompts', 'quantaAi.md'),
@@ -122,45 +120,51 @@ export class AssistantRepository {
       .replace('{userMessage}', userMessage)
       .replace('{retrievedChunks}', chunkTexts.trim());
 
-    // Log the assembled system prompt for debugging.
-    console.log(systemPrompt);
+    // Log the assembled system prompt for debugging (never in production: it contains document text).
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(systemPrompt);
+    }
 
-    // Retrieve recent conversation messages and format them for the chat completion API.
+    // Retrieve recent conversation messages. The user's new message was saved
+    // above, so it is already the last item here and is not added again.
     const chatHistory = await prisma.conversations.findMany({
       where: { projectId, companyId, userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 10,
     });
-    // Reverse newest-first rows into chronological order and map to OpenAI message roles.
-    const llmChatHistory = chatHistory.reverse().map((chat) => ({
-      role: chat.role as 'user' | 'assistant',
-      content: chat.content,
+
+    // Reverse newest-first rows into chronological order and map to Gemini's format:
+    // the assistant is called 'model', and the text goes inside parts.
+    const turns = chatHistory.reverse().map((chat) => ({
+      role: chat.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: chat.content }],
     }));
 
-    // Request a chat completion using the system prompt, recent history, and current user message.
-    const llmResponse = await openAi.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: systemPrompt,
-        },
-        ...llmChatHistory,
-        {
-          role: 'user',
-          content: userMessage,
-        },
-      ],
-    });
+    // Gemini expects the conversation to start with a user turn.
+    const firstUserTurn = turns.findIndex((turn) => turn.role === 'user');
+    const contents = turns.slice(Math.max(firstUserTurn, 0));
+
+    // Ask Gemini for a reply using the system prompt and the recent history.
+    let replyText: string;
+    try {
+      const llmResponse = await ai.models.generateContent({
+        model: GEMINI_MODEL,
+        contents,
+        config: { systemInstruction: systemPrompt },
+      });
+      replyText = llmResponse.text ?? '';
+    } catch (error) {
+      throw new InternalServerErrorException('Cannot talk to the assistant');
+    }
 
     // Persist and return the assistant's response message.
     const AiChatMessage = await prisma.conversations.create({
       data: {
         userId: user.id,
-        content: llmResponse.choices[0].message.content ?? '',
+        content: replyText,
         role: 'assistant',
         companyId: companyId,
-        projectId:projectId
+        projectId: projectId,
       },
     });
 
@@ -172,6 +176,7 @@ export class AssistantRepository {
       id: AiChatMessage.id,
     };
   }
+
   // The passages of the company's own policy closest to the question.
   async getCompanyPolicyPassages({
     userId,
@@ -188,11 +193,7 @@ export class AssistantRepository {
     });
     if (policies === 0) return [];
 
-    const embedded = await openAi.embeddings.create(
-      { model: 'text-embedding-3-small', input: question },
-      { timeout: 10_000 },
-    );
-    const vector = JSON.stringify(embedded.data[0].embedding);
+    const vector = JSON.stringify(await embedQuery(question));
 
     // MATERIALIZED: filter to this company first, then rank. Ranking through
     // the shared vector index could return nothing for a small company.
@@ -215,7 +216,7 @@ export class AssistantRepository {
     `;
   }
 
-  // Retrieves up to 10 recent chat messages for a user within a project and company.
+  // Retrieves up to 50 recent chat messages for a user within a project and company.
   async getChatHistory({
     projectId,
     companyId,
@@ -229,11 +230,11 @@ export class AssistantRepository {
         throw new NotFoundException('user does not exist');
       }
 
-      // Query up to 10 chat messages matching user, company, and project.
+      // Query up to 50 chat messages matching user, company, and project.
       const chatHistory = await tx.conversations.findMany({
         where: { userId: user.id, companyId: companyId, projectId: projectId },
         take: 50,
-         orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: 'desc' },
       });
       return chatHistory.reverse();
     });
